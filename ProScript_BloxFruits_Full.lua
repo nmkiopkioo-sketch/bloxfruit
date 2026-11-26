@@ -1,104 +1,3 @@
-if getgenv and getgenv().__BF_LOADED then
-	return getgenv().__BF_RESULT
-end
-
-repeat
-	task.wait()
-until game:IsLoaded() and game:GetService("Players").LocalPlayer
-
-LPH_ATTRIBUTES = LPH_ATTRIBUTES or function(...)
-	return ...
-end
-VM = VM or function(...)
-	return ...
-end
-
--- ==============================================================================
--- PROSCRIPT UNIVERSAL EXECUTOR & XENO COMPATIBILITY LAYER
--- ==============================================================================
-local _env = (type(getgenv) == "function" and getgenv()) or _G
-if not getgenv then
-	getgenv = function() return _env end
-end
-
-function ElevateIdentity()
-	pcall(function()
-		local f = setthreadidentity or setidentity or set_thread_identity or (syn and syn.set_thread_identity) or setthreadcontext
-		if f then f(8) end
-	end)
-end
-ElevateIdentity()
-
-_env.setclipboard = _env.setclipboard or setclipboard or toclipboard or function() end
-setclipboard = _env.setclipboard
-_env.isfolder = _env.isfolder or isfolder or function() return false end
-isfolder = _env.isfolder
-_env.makefolder = _env.makefolder or makefolder or function() end
-makefolder = _env.makefolder
-_env.isfile = _env.isfile or isfile or function() return false end
-isfile = _env.isfile
-_env.writefile = _env.writefile or writefile or function() end
-writefile = _env.writefile
-_env.readfile = _env.readfile or readfile or function() return "{}" end
-readfile = _env.readfile
-_env.delfile = _env.delfile or delfile or function() end
-delfile = _env.delfile
-_env.listfiles = _env.listfiles or listfiles or function() return {} end
-listfiles = _env.listfiles
-_env.getnilinstances = _env.getnilinstances or getnilinstances or function() return {} end
-getnilinstances = _env.getnilinstances
-_env.getconnections = _env.getconnections or getconnections or function() return {} end
-getconnections = _env.getconnections
-_env.fireclickdetector = _env.fireclickdetector or fireclickdetector or function() end
-fireclickdetector = _env.fireclickdetector
-_env.fireproximityprompt = _env.fireproximityprompt or fireproximityprompt or function() end
-fireproximityprompt = _env.fireproximityprompt
-_env.firetouchinterest = _env.firetouchinterest or firetouchinterest or function() end
-firetouchinterest = _env.firetouchinterest
-_env.sethiddenproperty = _env.sethiddenproperty or sethiddenproperty or function() end
-sethiddenproperty = _env.sethiddenproperty
-_env.newcclosure = _env.newcclosure or newcclosure or function(f) return f end
-newcclosure = _env.newcclosure
-_env.setreadonly = _env.setreadonly or setreadonly or (make_writeable and function(t, r) if r then make_readonly(t) else make_writeable(t) end end) or function() end
-setreadonly = _env.setreadonly
-_env.getrawmetatable = _env.getrawmetatable or getrawmetatable or (debug and debug.getmetatable) or nil
-getrawmetatable = _env.getrawmetatable
-_env.getnamecallmethod = _env.getnamecallmethod or getnamecallmethod or function() return "" end
-getnamecallmethod = _env.getnamecallmethod
-_env.getupvalue = _env.getupvalue or getupvalue or (debug and debug.getupvalue) or function() return nil end
-getupvalue = _env.getupvalue
-_env.getupvalues = _env.getupvalues or getupvalues or (debug and debug.getupvalues) or function() return {} end
-getupvalues = _env.getupvalues
-_env.setupvalue = _env.setupvalue or setupvalue or (debug and debug.setupvalue) or function() end
-setupvalue = _env.setupvalue
-
-if not Drawing then
-	Drawing = {
-		new = function()
-			return setmetatable({ Visible = false, Position = Vector2.new(), Text = "", Color = Color3.new(1,1,1), Size = 14, Transparency = 1, Outline = false, Center = false, Filled = false, Thickness = 1, From = Vector2.new(), To = Vector2.new(), Radius = 10, NumSides = 12 }, {
-				__index = function() return function() end end,
-				__newindex = function(t, k, v) rawset(t, k, v) end
-			})
-		end
-	}
-end
-
-local _rawRequire = require
-local function SafeRequire(modGetter)
-	local ok, res = pcall(function()
-		local m = type(modGetter) == "function" and modGetter() or modGetter
-		if m then return _rawRequire(m) end
-		return nil
-	end)
-	if ok and res ~= nil then
-		return res
-	end
-	return setmetatable({}, {
-		__index = function() return function() return {} end end,
-		__call = function() return {} end
-	})
-end
-
 -- Mo rong ban kinh Streaming: neu khong, cac Part spawn quai (EnemySpawns) va
 -- chinh con quai trong Workspace.Enemies se KHONG ton tai phia client cho toi
 -- khi nhan vat thuc su di toi gan (Roblox StreamingEnabled). Luc do DetectMob
@@ -313,7 +212,7 @@ end
 Settings = {}
 HttpService = game:GetService("HttpService")
 FolderName = "ProScript_BloxFruits"
-SaveFileNameGame = "-BF_Config.json"
+SaveFileNameGame = "-ProScript_BF.json"
 SaveFileName = game.Players.LocalPlayer.Name .. SaveFileNameGame
 function SaveSettings(b, t, A)
 	if A ~= nil then
@@ -322,8 +221,10 @@ function SaveSettings(b, t, A)
 	elseif b ~= nil then
 		Settings[b] = t
 	end
-	pcall(function() if not isfolder(FolderName) then makefolder(FolderName) end end)
-	pcall(function() writefile(FolderName .. "/" .. SaveFileName, HttpService:JSONEncode(Settings)) end)
+	if not isfolder(FolderName) then
+		makefolder(FolderName)
+	end
+	writefile(FolderName .. "/" .. SaveFileName, HttpService:JSONEncode(Settings))
 end
 if getgenv().Config then
 	Settings = getgenv().Config
@@ -447,12 +348,7 @@ game:GetService("Players").LocalPlayer.Idled:connect(function()
 	vu:Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 	wait(1)
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
-end)
 
--- ==============================================================================
--- UI Library: เรื่องโปร Hub | ProScript (Dark-Emerald & Black Edition)
--- Credits: ช่องนี้เรื่องโปร | Discord: https://discord.gg/gZpkSgmR8
--- ==============================================================================
 local function BuildArMONLibrary()
     local Players      = game:GetService("Players")
     local UIS          = game:GetService("UserInputService")
@@ -466,106 +362,82 @@ local function BuildArMONLibrary()
 
     local Library = {
         Options      = {},
-        Version      = "3.1.0",
+        Version      = "3.2.0",
         Lang         = "th",
         CurrentTheme = "Emerald",
     }
     local Options = Library.Options
 
     Library.TH = {
-        ["Shop"] = "ร้านค้า", ["Status And Server"] = "สถานะและเซิร์ฟเวอร์", ["LocalPlayer"] = "ผู้เล่น & วาร์ป",
+        ["Shop"] = "ร้านค้า", ["Status And Server"] = "สถานะและเซิร์ฟเวอร์", ["LocalPlayer"] = "ผู้เล่น",
         ["Setting Farm"] = "ตั้งค่าฟาร์ม", ["Setting Hold and Select Skill"] = "ตั้งค่ากดค้างและเลือกสกิล",
-        ["Hold and Select Skill"] = "กดค้างและเลือกสกิล", ["Farming"] = "ฟาร์มหลัก", ["Stack Farming"] = "ฟาร์มแบบซ้อน",
+        ["Hold and Select Skill"] = "กดค้างและเลือกสกิล", ["Farming"] = "ฟาร์ม", ["Stack Farming"] = "ฟาร์มแบบซ้อน",
         ["Farming Other"] = "ฟาร์มอื่นๆ", ["Fruit and Raid, Dungeon"] = "ผลปีศาจ เรด และดันเจี้ยน",
         ["Fruit and Raid and Dungeon Tab"] = "ผลปีศาจ เรด และดันเจี้ยน", ["Sea Event"] = "อีเวนต์ทะเล",
-        ["Sea Event Tab"] = "อีเวนต์ทะเล", ["Upgrade Race"] = "อัปเกรดเผ่า V4",
-        ["Upgrade Race Tab"] = "อัปเกรดเผ่า V4", ["Get and Upgrade Items"] = "รับและอัปเกรดไอเท็ม",
+        ["Sea Event Tab"] = "อีเวนต์ทะเล", ["Upgrade Race"] = "อัปเกรดเผ่า",
+        ["Upgrade Race Tab"] = "อัปเกรดเผ่า", ["Get and Upgrade Items"] = "รับและอัปเกรดไอเท็ม",
         ["Get and Upgrade Items Tab"] = "รับและอัปเกรดไอเท็ม", ["Volcano Event"] = "อีเวนต์ภูเขาไฟ",
         ["Volcano Event Tab"] = "อีเวนต์ภูเขาไฟ", ["ESP"] = "มองทะลุ (ESP)",
         ["ESP Tab"] = "มองทะลุ (ESP)", ["PVP"] = "PVP", ["PVP Tab"] = "PVP", ["Tab Webhook"] = "เว็บฮุก",
-        ["Webhook"] = "เว็บฮุก", ["Setting"] = "ตั้งค่าเมนู", ["Settings"] = "ตั้งค่าเมนู", ["Setting Tab"] = "ตั้งค่าเมนู",
-        ["Abilities Shop"] = "ร้านความสามารถ & ฮาคิ", ["Fighting Shop"] = "ร้านสไตล์การต่อสู้ (หมัด)", ["Misc Shop"] = "ร้านเบ็ดเตล็ด & ย้ายโลก",
-        ["Attack All Mobs"] = "โจมตีมอนทั้งหมด", ["Auto Boss"] = "ล่าบอสอัตโนมัติ", ["Auto Kill Mob"] = "ฆ่ามอนอัตโนมัติ",
-        ["Auto World"] = "ปลดล็อกโลก 2 - 3 อัตโนมัติ", ["Berry"] = "เก็บผลเบอร์รี่", ["Boat Setting"] = "ตั้งค่าเรือ",
-        ["Boss Darkbeard"] = "บอสหนวดดำ Darkbeard", ["Boss Dough King"] = "บอส Dough King", ["Boss Rip Indra"] = "บอส Rip Indra",
-        ["Boss Soul Reaper"] = "บอส Soul Reaper", ["Devil Fruit"] = "ผลปีศาจ", ["Dungeon"] = "ดันเจี้ยน (Dungeon)",
-        ["Event Easter"] = "อีเวนต์อีสเตอร์", ["Event Game"] = "อีเวนต์เกม (โรงงาน/ปราสาท)", ["Farm Chest"] = "ฟาร์มเก็บกล่อง",
+        ["Webhook"] = "เว็บฮุก", ["Setting"] = "ตั้งค่า", ["Settings"] = "ตั้งค่า", ["Setting Tab"] = "ตั้งค่า",
+        ["Abilities Shop"] = "ร้านความสามารถ", ["Fighting Shop"] = "ร้านสไตล์การต่อสู้", ["Misc Shop"] = "ร้านเบ็ดเตล็ด",
+        ["Attack All Mobs"] = "โจมตีมอนทั้งหมด", ["Auto Boss"] = "บอสอัตโนมัติ", ["Auto Kill Mob"] = "ฆ่ามอนอัตโนมัติ",
+        ["Auto World"] = "เปลี่ยนโลกอัตโนมัติ", ["Berry"] = "เบอร์รี่", ["Boat Setting"] = "ตั้งค่าเรือ",
+        ["Boss Darkbeard"] = "บอส Darkbeard", ["Boss Dough King"] = "บอส Dough King", ["Boss Rip Indra"] = "บอส Rip Indra",
+        ["Boss Soul Reaper"] = "บอส Soul Reaper", ["Devil Fruit"] = "ผลปีศาจ", ["Dungeon"] = "ดันเจี้ยน",
+        ["Event Easter"] = "อีเวนต์อีสเตอร์", ["Event Game"] = "อีเวนต์เกม", ["Farm Chest"] = "ฟาร์มหีบ",
         ["Farm Observation"] = "ฟาร์มฮาคิสังเกต", ["Farming Material"] = "ฟาร์มวัตถุดิบ", ["Farming Volcano"] = "ฟาร์มภูเขาไฟ",
-        ["Fishing"] = "ระบบตกปลาอัตโนมัติ", ["Fully Volcano"] = "อีเวนต์ภูเขาไฟครบวงจร", ["Get Items"] = "รับอาวุธในตำนาน", ["Hold Skills"] = "ตั้งเวลาหน่วงสกิล",
-        ["Join Dungeon"] = "เข้าดันเจี้ยน", ["Kill Trial"] = "ฆ่าผู้เล่นในด่านทดสอบ V4", ["Kitsune Event"] = "อีเวนต์เกาะคิทสึเนะ",
-        ["Leviathan Event"] = "อีเวนต์ล่า Leviathan", ["MISC PVP"] = "PVP เบ็ดเตล็ด", ["Mastery Farm"] = "ฟาร์มมาสเตอรี่",
-        ["Mastery Weapon"] = "ฟาร์มมาสเตอรี่ 600", ["Multi Raid"] = "เรดหลายคน", ["Quest Dragon"] = "เควสมังกร & Dojo",
-        ["Race Draco"] = "เผ่ามังกร Draco", ["Race Normal"] = "เผ่าปกติ V2 - V3", ["Race V4"] = "เผ่า V4 & คันโยก", ["Raid Law"] = "เรดบอส Law",
-        ["Raids"] = "ดันเจี้ยนเรด (Raids)", ["Select Skills"] = "เลือกสกิลที่ใช้", ["Settings Volcano"] = "ตั้งค่าภูเขาไฟ",
-        ["Upgrade Weapon"] = "ตีบวกอาวุธในคลัง", ["Local Player"] = "จัดการผู้เล่น & วาร์ป", ["Status"] = "สถานะเซิร์ฟเวอร์", ["Server"] = "จัดการเซิร์ฟเวอร์",
-        ["Start Farm"] = "เริ่มฟาร์มอัตโนมัติ", ["Farm Mastery"] = "ฟาร์มมาสเตอรี่", ["Auto Chest"] = "เก็บกล่องอัตโนมัติ",
-        ["Kill Mob"] = "ฆ่ามอนที่เลือก", ["Kill Boss"] = "ล่าบอสที่เลือก", ["Kill All Boss"] = "ล่าบอสทั้งหมด", ["Auto Raid"] = "ลงเรดอัตโนมัติ",
-        ["Auto Sea Event"] = "ฟาร์มอีเวนต์ทะเลอัตโนมัติ", ["Redeem Code"] = "ใส่โค้ดทั้งหมด", ["Hop Server"] = "ย้ายเซิร์ฟเวอร์",
+        ["Fishing"] = "ตกปลา", ["Fully Volcano"] = "ภูเขาไฟแบบเต็ม", ["Get Items"] = "รับไอเท็ม", ["Hold Skills"] = "กดสกิลค้าง",
+        ["Join Dungeon"] = "เข้าดันเจี้ยน", ["Kill Trial"] = "ฆ่าในด่านทดสอบ", ["Kitsune Event"] = "อีเวนต์คิทสึเนะ",
+        ["Leviathan Event"] = "อีเวนต์ลีวายาธาน", ["MISC PVP"] = "PVP เบ็ดเตล็ด", ["Mastery Farm"] = "ฟาร์มมาสเตอรี่",
+        ["Mastery Weapon"] = "มาสเตอรี่อาวุธ", ["Multi Raid"] = "เรดหลายคน", ["Quest Dragon"] = "เควสมังกร",
+        ["Race Draco"] = "เผ่า Draco", ["Race Normal"] = "เผ่าปกติ", ["Race V4"] = "เผ่า V4", ["Raid Law"] = "เรด Law",
+        ["Raids"] = "เรด", ["Select Skills"] = "เลือกสกิล", ["Settings Volcano"] = "ตั้งค่าภูเขาไฟ",
+        ["Upgrade Weapon"] = "อัปเกรดอาวุธ", ["Local Player"] = "ผู้เล่น", ["Status"] = "สถานะ", ["Server"] = "เซิร์ฟเวอร์",
+        ["Start Farm"] = "เริ่มฟาร์ม", ["Farm Mastery"] = "ฟาร์มมาสเตอรี่", ["Auto Chest"] = "เก็บหีบอัตโนมัติ",
+        ["Kill Mob"] = "ฆ่ามอน", ["Kill Boss"] = "ฆ่าบอส", ["Kill All Boss"] = "ฆ่าบอสทั้งหมด", ["Auto Raid"] = "เรดอัตโนมัติ",
+        ["Auto Sea Event"] = "อีเวนต์ทะเลอัตโนมัติ", ["Redeem Code"] = "ใส่โค้ด", ["Hop Server"] = "ย้ายเซิร์ฟเวอร์",
         ["Hop Server Less People"] = "ย้ายเซิร์ฟคนน้อย", ["Copy JobId"] = "คัดลอก JobId", ["Join JobId"] = "เข้า JobId",
-        ["White Screen"] = "จอขาวลดภาระเครื่อง", ["Black Screen"] = "จอดำประหยัดแบต",
-        ["Boost Fps"] = "บูสต์ FPS สูงสุด", ["Toggle GUI"] = "ปุ่มเปิด/ปิดเมนู",
-        ["Noclip"] = "เดินทะลุกำแพง", ["Walk On Water "] = "เดินบนผิวน้ำ", ["Change WalkSpeed"] = "เปิดใช้งานวิ่งไว",
-        ["Change JumpPower"] = "เปิดใช้งานกระโดดสูง", ["Input WalkSpeed"] = "ความเร็วในการวิ่ง", ["Input JumpPower"] = "แรงกระโดด",
-        ["Auto Click"] = "คลิกโจมตีอัตโนมัติ", ["Auto Stats"] = "อัปสเตตัสอัตโนมัติ", ["Reset Stats"] = "รีเซ็ตสเตตัส",
-        ["Select Weapon"] = "เลือกอาวุธหลัก", ["Select Mob"] = "เลือกมอน", ["Select Boss"] = "เลือกบอส",
-        ["Bring Mob"] = "รวบมอน 3 ตัวอัตโนมัติ", ["Bring Mob Count"] = "จำนวนมอนที่รวบ", ["Refresh List"] = "รีเฟรชรายการ",
-        ["Refresh Boss"] = "รีเฟรชรายชื่อบอส", ["Refresh Player"] = "รีเฟรชรายชื่อผู้เล่น", ["Stop Tween"] = "หยุดบินเคลื่อนที่ทันที",
-        ["Auto Fishing"] = "ตกปลาอัตโนมัติ", ["Auto Sell Fishing"] = "ขายปลาอัตโนมัติ", ["Random Devil Fruit"] = "สุ่มผลปีศาจอัตโนมัติ",
-        ["Auto Store Fruit"] = "เก็บผลปีศาจเข้าคลังอัตโนมัติ", ["Teleport To Fruit"] = "วาร์ปเก็บผลปีศาจ",
-        ["Teleport To Island"] = "วาร์ปไปเกาะที่เลือก", ["Teleport To Npc"] = "วาร์ปไปหา NPC ที่เลือก", ["Teleport Player"] = "วาร์ปติดตัวผู้เล่น",
-        ["Auto rejoin Disconnect"] = "เข้าเกมใหม่อัตโนมัติเมื่อหลุด", ["Auto Load Script"] = "รันสคริปต์อัตโนมัติเมื่อย้ายเซิร์ฟ",
-        ["Auto Translate"] = "แปลภาษาอัตโนมัติ", ["Remove Notifications"] = "ปิดแจ้งเตือนเกม",
-        ["Input Url Webhook"] = "ใส่ลิงก์ Discord Webhook", ["Copy Config"] = "คัดลอกการตั้งค่า",
-        ["Teleport Old World"] = "วาร์ปไปโลก 1 (Old World)", ["Teleport New World"] = "วาร์ปไปโลก 2 (New World)",
-        ["Teleport Thid Sea"] = "วาร์ปไปโลก 3 (Third Sea)", ["Reroll Race"] = "สุ่มเผ่าใหม่",
-        ["Buy Race Cyborg"] = "ซื้อเผ่าไซบอร์ก (Cyborg)", ["Buy Race Ghoul"] = "ซื้อเผ่ากูล (Ghoul)",
-        ["Attack No Animation "] = "ตีไวไม่มีแอนิเมชัน", ["Auto Turn On Buso"] = "เปิดฮาคิเกราะอัตโนมัติ",
-        ["Auto Turn On Observation"] = "เปิดฮาคิสังเกตอัตโนมัติ", ["Auto Turn On V4"] = "เปิดเผ่า V4 อัตโนมัติ",
-        ["Auto Turn On V3"] = "เปิดเผ่า V3 อัตโนมัติ", ["Auto Dodge Skill Mobs"] = "หลบสกิลมอนอัตโนมัติ",
-        ["Use Portal Teleport"] = "ใช้วาร์ปผล Portal", ["Use Submarine Teleport"] = "ใช้เรือดำน้ำวาร์ป",
-        ["Speed Tween "] = "ความเร็วในการบิน/ทวีน", ["Select Method Farm"] = "เลือกรูปแบบการฟาร์ม",
-        ["Farm Material"] = "ฟาร์มวัตถุดิบอัตโนมัติ", ["Select Material"] = "เลือกวัตถุดิบ",
-        ["Auto New World"] = "ไปโลก 2 อัตโนมัติ (Sea 1)", ["Auto Third World"] = "ไปโลก 3 อัตโนมัติ (Sea 2)",
-        ["Auto Factory"] = "ตีโรงงานอัตโนมัติ (Sea 2)", ["Auto Pirate Raid"] = "กันปราสาทโจรสลัด (Sea 3)",
-        ["Auto Elite Hunter"] = "ล่า Elite Hunter อัตโนมัติ", ["Auto Touch Pad Haki"] = "เปิดแผ่นสีฮาคิอัตโนมัติ",
-        ["Auto Summon Rip Indra"] = "เสกบอส Rip Indra อัตโนมัติ", ["Attack Rip Indra"] = "ตีบอส Rip Indra อัตโนมัติ",
-        ["Attack Soul Reaper"] = "ตีบอส Soul Reaper อัตโนมัติ", ["Summon Soul Reaper"] = "เสกบอส Soul Reaper อัตโนมัติ",
-        ["Attack Dough King"] = "ตีบอส Dough King อัตโนมัติ", ["Summon Dough King"] = "เสกบอส Dough King อัตโนมัติ",
-        ["Attack Darkbeard"] = "ตีบอสหนวดดำ Darkbeard", ["Summon Darkbeard"] = "เสกบอสหนวดดำ Darkbeard",
-        ["Auto CDK"] = "ทำดาบคู่โอเด้ง CDK อัตโนมัติ", ["Auto Soul Guitar"] = "ทำกีตาร์ Soul Guitar อัตโนมัติ",
-        ["Auto TTK"] = "ทำดาบ 3 เล่ม TTK อัตโนมัติ", ["Auto Yama"] = "ทำดาบ Yama อัตโนมัติ",
-        ["Auto Tushita"] = "ทำดาบ Tushita อัตโนมัติ", ["Auto Saber"] = "ทำดาบ Saber อัตโนมัติ",
-        ["Auto Craft Item Shark Anchor"] = "คราฟต์สมอเรือ Shark Anchor", ["Auto Yoru Mini"] = "ทำมีดจิ๋ว Dark Dagger",
-        ["Auto Get Rainbow Haki"] = "ทำสีฮาคิสายรุ้งอัตโนมัติ", ["Auto Upgrade Race V2-V3"] = "อัปเกรดเผ่า V2 - V3 อัตโนมัติ",
-        ["Auto Trial"] = "ลงทดสอบเผ่า V4 อัตโนมัติ", ["Auto Pull Lever"] = "ดึงคันโยกปลดล็อก V4",
-        ["Auto Get Cyborg"] = "ทำเผ่าไซบอร์กอัตโนมัติ", ["Auto Get Ghoul"] = "ทำเผ่ากูลอัตโนมัติ",
+        ["White Screen"] = "จอขาว", ["Black Screen"] = "จอดำ", ["Boost Fps"] = "เพิ่ม FPS", ["Toggle GUI"] = "เปิด/ปิดเมนู",
+        ["Noclip"] = "ทะลุกำแพง", ["Walk On Water "] = "เดินบนน้ำ", ["Change WalkSpeed"] = "เปลี่ยนความเร็วเดิน",
+        ["Change JumpPower"] = "เปลี่ยนพลังกระโดด", ["Input WalkSpeed"] = "ใส่ความเร็วเดิน", ["Input JumpPower"] = "ใส่พลังกระโดด",
+        ["Auto Click"] = "คลิกอัตโนมัติ", ["Auto Stats"] = "อัปสเตตัสอัตโนมัติ", ["Reset Stats"] = "รีเซ็ตสเตตัส",
+        ["Select Weapon"] = "เลือกอาวุธ", ["Select Mob"] = "เลือกมอน", ["Select Boss"] = "เลือกบอส",
+        ["Bring Mob"] = "ดึงมอน", ["Bring Mob Count"] = "จำนวนมอนที่ดึง", ["Refresh List"] = "รีเฟรชรายการ",
+        ["Refresh Boss"] = "รีเฟรชบอส", ["Refresh Player"] = "รีเฟรชผู้เล่น", ["Stop Tween"] = "หยุดบินเคลื่อนที่",
+        ["Auto Fishing"] = "ตกปลาอัตโนมัติ", ["Auto Sell Fishing"] = "ขายปลาอัตโนมัติ", ["Random Devil Fruit"] = "สุ่มผลปีศาจ",
+        ["Auto Store Fruit"] = "เก็บผลปีศาจอัตโนมัติ", ["Teleport To Fruit"] = "วาร์ปไปหาผลปีศาจ",
+        ["Teleport To Island"] = "วาร์ปไปเกาะ", ["Teleport To Npc"] = "วาร์ปไปหา NPC", ["Teleport Player"] = "วาร์ปไปหาผู้เล่น",
+        ["Auto rejoin Disconnect"] = "เข้าใหม่อัตโนมัติเมื่อหลุด", ["Auto Load Script"] = "โหลดสคริปต์อัตโนมัติ",
+        ["Auto Translate"] = "แปลอัตโนมัติ", ["Remove Notifications"] = "ลบการแจ้งเตือน",
+        ["Input Url Webhook"] = "ใส่ลิงก์เว็บฮุก", ["Copy Config"] = "คัดลอกคอนฟิก",
     }
 
     Library.THWords = {
-        auto = "ออโต้", farm = "ฟาร์ม", farming = "ฟาร์ม", mastery = "มาสเตอรี่", chest = "กล่อง", kill = "ฆ่า",
+        auto = "ออโต้", farm = "ฟาร์ม", farming = "ฟาร์ม", mastery = "มาสเตอรี่", chest = "หีบ", kill = "ฆ่า",
         mob = "มอน", mobs = "มอน", boss = "บอส", attack = "โจมตี", select = "เลือก", teleport = "วาร์ป",
-        tween = "บินไป", hop = "ย้าย", server = "เซิร์ฟเวอร์", find = "หา", summon = "เสก",
+        tween = "บินไป", hop = "ย้าย", server = "เซิร์ฟเวอร์", find = "หา", summon = "เรียก",
         buy = "ซื้อ", open = "เปิด", use = "ใช้", skill = "สกิล", skills = "สกิล", weapon = "อาวุธ",
         sword = "ดาบ", gun = "ปืน", fruit = "ผลปีศาจ", island = "เกาะ", boat = "เรือ", ship = "เรือ",
-        player = "ผู้เล่น", players = "ผู้เล่น", quest = "เควส", raid = "เรด", dungeon = "ดันเจี้ยน", trial = "ทดสอบ",
+        player = "ผู้เล่น", players = "ผู้เล่น", quest = "เควส", raid = "เรด", dungeon = "ดันเจี้ยน", trial = "ด่านทดสอบ",
         race = "เผ่า", upgrade = "อัปเกรด", get = "รับ", collect = "เก็บ", craft = "คราฟต์",
-        store = "เก็บเข้าคลัง", sell = "ขาย", trade = "สุ่ม/แลก", join = "เข้าร่วม", start = "เริ่ม", stop = "หยุด",
-        finish = "จบ", fully = "ครบวงจร", event = "อีเวนต์", sea = "ทะเล", beast = "บีสต์", hunter = "ฮันเตอร์",
-        dodge = "หลบ", aimbot = "ล็อคเป้า", method = "รูปแบบ", mode = "โหมด", speed = "ความเร็ว",
+        store = "เก็บเข้าคลัง", sell = "ขาย", trade = "แลกเปลี่ยน", join = "เข้าร่วม", start = "เริ่ม", stop = "หยุด",
+        finish = "จบ", fully = "เต็มรูปแบบ", event = "อีเวนต์", sea = "ทะเล", beast = "บีสต์", hunter = "ฮันเตอร์",
+        dodge = "หลบ", aimbot = "เล็งอัตโนมัติ", method = "วิธี", mode = "โหมด", speed = "ความเร็ว",
         delay = "ดีเลย์", time = "เวลา", distance = "ระยะ", count = "จำนวน", input = "ใส่",
-        change = "เปลี่ยน", set = "ตั้งค่า", reset = "รีเซ็ต", refresh = "รีเฟรช", list = "รายการ",
+        change = "เปลี่ยน", set = "ตั้ง", reset = "รีเซ็ต", refresh = "รีเฟรช", list = "รายการ",
         show = "แสดง", item = "ไอเท็ม", items = "ไอเท็ม", ["and"] = "และ", ["or"] = "หรือ",
         ["if"] = "ถ้า", ["when"] = "เมื่อ", ["with"] = "พร้อม", ["in"] = "ใน", ["to"] = "ไป",
         ignore = "ข้าม", safe = "ปลอดภัย", low = "ต่ำ", health = "เลือด", near = "ใกล้",
         full = "เต็ม", moon = "พระจันทร์", spawn = "เกิด", position = "ตำแหน่ง", fishing = "ตกปลา",
         bait = "เหยื่อ", team = "ทีม", stats = "สเตตัส", card = "การ์ด", gear = "เกียร์",
-        haki = "ฮาคิ", color = "สี", observation = "ฮาคิสังเกต", material = "วัตถุดิบ",
+        haki = "ฮาคิ", color = "สี", observation = "Observation", material = "วัตถุดิบ",
         npc = "NPC", webhook = "เว็บฮุก", status = "สถานะ", world = "โลก", character = "ตัวละคร",
         repair = "ซ่อม", pull = "ดึง", lever = "คันโยก", shoot = "ยิง", heart = "หัวใจ",
         hold = "กดค้าง", click = "คลิก", fast = "ไว", random = "สุ่ม", elite = "อีลิท",
-        mirage = "มิราจ", prehistoric = "ภูเขาไฟ", volcano = "ภูเขาไฟ", volcanic = "ภูเขาไฟ",
-        magnet = "แม่เหล็ก", dragon = "มังกร", leviathan = "Leviathan", kitsune = "คิทสึเนะ",
-        sniper = "ดักซื้อ", shop = "ร้านค้า", egg = "ไข่", bone = "กระดูก", ember = "ลูกไฟ",
+        mirage = "มิราจ", prehistoric = "ยุคก่อนประวัติศาสตร์", volcano = "ภูเขาไฟ", volcanic = "ภูเขาไฟ",
+        magnet = "แม่เหล็ก", dragon = "มังกร", leviathan = "ลีวายาธาน", kitsune = "คิทสึเนะ",
+        sniper = "สไนเปอร์", shop = "ร้าน", egg = "ไข่", bone = "กระดูก", ember = "เอมเบอร์",
     }
 
     local function containsThai(s)
@@ -725,7 +597,7 @@ local function BuildArMONLibrary()
     function Library.CreateNoti(config)
         if type(config) == "string" then config = { Title = config } end
         config = config or {}
-        local title = tostring(config.Title or "เรื่องโปร Hub")
+        local title = tostring(config.Title or "เรื่องโปร Hub | ProScript")
         local desc = tostring(config.Desc or "")
         local showTime = tonumber(config.ShowTime) or 4
         if Library.__SetProfileStatus then
@@ -1334,10 +1206,10 @@ local function BuildArMONLibrary()
         ProfileName.TextXAlignment = Enum.TextXAlignment.Left
         RegisterText(ProfileName, Typography.ProfileTitle)
 
-        local seaText = (game.PlaceId == getgenv().CheckPlaceId3 and "โลก 1")
-            or (game.PlaceId == getgenv().CheckPlaceId2 and "โลก 2")
-            or (game.PlaceId == getgenv().CheckPlaceId and "โลก 3")
-            or "พร้อมใช้งาน"
+        local seaText = (game.PlaceId == getgenv().CheckPlaceId3 and "Sea 1")
+            or (game.PlaceId == getgenv().CheckPlaceId2 and "Sea 2")
+            or (game.PlaceId == getgenv().CheckPlaceId and "Sea 3")
+            or "Ready"
 
         local ProfileStatus = Instance.new("TextLabel")
         ProfileStatus.Parent = ProfileFrame
@@ -1345,7 +1217,7 @@ local function BuildArMONLibrary()
         ProfileStatus.Position = UDim2.new(0, 46, 0, 23)
         ProfileStatus.Size = UDim2.new(1, -52, 0, 16)
         ProfileStatus.Font = Typography.FontMedium
-        ProfileStatus.Text = "สถานะ: " .. seaText
+        ProfileStatus.Text = "Status: " .. seaText
         ProfileStatus.TextColor3 = Theme.AccentLight
         ProfileStatus.TextXAlignment = Enum.TextXAlignment.Left
         ProfileStatus.TextTruncate = Enum.TextTruncate.AtEnd
@@ -1355,7 +1227,7 @@ local function BuildArMONLibrary()
             ProfileStatus.Text = tostring(txt)
             task.delay(ttl or 4, function()
                 if ProfileStatus and ProfileStatus.Parent then
-                    ProfileStatus.Text = "สถานะ: " .. seaText
+                    ProfileStatus.Text = "Status: " .. seaText
                 end
             end)
         end
@@ -1449,7 +1321,7 @@ local function BuildArMONLibrary()
         ModalTitle.Position = UDim2.new(0, 14, 0, 10)
         ModalTitle.Size = UDim2.new(1, -56, 0, 22)
         ModalTitle.Font = Typography.FontHeading
-        ModalTitle.Text = "เลือกรายการ"
+        ModalTitle.Text = "Select"
         ModalTitle.TextColor3 = Theme.AccentLight
         ModalTitle.TextSize = 14
         ModalTitle.TextXAlignment = Enum.TextXAlignment.Left
@@ -1473,7 +1345,7 @@ local function BuildArMONLibrary()
         ModalSearchBox.Position = UDim2.new(0, 12, 0, 40)
         ModalSearchBox.Size = UDim2.new(1, -24, 0, 30)
         ModalSearchBox.Font = Typography.FontMedium
-        ModalSearchBox.PlaceholderText = "พิมพ์ค้นหา..."
+        ModalSearchBox.PlaceholderText = "Search..."
         ModalSearchBox.PlaceholderColor3 = Theme.TextSecondary
         ModalSearchBox.Text = ""
         ModalSearchBox.TextColor3 = Theme.TextPrimary
@@ -2126,15 +1998,15 @@ local function BuildArMONLibrary()
                             for _, k in ipairs(arrayFromList(list)) do
                                 parts[#parts + 1] = tostring(k) .. ":" .. tostring(values[k] or 0)
                             end
-                            SelectBtn.Text = #parts > 0 and table.concat(parts, " | ") or "ตั้งค่าดีเลย์..."
+                            SelectBtn.Text = #parts > 0 and table.concat(parts, " | ") or "Set Delay..."
                         elseif isMulti then
                             local names = {}
                             for _, item in ipairs(arrayFromList(list)) do
                                 if values[item] == true then names[#names + 1] = tostring(item) end
                             end
-                            SelectBtn.Text = #names > 0 and table.concat(names, ", ") or "แตะเพื่อเลือก (หลายรายการ)..."
+                            SelectBtn.Text = #names > 0 and table.concat(names, ", ") or "Select (Multi)..."
                         else
-                            SelectBtn.Text = selectedSingle ~= nil and tostring(selectedSingle) or "แตะเพื่อเลือก..."
+                            SelectBtn.Text = selectedSingle ~= nil and tostring(selectedSingle) or "Select..."
                         end
                     end
                     updateDisplay()
@@ -2363,7 +2235,7 @@ local function BuildArMONLibrary()
                     InputBox.Position = UDim2.new(0, 10, 0, 26)
                     InputBox.Size = UDim2.new(1, -20, 0, 24)
                     InputBox.Font = Typography.FontMedium
-                    InputBox.PlaceholderText = tostring(cfg.Placeholder or "พิมพ์ข้อความที่นี่...")
+                    InputBox.PlaceholderText = tostring(cfg.Placeholder or "Type here...")
                     InputBox.PlaceholderColor3 = Theme.TextSecondary
                     InputBox.Text = current
                     InputBox.TextColor3 = Theme.AccentLight
@@ -2481,7 +2353,7 @@ local function BuildArMONLibrary()
                     local listening = false
                     KeyBtn.MouseButton1Click:Connect(function()
                         listening = not listening
-                        KeyBtn.Text = listening and "กดปุ่ม..." or (currentKey ~= Enum.KeyCode.Unknown and currentKey.Name or "None")
+                        KeyBtn.Text = listening and "Press a key..." or (currentKey ~= Enum.KeyCode.Unknown and currentKey.Name or "None")
                     end)
 
                     local entry
@@ -2543,8 +2415,7 @@ end
 getgenv().tablefruitausea3 = {}
 whitelistedfruit = {}
 TableDevilFruit = {}
-local _okFruits, _rawFruits = pcall(function() return game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false) end)
-local a, s, X = next, (_okFruits and type(_rawFruits) == "table" and _rawFruits or {})
+local a, s, X = next, game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false)
 for g, g in a, s, X do
 	if g.Price >= 1000000 then
 		table.insert(whitelistedfruit, string.split(g.Name, "-")[1] .. " Fruit")
@@ -2554,7 +2425,7 @@ for g, g in a, s, X do
 end
 getgenv().tablefruitausea3["Dragon (East)-Dragon (East)"] = 15000000
 getgenv().tablefruitausea3["Dragon (West)-Dragon (West)"] = 15000000
-ItemId = SafeRequire(function() return game.ReplicatedStorage.Economy.ItemId end)
+ItemId = require(game.ReplicatedStorage.Economy.ItemId)
 function CheckFruitReal(g)
 	local G, f, K = next, game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false)
 	for R, R in G, f, K do
@@ -2706,7 +2577,7 @@ local G = {
 	BuyElectricClaw = "Previous Hero",
 	BuySanguineArt = "Shafi",
 }
-NPCManager = SafeRequire(function() return game:GetService("ReplicatedStorage").NPCManager end)
+NPCManager = require(game:GetService("ReplicatedStorage").NPCManager)
 function DetectNpc(f)
 	local K = t.Character and (t.Character:FindFirstChild("HumanoidRootPart"))
 	if not K then
@@ -2946,9 +2817,9 @@ do
 	local lp = Players.LocalPlayer
 	local env = getgenv()
 
-	local UI_KEY = "Show ProScript Status UI"
-	local BLUE = Color3.fromRGB(72, 232, 134)
-	local BG = Color3.fromRGB(13, 18, 15)
+	local UI_KEY = "Show BananaCat Status UI"
+	local BLUE = Color3.fromRGB(70, 140, 255)
+	local BG = Color3.fromRGB(10, 14, 26)
 
 	-- 1) Chuỗi ưu tiên (mỗi lúc chỉ 1 cái chạy, chiếm StackFarm = false)
 	local CHAIN = {
@@ -3274,13 +3145,13 @@ do
 	end
 
 	local parent = getParent()
-	local old = parent:FindFirstChild("ProScriptStatusUI")
+	local old = parent:FindFirstChild("BananaCatStatusUI")
 	if old then
 		old:Destroy()
 	end
 
 	local gui = Instance.new("ScreenGui")
-	gui.Name = "ProScriptStatusUI"
+	gui.Name = "BananaCatStatusUI"
 	gui.ResetOnSpawn = false
 	gui.IgnoreGuiInset = true
 	gui.DisplayOrder = 999
@@ -3337,7 +3208,7 @@ do
 		return l
 	end
 
-	makeLabel("เรื่องโปร Hub | สถานะ", BLUE, 20, 1)
+	makeLabel("BananaCat Status", BLUE, 20, 1)
 	local statusLabel = makeLabel("Status : ...", Color3.fromRGB(255, 255, 255), 18, 2)
 
 	local lastStatus
@@ -3355,26 +3226,14 @@ do
 		while gui.Parent do
 			pcall(hookHop)
 			pcall(hookMovement)
-			if gui.Enabled then
-				pcall(refresh)
-			end
 			task.wait(0.3)
 		end
 	end)
 
-	getgenv().__ProScriptStatusGui = gui
+	-- ---------- Toggle ở đầu tab Status And Server ----------
 end
--- ===================== end ProScript Status UI =====================
+-- ===================== end BananaCat Status UI =====================
 SectionStatus = PageStatusAndServer.CreateSection("Status")
-SectionStatus.CreateToggle({ Title = "Show ProScript Status UI", Desc = "แสดงแถบสถานะการฟาร์มลอยด้านบนหน้าจอ", Default = Settings["Show ProScript Status UI"] or false }, function(st)
-	SaveSettings("Show ProScript Status UI", st)
-	if getgenv().__ProScriptStatusGui then
-		getgenv().__ProScriptStatusGui.Enabled = st
-	end
-end)
-if getgenv().__ProScriptStatusGui and Settings["Show ProScript Status UI"] then
-	getgenv().__ProScriptStatusGui.Enabled = true
-end
 TimerLabel = SectionStatus.CreateLabel({ Title = "Timer" })
 TimerServerLabel = SectionStatus.CreateLabel({ Title = "Timer Server" })
 NextTimerServerLabel = SectionStatus.CreateLabel({ Title = "Next Time Spawn Fist of Darkness or God's Chalice" })
@@ -3916,28 +3775,28 @@ SectionServer.CreateButton({ Title = "Open Gui Server Browser (Low Player and Pi
 				if c then
 					F()
 				end
-			else
-				if u == 403 then
-					return nil, "FORBIDDEN"
-				end
-				if u == 401 then
-					return nil, "UNAUTHORIZED"
-				end
-				if u >= 500 then
-					return nil, "SERVER_ERROR"
-				end
-				if u ~= 200 and u ~= 0 then
-					return nil, "HTTP_" .. tostring(u)
-				end
-				if not W.Body or W.Body == "" then
-					return nil, "EMPTY_BODY"
-				end
-				local m, _ = pcall(G.JSONDecode, G, W.Body)
-				if not m or not _ then
-					return nil, "INVALID_JSON"
-				end
-				return _, nil
+				continue
 			end
+			if u == 403 then
+				return nil, "FORBIDDEN"
+			end
+			if u == 401 then
+				return nil, "UNAUTHORIZED"
+			end
+			if u >= 500 then
+				return nil, "SERVER_ERROR"
+			end
+			if u ~= 200 and u ~= 0 then
+				return nil, "HTTP_" .. tostring(u)
+			end
+			if not W.Body or W.Body == "" then
+				return nil, "EMPTY_BODY"
+			end
+			local m, _ = pcall(G.JSONDecode, G, W.Body)
+			if not m or not _ then
+				return nil, "INVALID_JSON"
+			end
+			return _, nil
 		end
 		return nil, "RATE_LIMIT"
 	end
@@ -4285,7 +4144,7 @@ end
 local f = loadstring(
 	'local function EQ(a, r)\10 local b, c = nil, nil\10 local success = pcall(function()\10 b, c = a, r\10 end)\10\10 if not success or b == nil or c == nil then\10 return false\10 end\10\10 if type(b) ~= type(c) then\10 return false\10 end\10\10 local d = { c, b, c, b }\10 if d[1] ~= d[1] then\10 return false\10 end\10 if d[1] ~= d[2] then\10 return false\10 end\10 if d[2] ~= d[1] then\10 return false\10 end\10\10 local e, f, g = 1 and 2, 2 and nil, true == not not true\10\10 if type(b) == "number" and type(c) == "number" then\10 if e and g and not f then\10 return b == c\10 end\10 elseif type(b) == "string" and type(c) == "string" then\10 if e and g then\10 return b == c\10 end\10 else\10 return b == c\10 end\10\10 return false\10end\10\10local function _vrf()\10 local x = os.time and os.time() or 12345\10 if tostring(print):find("function") == nil then\10 while true do\10 end\10 end\10 if tostring(type):find("function") == nil then\10 while true do\10 end\10 end\10 if (x * x + x) % 2 ~= 0 then\10 while true do\10 end\10 end\10 if not EQ(x, x) then\10 while true do\10 end\10 end\10end\10\10local function _gct()\10 _vrf()\10 local s, p1, p2, p3 = 17, {}, {}, {}\10 local _m = { [17] = 23, [23] = 41, [41] = 999 }\10\10 while true do\10 if s == 17 then\10 for i = 0, 255 do\10 local c = ("%c"):format(i)\10 p1[i] = c\10 p2[c] = i\10 end\10 s = _m[17]\10 elseif s == 23 then\10 for i = 0, 255 do\10 p3[i] = p1[i]\10 end\10 s = _m[23]\10 elseif s == 41 then\10 if EQ(s, 41) then\10 return p3, p2\10 else\10 while true do\10 end\10 end\10 else\10 while true do\10 end\10 end\10 end\10end\10\10local _CT, _BT = _gct()\10\10local _sp = (function()\10 local _xk = { 0x61, 0x9A, 0x43, 0xF1, 0x27, 0xBC, 0x58, 0x0D, 0xE7, 0x33 }\10\10 local _enc = {\10 { 0x9A, 0x71, 0x24, 0xEF, 0x38, 0x4C },\10 { 0x7D, 0xA1, 0x55, 0x92, 0xB7, 0x44, 0x18 },\10 { 0x2F, 0xC3, 0x89, 0x11, 0xD4, 0x67 },\10 { 0xA8, 0x3E, 0xD1, 0x5B },\10 { 0x44, 0xE2, 0x71, 0x9C, 0x0A, 0xD8, 0x61, 0xF4 },\10 { 0x1E, 0x7B, 0xC0, 0x35, 0x92, 0xAF, 0x4D, 0x28 },\10 { 0xF3, 0x60, 0x1A, 0x87, 0xCE, 0x39, 0x54 },\10 { 0x88, 0x2D, 0xB6, 0x41, 0xFA, 0x73, 0x19, 0xCC, 0x05 },\10 }\10\10 local function _dec(data, seed)\10 local result = ""\10 local state = seed or 0x53\10\10 for i = 1, #data do\10 local byte = data[i]\10 local keyIdx = ((i - 1) % #_xk) + 1\10 local key = _xk[keyIdx]\10\10 byte = bit32.bxor(byte, key)\10 byte = (byte - state + 256) % 256\10 byte = bit32.bxor(byte, (i * 23) % 256)\10 state = (state + i + key + 17) % 256\10\10 result = result .. _CT[byte]\10 end\10\10 return result\10 end\10\10 local _d = {}\10 for i = 1, #_enc do\10 _d[i] = _dec(_enc[i], (i * 0x29) % 256)\10 end\10\10 return _d\10end)()\10\10local function _gb(str, pos)\10 _vrf()\10 local c, s = 0, 5\10 local _states = { [5] = 7, [7] = 11, [11] = 999 }\10\10 while true do\10 if s == 5 then\10 for ch in str:gmatch(".") do\10 c = c + 1\10 if c == pos then\10 s = _states[5]\10 break\10 end\10 end\10 if s ~= 7 then\10 s = _states[11]\10 end\10 elseif s == 7 then\10 local ch = ""\10 local cnt = 0\10 for c2 in str:gmatch(".") do\10 cnt = cnt + 1\10 if cnt == pos then\10 ch = c2\10 break\10 end\10 end\10 if EQ(_BT[ch] or 0, _BT[ch] or 0) then\10 return _BT[ch] or 0\10 end\10 elseif s == 11 then\10 return 0\10 end\10 end\10end\10\10local function _tc(num)\10 if EQ(num, num) then\10 return _CT[num % 256]\10 end\10 while true do\10 end\10end\10\10local function _js(tbl)\10 local r, s = "", 3\10 local _sm = { [3] = 8, [8] = 999 }\10\10 while true do\10 if s == 3 then\10 for i = 1, #tbl do\10 r = r .. tbl[i]\10 end\10 s = _sm[3]\10 elseif s == 8 then\10 if EQ(r, r) then\10 return r\10 end\10 end\10 end\10end\10\10local function _gl(str)\10 _vrf()\10 local c = 0\10 for _ in str:gmatch(".") do\10 c = c + 1\10 end\10 if EQ(c, c) then\10 return c\10 end\10 return 0\10end\10\10local function _rp(str, pat, rep)\10 _vrf()\10 local r, pl, m = "", _gl(pat), true\10\10 for i = 1, pl do\10 if _gb(str, i) ~= _gb(pat, i) then\10 m = false\10 break\10 end\10 end\10\10 if m and EQ(m, true) then\10 r = rep\10 for i = pl + 1, _gl(str) do\10 local ch = ""\10 local cnt = 0\10 for c in str:gmatch(".") do\10 cnt = cnt + 1\10 if cnt == i then\10 ch = c\10 break\10 end\10 end\10 r = r .. ch\10 end\10 return r\10 end\10\10 return str\10end\10\10local function _cs(...)\10 local args, r = { ... }, ""\10 for i = 1, #args do\10 r = r .. args[i]\10 end\10 if EQ(r, r) then\10 return r\10 end\10 return ""\10end\10\10local function _gks(key, len)\10 _vrf()\10 local ks, kl, st = {}, _gl(key), 0\10\10 for i = 1, len do\10 local kp = ((i - 1) % kl) + 1\10 local kb = _gb(key, kp)\10 st = (st + kb + i + ((i * 11) % 256)) % 256\10 ks[i] = (kb + st + (i * 17) + ((kb * 3) % 256)) % 256\10 end\10\10 if EQ(#ks, len) then\10 return ks\10 end\10 return {}\10end\10\10local function _mix_key_material(key, salt)\10 _vrf()\10 local rev = key:reverse()\10 local out = {}\10 local src = _cs(key, salt, rev, _tc(_gl(key) % 256), _tc(_gl(salt) % 256))\10\10 for i = 1, _gl(src) do\10 local b = _gb(src, i)\10 b = bit32.bxor(b, (i * 29) % 256)\10 b = (b + ((i * 7) % 256)) % 256\10 out[i] = _tc(b)\10 end\10\10 return _js(out)\10end\10\10local function _derive_stream(key, salt, len)\10 _vrf()\10 local km = _mix_key_material(key, salt)\10 return _gks(km, len)\10end\10\10local function _randb()\10 return math.random(0, 255)\10end\10\10local function _gensalt128()\10 _vrf()\10 local t = {}\10 for i = 1, 16 do\10 t[i] = _tc(_randb())\10 end\10 return _js(t)\10end\10\10local function _secure_round_enc(key, data, salt, round_idx)\10 _vrf()\10 local dl = _gl(data)\10 local ks = _derive_stream(_cs(key, _tc(48 + round_idx)), salt, dl)\10 local r = {}\10 local st = (_gl(key) + _gl(salt) + round_idx * 37 + 91) % 256\10\10 for i = 1, dl do\10 local db = _gb(data, i)\10 local sb = _gb(salt, ((i + round_idx - 2) % 16) + 1)\10 local kk = ks[i]\10\10 st = (st + kk + sb + i + round_idx) % 256\10\10 local enc = db\10 enc = bit32.bxor(enc, kk)\10 enc = (enc + st + sb) % 256\10 enc = bit32.bxor(enc, ((i * 31) + sb + round_idx * 9) % 256)\10 enc = (enc + ((kk * 5) % 256)) % 256\10\10 r[i] = _tc(enc)\10 end\10\10 return _js(r)\10end\10\10local function _secure_round_dec(key, data, salt, round_idx)\10 _vrf()\10 local dl = _gl(data)\10 local ks = _derive_stream(_cs(key, _tc(48 + round_idx)), salt, dl)\10 local r = {}\10 local st = (_gl(key) + _gl(salt) + round_idx * 37 + 91) % 256\10\10 for i = 1, dl do\10 local sb = _gb(salt, ((i + round_idx - 2) % 16) + 1)\10 local kk = ks[i]\10\10 st = (st + kk + sb + i + round_idx) % 256\10\10 local eb = _gb(data, i)\10\10 local db = eb\10 db = (db - ((kk * 5) % 256) + 256) % 256\10 db = bit32.bxor(db, ((i * 31) + sb + round_idx * 9) % 256)\10 db = (db - st - sb + 512) % 256\10 db = bit32.bxor(db, kk)\10\10 r[i] = _tc(db)\10 end\10\10 return _js(r)\10end\10\10local function _ae(key, data, salt, rnd)\10 _vrf()\10 rnd = rnd or 3\10 local r = data\10\10 for rd = 1, rnd do\10 r = _secure_round_enc(key, r, salt, rd)\10 if not EQ(r, r) then\10 while true do\10 end\10 end\10 end\10\10 return r\10end\10\10local function _ad(key, data, salt, rnd)\10 _vrf()\10 rnd = rnd or 3\10 local r = data\10\10 for rd = rnd, 1, -1 do\10 r = _secure_round_dec(key, r, salt, rd)\10 if not EQ(r, r) then\10 while true do\10 end\10 end\10 end\10\10 return r\10end\10\10local _b64 = (function()\10 local chs = string.char(\10 65,\10 66,\10 67,\10 68,\10 69,\10 70,\10 71,\10 72,\10 73,\10 74,\10 75,\10 76,\10 77,\10 78,\10 79,\10 80,\10 81,\10 82,\10 83,\10 84,\10 85,\10 86,\10 87,\10 88,\10 89,\10 90,\10 97,\10 98,\10 99,\10 100,\10 101,\10 102,\10 103,\10 104,\10 105,\10 106,\10 107,\10 108,\10 109,\10 110,\10 111,\10 112,\10 113,\10 114,\10 115,\10 116,\10 117,\10 118,\10 119,\10 120,\10 121,\10 122,\10 48,\10 49,\10 50,\10 51,\10 52,\10 53,\10 54,\10 55,\10 56,\10 57,\10 43,\10 47\10 )\10\10 local function enc(data)\10 _vrf()\10 local r, dl = {}, _gl(data)\10 local i = 1\10\10 while i <= dl do\10 local b1 = _gb(data, i)\10 local b2 = i + 1 <= dl and _gb(data, i + 1) or 0\10 local b3 = i + 2 <= dl and _gb(data, i + 2) or 0\10\10 local n = b1 * 65536 + b2 * 256 + b3\10\10 local c1 = (n // 262144) % 64 + 1\10 local c2 = (n // 4096) % 64 + 1\10 local c3 = (n // 64) % 64 + 1\10 local c4 = n % 64 + 1\10\10 r[#r + 1] = _gb(chs, c1)\10 r[#r + 1] = _gb(chs, c2)\10 r[#r + 1] = i + 1 <= dl and _gb(chs, c3) or 61\10 r[#r + 1] = i + 2 <= dl and _gb(chs, c4) or 61\10\10 i = i + 3\10 end\10\10 local out = {}\10 for idx = 1, #r do\10 out[idx] = _tc(r[idx])\10 end\10\10 if EQ(_js(out), _js(out)) then\10 return _js(out)\10 end\10 return ""\10 end\10\10 local function dec(data)\10 _vrf()\10 local r, dl = {}, _gl(data)\10 local i = 1\10\10 while i <= dl do\10 local c1 = _gb(data, i)\10 local c2 = _gb(data, i + 1)\10 local c3 = _gb(data, i + 2)\10 local c4 = _gb(data, i + 3)\10\10 local function fp(byte)\10 if byte == 61 then\10 return 0\10 end\10 for p = 1, 64 do\10 if _gb(chs, p) == byte then\10 return p - 1\10 end\10 end\10 return 0\10 end\10\10 local n1, n2, n3, n4 = fp(c1), fp(c2), fp(c3), fp(c4)\10 local n = n1 * 262144 + n2 * 4096 + n3 * 64 + n4\10\10 r[#r + 1] = _tc((n // 65536) % 256)\10 if c3 ~= 61 then\10 r[#r + 1] = _tc((n // 256) % 256)\10 end\10 if c4 ~= 61 then\10 r[#r + 1] = _tc(n % 256)\10 end\10\10 i = i + 4\10 end\10\10 if EQ(_js(r), _js(r)) then\10 return _js(r)\10 end\10 return ""\10 end\10\10 return { encode = enc, decode = dec }\10end)()\10\10local function _seed_rng()\10 local seed = (os.time and os.time() or 12345)\10 + math.floor((os.clock and os.clock() or 0) * 100000)\10 + math.random(1, 999999)\10\10 math.randomseed(seed)\10 math.random()\10 math.random()\10 math.random()\10end\10\10_seed_rng()\10\10local function ebgzqifrwa(plaintext)\10 _vrf()\10 local k = _cs(_sp[5], _sp[6], _sp[7], _sp[8])\10 if not EQ(k, k) then\10 while true do\10 end\10 end\10\10 local salt = _gensalt128()\10 local enc = _ae(k, plaintext, salt, 3)\10 local payload = _cs(salt, enc)\10 local b64 = _b64.encode(payload)\10\10 if EQ(b64, b64) then\10 return _cs("BananaCat-", b64)\10 end\10 return ""\10end\10\10local function lebidlyjyf(encrypted)\10 _vrf()\10 local k = _cs(_sp[5], _sp[6], _sp[7], _sp[8])\10 if not EQ(k, k) then\10 while true do\10 end\10 end\10\10 local ed = _rp(encrypted, "BananaCat-", "")\10 local dc = _b64.decode(ed)\10\10 if _gl(dc) < 16 then\10 return ""\10 end\10\10 local salt_tbl = {}\10 local data_tbl = {}\10\10 for i = 1, 16 do\10 salt_tbl[#salt_tbl + 1] = _tc(_gb(dc, i))\10 end\10\10 for i = 17, _gl(dc) do\10 data_tbl[#data_tbl + 1] = _tc(_gb(dc, i))\10 end\10\10 local salt = _js(salt_tbl)\10 local data = _js(data_tbl)\10\10 if EQ(data, data) then\10 return _ad(k, data, salt, 3)\10 end\10 return ""\10end\10return ebgzqifrwa, lebidlyjyf\10'
 )
-Realm = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.Realm end)
+Realm = require(game:GetService("ReplicatedStorage").Util.Realm)
 function tryTeleport(K, R, m)
 	local E, l = pcall(function()
 		game:GetService("TeleportService"):TeleportToPlaceInstance(K, R, t)
@@ -4364,11 +4223,11 @@ function HopServer(R)
 	end
 	local K = R or (Settings["Time Hop Server"] or 5)
 	require(game:GetService("ReplicatedStorage").Notification)
-		.new("<Color=Red>เรื่องโปร Hub : Wait " .. K .. "s [Hop Server]<Color=/>")
+		.new("<Color=Red>เรื่องโปร Hub | ProScript : Wait " .. K .. "s [Hop Server]<Color=/>")
 		:Display()
 	while wait(K) do
 		require(game:GetService("ReplicatedStorage").Notification)
-			.new("<Color=Red>เรื่องโปร Hub : Hop Server<Color=/>")
+			.new("<Color=Red>เรื่องโปร Hub | ProScript : Hop Server<Color=/>")
 			:Display()
 		m()
 	end
@@ -4378,7 +4237,7 @@ SectionServer.CreateButton({ Title = "Hop Server" }, function()
 end)
 function HopLessAll()
 	require(game:GetService("ReplicatedStorage").Notification)
-		.new("<Color=Red>เรื่องโปร Hub : Hop Server<Color=/>")
+		.new("<Color=Red>เรื่องโปร Hub | ProScript : Hop Server<Color=/>")
 		:Display()
 	local K, R, m, E = game.PlaceId, {}, "", os.date("!*t").hour
 	if
@@ -4752,7 +4611,9 @@ SectionLocalPlayerMain.CreateButton({ Title = "Load config in Web" }, function()
 	local R, m, E = "https://cfg.banana-hub.xyz", getgenv().Key, game.Players.LocalPlayer.Name
 	function ApplyConfigFromWeb(l)
 		for Q, S in pairs(l) do
-			if S.name then
+			if not S.name then
+				continue
+			end
 			Q = Options[S.name]
 			if Q and S then
 				if S.value ~= nil and Q.type ~= "slider_dropdown" and Q.type ~= "priority_dropdown" then
@@ -4782,7 +4643,6 @@ SectionLocalPlayerMain.CreateButton({ Title = "Load config in Web" }, function()
 						end
 					end
 				end
-			end
 			end
 		end
 	end
@@ -4951,7 +4811,7 @@ SectionLocalPlayerMain.CreateButton(
 		ForceResetSchema(m, E)
 	end
 )
-local K = SafeRequire(function() return game.ReplicatedStorage.Controllers.UI.Inventory end)
+local K = require(game.ReplicatedStorage:WaitForChild("Controllers"):WaitForChild("UI"):WaitForChild("Inventory"))
 SectionLocalPlayerMain.CreateButton({ Title = "Show Item" }, function()
 	if not game:GetService("CoreGui").ExperienceChat.bubbleChat:FindFirstChild("Right") then
 		local R, m, E = game.Players.LocalPlayer, game:GetService("CoreGui"), game:GetService("ReplicatedStorage")
@@ -5914,7 +5774,8 @@ function DetectNpcOni()
 	end
 	return e, P
 end
-CelestialDomainController = SafeRequire(function() return game:GetService("ReplicatedStorage").Controllers.MapServices.CelestialDomainController end)
+CelestialDomainController =
+	require(game:GetService("ReplicatedStorage").Controllers.MapServices.CelestialDomainController)
 LocalPlayer = t
 L = game:GetService("ReplicatedStorage")
 WorldOrigin = workspace:WaitForChild("_WorldOrigin", 10)
@@ -7542,8 +7403,8 @@ v_u_31 = nil
 v_u_32 = 0
 v_u_21 = 0
 v_u_16 = 1
-CameraShakerMain = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.CameraShaker.Main end)
-CameraShaker = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.CameraShaker end)
+CameraShakerMain = require(game:GetService("ReplicatedStorage").Util.CameraShaker.Main)
+CameraShaker = require(game:GetService("ReplicatedStorage").Util.CameraShaker)
 function attackMelee(m)
 	local Q = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
 	if not Q then
@@ -8463,7 +8324,8 @@ SettingFarmMainSection.CreateSlider(
 SettingFarmMainSection.CreateLabel({
 	Title = "Recommended: 350. If you\226\128\153re farming spots close to each other, use a higher speed",
 })
-SettingSkillMain = Main.CreatePage({ Page_Name = "Hold and Select Skill", Page_Title = "Setting Hold and Select Skill" })
+SettingSkillMain =
+	Main.CreatePage({ Page_Name = "Hold and Select Skill", Page_Title = "Setting Hold and Select Skill" })
 SelectSkillsSection = SettingSkillMain.CreateSection("Select Skills")
 local function I(_, o)
 	local V, N = "Select Skills " .. _, {}
@@ -8590,7 +8452,7 @@ MasteryFarmSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Mastery", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -8612,7 +8474,7 @@ FarmingMaterialSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Material", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -9616,7 +9478,7 @@ BossSoulReaperSection.CreateToggle(
 	{ Title = "Summon Soul Reaper", Desc = nil, Default = Settings["Summon Soul Reaper"] or false },
 	function(f)
 		if f and not Settings["Attack Soul Reaper"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Soul Reaper", f)
 	end
@@ -9632,7 +9494,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Summon Dough King", Desc = nil, Default = Settings["Summon Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		if f then
 			spawn(function()
@@ -9650,7 +9512,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Hop Find Dough King", Desc = nil, Default = Settings["Hop Find Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Dough King", f)
 	end
@@ -9666,7 +9528,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Summon Darkbeard", Desc = nil, Default = Settings["Summon Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Darkbeard", f)
 	end
@@ -9675,7 +9537,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Hop Find Darkbeard", Desc = nil, Default = Settings["Hop Find Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Darkbeard", f)
 	end
@@ -10511,7 +10373,7 @@ task.spawn(function()
 										return
 									else
 										A.CreateNoti({
-											Title = "เรื่องโปร Hub",
+											Title = "เรื่องโปร Hub | ProScript",
 											Desc = "Waiting Elite Hunter",
 											ShowTime = 5,
 										})
@@ -10826,8 +10688,9 @@ FishingSection.CreateButton({ Title = "Save Position Fishing" }, function()
 	SaveSettings("Save Position Fishing", { posX = _.X, posY = _.Y, posZ = _.Z, rx = y, ry = P, rz = Y })
 end)
 a = {}
-pcall(function() for _, V in next, require(game:GetService("ReplicatedStorage").FishReplicated.BaitData).Types, nil do table.insert(a, _) end end)
-if #a == 0 then a = { "Basic Bait", "Good Bait", "Great Bait" } end
+for _, V in next, require(game:GetService("ReplicatedStorage").FishReplicated.BaitData).Types, nil do
+	table.insert(a, _)
+end
 FishingSection.CreateDropdown(
 	{ Title = "Select Bait", List = a, Search = true, Selected = false, Default = Settings["Select Bait"] or nil },
 	function(_)
@@ -10841,7 +10704,7 @@ local _, V, y, P, Y, H =
 	game:GetService("CollectionService"),
 	require(game.ReplicatedStorage.FishReplicated.FishingClient.Config).WATER_BODY_TAG,
 	require(game.ReplicatedStorage.FishReplicated.FishingClient.Config).Rod
-SafeRequire(function() return game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components end)
+require(game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components)
 local function C(J, F, q)
 	local c, D, r =
 		y(J.Position),
@@ -10873,7 +10736,7 @@ function DetectRod()
 	end
 	return nil
 end
-SafeRequire(function() return game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components.CatchingMinigame end)
+require(game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components.CatchingMinigame)
 local function y()
 	local P = t.Character
 	local Y, H = P and (P:FindFirstChild("HumanoidRootPart")), DetectRod()
@@ -11083,7 +10946,7 @@ FishingSection.CreateToggle(
 		SaveSettings("Auto Fishing", X)
 	end
 )
-local X = SafeRequire(function() return game.ReplicatedStorage.JobsReplicated end)
+local X = require(game.ReplicatedStorage.JobsReplicated)
 FishingSection.CreateToggle(
 	{ Title = "Auto Sell Fishing", Desc = nil, Default = Settings["Auto Sell Fishing"] or false },
 	function(_)
@@ -11126,7 +10989,9 @@ FishingSection.CreateToggle(
 	end
 )
 local _ = {}
-pcall(function() for _, V in next, require(game:GetService("ReplicatedStorage").Modules.Asset.RarityUtil.RarityData), nil do _[V.Name] = false end end)
+for V, V in next, require(game:GetService("ReplicatedStorage").Modules.Asset.RarityUtil.RarityData), nil do
+	_[V.Name] = false
+end
 function DetectQuestFishing()
 	local V = GetNameDoubleQuest()
 	if not V then
@@ -11360,7 +11225,7 @@ function AutoQuestDojo()
 				getgenv().QuestTrainer = { BeltName = "Red", CountKillMob = 0 }
 			else
 				A.CreateNoti({
-					Title = "เรื่องโปร Hub",
+					Title = "เรื่องโปร Hub | ProScript",
 					Desc = "That's enough training for today... Come back tomorrow and we can continue.\10 or dont support Belt Currently",
 					ShowTime = 5,
 				})
@@ -11942,7 +11807,7 @@ BerrySection.CreateToggle(
 								end
 							end
 						else
-							A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Berry spawn", ShowTime = 5 })
+							A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Berry spawn", ShowTime = 5 })
 							if Settings["Hop Find Berry"] then
 								HopServer()
 							end
@@ -12222,7 +12087,7 @@ function ObservationV2()
 					equiptool(NameWeapon(Settings["Select Weapon"]))
 				until not IsMobAlive(y) or not Settings["Auto UP Observation V2"]
 			else
-				A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
+				A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
 				wait(5)
 			end
 		elseif t:DistanceFromCharacter(Vector3.new(-12441.5908203125, 331.4884948730469, -7676.197265625)) < 10 then
@@ -12257,7 +12122,7 @@ function ObservationV2()
 								0
 							)
 						else
-							A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Wating Fruit", ShowTime = 5 })
+							A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Wating Fruit", ShowTime = 5 })
 							wait(3)
 						end
 					end
@@ -12331,7 +12196,7 @@ FarmObservationSection.CreateToggle(
 	},
 	function(y)
 		if y and not Settings["Farm Observation"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
 		end
 		SaveSettings("Farm Observation [ Hop Server ]", y)
 	end
@@ -12563,7 +12428,7 @@ AutoKillBossSection.CreateToggle(
 	{ Title = "Kill All Boss", Desc = nil, Default = Settings["Kill All Boss"] or false },
 	function(y)
 		if y and not Settings["Kill Boss"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
 		end
 		SaveSettings("Kill All Boss", y)
 	end
@@ -12891,7 +12756,7 @@ RaidsSection.CreateToggle(
 	{ Title = "Hop Sever Raid", Desc = nil, Default = Settings["Hop Sever Raid"] or false },
 	function(b)
 		if b and not Settings["Auto Raid"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Sever Raid", b)
 	end
@@ -13455,7 +13320,10 @@ function AutoPickDungeonCard()
 			Y:FindFirstChildWhichIsA("TextButton", true)
 		if H and C and J and (H:IsA("TextLabel")) then
 			P = DisplayNameToKey[stripFont(H.Text)]
-			if P and not IsSkillCooldown(P) then
+			if P then
+				if IsSkillCooldown(P) then
+					continue
+				end
 				for Y, H in ipairs(b) do
 					if DisplayNameToKey[H] == P then
 						if Y < l then
@@ -14219,7 +14087,7 @@ function WarnOnce(b, l)
 	end
 	getgenv().__BFWarned[b] = tick()
 	pcall(function()
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = l, ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = l, ShowTime = 5 })
 	end)
 end
 function DetectSeaEvents(b)
@@ -14662,7 +14530,7 @@ ToggleFindMirage = FarmingSeaEventSection.CreateToggle(
 							getgenv().TweenBoat:Pause()
 							getgenv().TweenBoat:Cancel()
 						end
-						A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Mirage Island Spawned", ShowTime = 5 })
+						A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Mirage Island Spawned", ShowTime = 5 })
 						ToggleFindMirage:SetStage(false)
 						wait(5)
 					end
@@ -14694,7 +14562,7 @@ KitsuneEventSection.CreateToggle(
 	function(y)
 		if y then
 			A.CreateNoti({
-				Title = "เรื่องโปร Hub",
+				Title = "เรื่องโปร Hub | ProScript",
 				Desc = "Turn On after Status Full Moon|( Will Full Moon In >= 0 Minutes )",
 				ShowTime = 5,
 			})
@@ -15145,7 +15013,7 @@ function AutoFindLeviathan()
 			getgenv().TweenBoatBack:Pause()
 			getgenv().TweenBoatBack:Cancel()
 		end
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
 		if getgenv().RespawnLeviathan and Settings["Webhook Find Leviathan"] then
 			getgenv().RespawnLeviathan = false
 			WebhookFindLeviathan()
@@ -15399,7 +15267,7 @@ LeviathanEventSection.CreateToggle(
 	},
 	function(s)
 		if s and not Settings["Auto Attack Leviathan"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
 		end
 		SaveSettings("Attack Multi Segments Leviathan", s)
 	end
@@ -15744,7 +15612,7 @@ function ShootHeartLeviathan()
 				toTarget(b.Harpoon.Seat.CFrame)
 			end
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -16316,11 +16184,11 @@ end
 local b = { "V2InProgress", "V3InProgress", "V2TurnInReady", "V3TurnInReady" }
 function AutoUpgradeRaceDraco()
 	if game.Players.LocalPlayer.Data.Race.Value ~= "Draco" then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Change Race Draco plz", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Change Race Draco plz", ShowTime = 5 })
 		wait(5)
 		return
 	elseif DetectItemPlr("Primordial Reign") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done V3 Draco", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done V3 Draco", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -16580,7 +16448,7 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle(
 							end
 						else
 							if getgenv().DoneTrialDraco then
-								A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Trial", ShowTime = 5 })
+								A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Trial", ShowTime = 5 })
 								getgenv().DoneTrialDraco = false
 								ToggleAutoTrialDraco:SetStage(false)
 								return
@@ -16597,7 +16465,7 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle(
 								end
 							else
 								A.CreateNoti({
-									Title = "เรื่องโปร Hub",
+									Title = "เรื่องโปร Hub | ProScript",
 									Desc = "Not have Prehistoric Island",
 									ShowTime = 5,
 								})
@@ -17569,7 +17437,7 @@ end
 function UpgradeRaceV2AndV3()
 	local m = CheckRace()
 	if m == " V3" then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done V3", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done V3", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -17579,7 +17447,7 @@ function UpgradeRaceV2AndV3()
 	end
 	if m == " V1" then
 		if t.Data.Beli.Value < 500000 then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Beli >= 500k", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Beli >= 500k", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -17661,7 +17529,7 @@ function UpgradeRaceV2AndV3()
 			game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Wenlocktoad", "3")
 			return
 		elseif l == -1 then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Beli >= 2m", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Beli >= 2m", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -17689,7 +17557,7 @@ function UpgradeRaceV2AndV3()
 					end
 				end
 			else
-				A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+				A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 				wait(5)
 			end
 		elseif l == "Mink V2" then
@@ -17830,7 +17698,7 @@ ToggleAutoGetFullyCyborg = RaceNormalSection.CreateToggle(
 	function(l)
 		SaveSettings("Auto Get Fully Cyborg", l)
 		if l and not Settings["Auto Get Cyborg"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
 		end
 	end
 )
@@ -17846,7 +17714,7 @@ RaceNormalSection.CreateToggle(
 )
 function GetCyborg()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("CyborgTrainer", "Check") == 2 then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18002,7 +17870,7 @@ function GetRaceGhoul()
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "BuyCheck", 4, true) == 2
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "Change", 4, true) == 1
 	then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18112,7 +17980,7 @@ function GetRaceGhoul()
 			if Settings["Hop Server Get Ghoul"] then
 				SpecialHop("Cursed Captain")
 			end
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Wating Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Wating Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -18279,7 +18147,7 @@ function CollectBlueGear()
 end
 function PullLeverV4()
 	if not CheckItemInventory("Valkyrie Helm") or not CheckItemInventory("Mirror Fractal") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18347,7 +18215,7 @@ function PullLeverV4()
 				fireproximityprompt(l.Lever.Prompt.ProximityPrompt, 1)
 			end
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Pull Lever", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Pull Lever", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -19168,7 +19036,7 @@ function DetectQuestRainBowHaki(R)
 end
 function GetRainBowHaki()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("HornedMan") == 1 then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -19197,7 +19065,7 @@ function GetRainBowHaki()
 				UsedualFlock()
 			until not IsMobAlive(g) or not Settings["Auto Get Rainbow Haki"]
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -19267,7 +19135,7 @@ function GuitarPuzzleProgress()
 			CommF:InvokeServer("gravestoneEvent", 2, true)
 			task.wait(1)
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Hop Full Moon", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Hop Full Moon", ShowTime = 5 })
 			SpecialHop("FullMoon")
 		end
 	else
@@ -19383,12 +19251,12 @@ function AutoSoulGuitar()
 		game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("soulGuitarBuy", true)
 		== "[You already own this item.]"
 	then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "[You already own this item.]", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "[You already own this item.]", ShowTime = 5 })
 		task.wait(5)
 		return
 	end
 	if t.Data.Fragments.Value < 5000 then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Frag >= 5k", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Frag >= 5k", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -19620,7 +19488,7 @@ function QuestGood4()
 				(Settings["Select Method Hop CDK1"] or {})["Hop Raid Castle [ Delay 20s Hop Because check Raids Castle ]"]
 			then
 				A.CreateNoti({
-					Title = "เรื่องโปร Hub",
+					Title = "เรื่องโปร Hub | ProScript",
 					Desc = "Waiting 20s for check raid castle if dont have will Server",
 					ShowTime = 5,
 				})
@@ -19632,7 +19500,7 @@ function QuestGood4()
 					SpecialHop("Raid Castle")
 				end
 			else
-				A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waint Raid Castle", ShowTime = 5 })
+				A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waint Raid Castle", ShowTime = 5 })
 			end
 			wait(5)
 		end
@@ -19736,10 +19604,10 @@ function Questgood5()
 		TweenManager.CancelCurrent()
 	else
 		if Settings["Select Method Hop CDK1"] and Settings["Select Method Hop CDK1"]["Find Cake Queen"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
 			HopServer()
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = 'Wating Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = 'Wating Cake Queen"', ShowTime = 5 })
 		end
 		wait(5)
 	end
@@ -19955,13 +19823,13 @@ function CheckMasterSword(g, R)
 end
 function GetCDK()
 	if not CheckItemInventory("Tushita") or not CheckItemInventory("Yama") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Get Tushita and Yama", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Get Tushita and Yama", ShowTime = 5 })
 		wait(5)
 		return
 	end
 	if CheckItemInventory("Tushita") and (CheckItemInventory("Yama")) then
 		if not CheckMasterSword("Yama", 350) or not CheckMasterSword("Tushita", 350) then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Mastery >= 350", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Mastery >= 350", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -20220,7 +20088,7 @@ function GetTushita()
 				end
 			end
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -20616,7 +20484,7 @@ GetItemsSection.CreateToggle(
 )
 function autoCraftSharkAnchor()
 	if CheckItemInventory("Shark Anchor") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Shark Anchor", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Shark Anchor", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -20670,7 +20538,7 @@ GetItemsSection.CreateToggle(
 )
 function AutoYorumini()
 	if CheckItemInventory("Dark Dagger") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "u haved Yoru Mini", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "u haved Yoru Mini", ShowTime = 5 })
 		return
 	end
 	local g = CheckNameBoss("rip_indra True Form")
@@ -21065,7 +20933,7 @@ function AutoUpgradeWeapon(R)
 	if m then
 		R = NameMaterials[m]
 		if not R then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -21382,7 +21250,7 @@ function AutoCraftinMagnetVol()
 			wait(2)
 		end
 	else
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
 		ToggleAutoCraftingVolcanicMagnet:SetStage(false)
 	end
 end
@@ -21477,7 +21345,7 @@ function AutoFindPrehistoric()
 			getgenv().TweenBoat:Pause()
 			getgenv().TweenBoat:Cancel()
 		end
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
 		ToggleAutoFindPrehistoricIsland:SetStage(false)
 		wait(5)
 	end
@@ -23168,8 +23036,7 @@ a.CreateToggle(
 		SaveSettings("Remove Notifications", T)
 	end
 )
-local _okNoti, _notiUp = pcall(function() return getupvalues(require(game:GetService("ReplicatedStorage").Notification).Display) end)
-DisplayNoti = (_okNoti and type(_notiUp) == "table" and _notiUp[1]) or { Add = function() end }
+DisplayNoti = getupvalues(require(game:GetService("ReplicatedStorage").Notification).Display)[1]
 spawn(function()
 	repeat
 		wait(1)
@@ -23333,31 +23200,13 @@ spawn(function()
 end)
 a.CreateButton({ Title = "Copy Config" }, function()
 	setclipboard(b((HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName)))))
-	A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Successfully Copy Config", ShowTime = 5 })
+	A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Successfully Copy Config", ShowTime = 5 })
 end)
 a.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
+	-- เปิด/ปิดหน้าต่าง ArMON UI (เดิมสั่งไปที่ GUI ชื่อเก่า จึงไม่มีผล)
 	pcall(function()
 		Main.Toggle()
 	end)
-end)
-a.CreateSlider({ Title = "ขนาดตัวอักษรเมนู (%)", Min = 90, Max = 125, Default = 100, Precise = false }, function(val)
-	if A.ApplyFontScale then A.ApplyFontScale(val) end
-end)
-a.CreateSlider({ Title = "ความโปร่งใสพื้นหลังเมนู (%)", Min = 0, Max = 80, Default = 4, Precise = false }, function(val)
-	if A.ApplyTransparency then A.ApplyTransparency(val / 100) end
-end)
-a.CreateToggle({ Title = "เบลอฉากหลังขณะเปิดเมนู", Desc = nil, Default = false }, function(st)
-	if A.__SetBlur then A.__SetBlur(st) end
-end)
-a.CreateToggle({ Title = "โหมดธีมสีซอฟต์สบายตา", Desc = nil, Default = false }, function(st)
-	if A.__SetSoftTheme then A.__SetSoftTheme(st) end
-end)
-a.CreateButton({ Title = "รีเซ็ตตำแหน่งปุ่มเปิด/ปิดเมนู" }, function()
-	if A.__ResetButtonPos then A.__ResetButtonPos() end
-end)
-a.CreateButton({ Title = "คัดลอกลิงก์ดิสคอร์ด (เรื่องโปร)" }, function()
-	setclipboard("https://discord.gg/gZpkSgmR8")
-	A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "คัดลอกลิงก์ดิสคอร์ดเรียบร้อยแล้ว!", ShowTime = 4 })
 end)
 spawn(function()
 	pcall(function()
@@ -23378,45 +23227,9 @@ spawn(function()
 		)
 	end)
 end)
-pcall(function()
-	local MT = getrawmetatable and getrawmetatable(game)
-	if MT and MT.__namecall then
-		local OldNameCall = MT.__namecall
-		setreadonly(MT, false)
-		MT.__namecall = newcclosure(function(self, ...)
-			local Method = getnamecallmethod()
-			local Args = { ... }
-			if
-				Method == "FireServer"
-				and self.Name == "RemoteEvent"
-				and AimPos
-				and tostring(AimPos.X) ~= "nan"
-				and (
-					Settings["Auto Event Prehistoric Island"]
-					or Settings["Kill players When complete Trial"]
-					or Settings["Auto Quest Dragon Hunter"]
-					or Settings["Auto Quest Dojo Trainer"]
-					or Settings["Farm Mastery"]
-					or Settings["Auto Attack Leviathan"]
-					or Settings["Auto Sea Event"]
-					or Settings["Auto Upgrade Race V2-V3"]
-					or Settings["Auto Trial"]
-					or Settings["Auto Aimbot"]
-					or Settings["Auto Shipwright"]
-				)
-			then
-				if #Args == 1 and typeof(Args[1]) == "Vector3" then
-					Args[1] = AimPos.Position
-				end
-				if #Args == 1 and typeof(Args[1]) == "CFrame" then
-					Args[1] = AimPos
-				end
-			end
-			return OldNameCall(self, unpack(Args))
-		end)
-		setreadonly(MT, true)
-	end
-end)
+loadstring(
+	'local MT = getrawmetatable(game)\10local OldNameCall = MT.__namecall\10setreadonly(MT, false)\10MT.__namecall = newcclosure(function(self, ...)\10 local Method = getnamecallmethod()\10 local Args = { ... }\10 if\10 Method == "FireServer"\10 and self.Name == "RemoteEvent"\10 and AimPos\10 and tostring(AimPos.X) ~= "nan"\10 and (\10 Settings["Auto Event Prehistoric Island"]\10 or Settings["Kill players When complete Trial"]\10 or Settings["Auto Quest Dragon Hunter"]\10 or Settings["Auto Quest Dojo Trainer"]\10 or Settings["Farm Mastery"]\10 or Settings["Auto Attack Leviathan"]\10 or Settings["Auto Sea Event"]\10 or Settings["Auto Upgrade Race V2-V3"]\10 or Settings["Auto Trial"]\10 or Settings["Auto Aimbot"]\10 or Settings["Auto Shipwright"]\10 )\10 then\10 if #Args == 1 and typeof(Args[1]) == "Vector3" then\10 Args[1] = AimPos.Position\10 end\10 if #Args == 1 and typeof(Args[1]) == "CFrame" then\10 Args[1] = AimPos\10 end\10 end\10 return OldNameCall(self, unpack(Args))\10end)\10setreadonly(MT, true)\10'
+)()
 x = game:GetService("RunService")
 
 -- NOCLIP chay tren Stepped (truoc physics), doc lap voi phan con lai cua script
@@ -23548,7 +23361,7 @@ if not getgenv().BananaCatMainLoop then
 						if b then
 							SpecialHop(b)
 						else
-							A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Full Sword Legendary", ShowTime = 5 })
+							A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Full Sword Legendary", ShowTime = 5 })
 						end
 					end
 				end

@@ -1,3 +1,29 @@
+if getgenv().__BF_LOADED then
+	return getgenv().__BF_RESULT
+end
+
+repeat
+	wait()
+until game:IsLoaded() and game.Players.LocalPlayer
+-- Luraph macro stubs (LPH_ATTRIBUTES(VM(NONE)) duoc goi o 4 cho, truoc do khong duoc dinh nghia)
+LPH_ATTRIBUTES = LPH_ATTRIBUTES or function(...)
+	return ...
+end
+VM = VM or function(...)
+	return ...
+end
+
+-- Nang identity thread (loi "lacking capability Plugin") + guard UI de 1 element loi khong lam dung ca script
+function ElevateIdentity()
+	pcall(function()
+		local f = setthreadidentity or setidentity or set_thread_identity or (syn and syn.set_thread_identity) or setthreadcontext
+		if f then
+			f(8)
+		end
+	end)
+end
+ElevateIdentity()
+
 -- Mo rong ban kinh Streaming: neu khong, cac Part spawn quai (EnemySpawns) va
 -- chinh con quai trong Workspace.Enemies se KHONG ton tai phia client cho toi
 -- khi nhan vat thuc su di toi gan (Roblox StreamingEnabled). Luc do DetectMob
@@ -339,8 +365,8 @@ getgenv().CheckPlaceId2 = game.PlaceId == 4442272183 and 4442272183 or 790917032
 getgenv().CheckPlaceId3 = game.PlaceId == 2753915549 and 2753915549 or 85211729168715
 getgenv().LoadScript = true
 local t = game.Players.LocalPlayer
-getgenv().getupvalue = (debug and debug.getupvalue) or getupvalue
-getgenv().getupvalues = (debug and debug.getupvalues) or getupvalues
+getgenv().getupvalue = debug.getupvalue
+getgenv().getupvalues = debug.getupvalues
 wOrigin = game:GetService("Workspace"):WaitForChild("_WorldOrigin")
 CommF = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("CommF_")
 vu = game:GetService("VirtualUser")
@@ -348,6 +374,28 @@ game:GetService("Players").LocalPlayer.Idled:connect(function()
 	vu:Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 	wait(1)
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+end)
+--[[
+    ╔══════════════════════════════════════════════════════════╗
+    ║                  ArMON HUB  •  UI Library v2             ║
+    ║   Blue / White • Animated • Mobile friendly • Themeable  ║
+    ╚══════════════════════════════════════════════════════════╝
+
+    API เดิมที่ยังใช้ได้ทั้งหมด:
+      Library.CreateMain / Main.CreatePage / Page.CreateSection
+      Section.CreateButton / CreateToggle / CreateDropdown / CreateSlider
+      Section.CreateLabel / CreateBox / CreateBind
+      Library.CreateNoti / Library.CreateBind / Library.Options
+
+    รองรับทั้งการเรียกแบบ  Section.CreateX(cfg, cb)  และ  Section:CreateX(cfg, cb)
+
+    STEP 1  : Core  (Theme, Utils, Window, Sidebar, Pages, Sections)
+    STEP 2  : Button, Toggle, Label, Box, Bind
+    STEP 3  : Slider, Dropdown (single, multi, search, slider-dropdown)
+    STEP 4  : Notifications, Tooltip, Config save/load, Settings page
+    STEP 5  : Search, Resize grip, Destroy, compatibility audit
+]]
+
 
 local function BuildArMONLibrary()
     local Players      = game:GetService("Players")
@@ -370,7 +418,7 @@ local function BuildArMONLibrary()
 
     Library.TH = {
         ["Shop"] = "ร้านค้า", ["Status And Server"] = "สถานะและเซิร์ฟเวอร์", ["LocalPlayer"] = "ผู้เล่น",
-        ["Setting Farm"] = "ตั้งค่าฟาร์ม", ["Setting Hold and Select Skill"] = "ตั้งค่ากดค้างและเลือกสกิล",
+        ["Setting Farm"] = "ตั้งค่าฟาร์ม", ["Setting Hold and Select Skill"] = "ตั้งค่าการกดค้างและเลือกสกิล",
         ["Hold and Select Skill"] = "กดค้างและเลือกสกิล", ["Farming"] = "ฟาร์ม", ["Stack Farming"] = "ฟาร์มแบบซ้อน",
         ["Farming Other"] = "ฟาร์มอื่นๆ", ["Fruit and Raid, Dungeon"] = "ผลปีศาจ เรด และดันเจี้ยน",
         ["Fruit and Raid and Dungeon Tab"] = "ผลปีศาจ เรด และดันเจี้ยน", ["Sea Event"] = "อีเวนต์ทะเล",
@@ -386,7 +434,7 @@ local function BuildArMONLibrary()
         ["Boss Darkbeard"] = "บอส Darkbeard", ["Boss Dough King"] = "บอส Dough King", ["Boss Rip Indra"] = "บอส Rip Indra",
         ["Boss Soul Reaper"] = "บอส Soul Reaper", ["Devil Fruit"] = "ผลปีศาจ", ["Dungeon"] = "ดันเจี้ยน",
         ["Event Easter"] = "อีเวนต์อีสเตอร์", ["Event Game"] = "อีเวนต์เกม", ["Farm Chest"] = "ฟาร์มหีบ",
-        ["Farm Observation"] = "ฟาร์มฮาคิสังเกต", ["Farming Material"] = "ฟาร์มวัตถุดิบ", ["Farming Volcano"] = "ฟาร์มภูเขาไฟ",
+        ["Farm Observation"] = "ฟาร์ม Observation", ["Farming Material"] = "ฟาร์มวัตถุดิบ", ["Farming Volcano"] = "ฟาร์มภูเขาไฟ",
         ["Fishing"] = "ตกปลา", ["Fully Volcano"] = "ภูเขาไฟแบบเต็ม", ["Get Items"] = "รับไอเท็ม", ["Hold Skills"] = "กดสกิลค้าง",
         ["Join Dungeon"] = "เข้าดันเจี้ยน", ["Kill Trial"] = "ฆ่าในด่านทดสอบ", ["Kitsune Event"] = "อีเวนต์คิทสึเนะ",
         ["Leviathan Event"] = "อีเวนต์ลีวายาธาน", ["MISC PVP"] = "PVP เบ็ดเตล็ด", ["Mastery Farm"] = "ฟาร์มมาสเตอรี่",
@@ -8324,8 +8372,7 @@ SettingFarmMainSection.CreateSlider(
 SettingFarmMainSection.CreateLabel({
 	Title = "Recommended: 350. If you\226\128\153re farming spots close to each other, use a higher speed",
 })
-SettingSkillMain =
-	Main.CreatePage({ Page_Name = "Hold and Select Skill", Page_Title = "Setting Hold and Select Skill" })
+SettingSkillMain = Main.CreatePage({ Page_Name = "Hold and Select Skill", Page_Title = "Setting Hold and Select Skill" })
 SelectSkillsSection = SettingSkillMain.CreateSection("Select Skills")
 local function I(_, o)
 	local V, N = "Select Skills " .. _, {}
@@ -23203,10 +23250,28 @@ a.CreateButton({ Title = "Copy Config" }, function()
 	A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Successfully Copy Config", ShowTime = 5 })
 end)
 a.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
-	-- เปิด/ปิดหน้าต่าง ArMON UI (เดิมสั่งไปที่ GUI ชื่อเก่า จึงไม่มีผล)
 	pcall(function()
 		Main.Toggle()
 	end)
+end)
+a.CreateSlider({ Title = "ขนาดตัวอักษรเมนู (%)", Min = 90, Max = 125, Default = 100, Precise = false }, function(val)
+	if A.ApplyFontScale then A.ApplyFontScale(val) end
+end)
+a.CreateSlider({ Title = "ความโปร่งใสพื้นหลังเมนู (%)", Min = 0, Max = 80, Default = 4, Precise = false }, function(val)
+	if A.ApplyTransparency then A.ApplyTransparency(val / 100) end
+end)
+a.CreateToggle({ Title = "เบลอฉากหลังขณะเปิดเมนู", Desc = nil, Default = false }, function(st)
+	if A.__SetBlur then A.__SetBlur(st) end
+end)
+a.CreateToggle({ Title = "โหมดธีมสีซอฟต์สบายตา", Desc = nil, Default = false }, function(st)
+	if A.__SetSoftTheme then A.__SetSoftTheme(st) end
+end)
+a.CreateButton({ Title = "รีเซ็ตตำแหน่งปุ่มเปิด/ปิดเมนู" }, function()
+	if A.__ResetButtonPos then A.__ResetButtonPos() end
+end)
+a.CreateButton({ Title = "คัดลอกลิงก์ดิสคอร์ด (เรื่องโปร)" }, function()
+	setclipboard("https://discord.gg/gZpkSgmR8")
+	A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "คัดลอกลิงก์ดิสคอร์ดเรียบร้อยแล้ว!", ShowTime = 4 })
 end)
 spawn(function()
 	pcall(function()

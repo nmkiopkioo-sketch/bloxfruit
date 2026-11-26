@@ -1,11 +1,12 @@
-if getgenv().__BF_LOADED then
+if getgenv and getgenv().__BF_LOADED then
 	return getgenv().__BF_RESULT
 end
 
 repeat
-	wait()
-until game:IsLoaded() and game.Players.LocalPlayer
--- Luraph macro stubs (LPH_ATTRIBUTES(VM(NONE)) duoc goi o 4 cho, truoc do khong duoc dinh nghia)
+	task.wait()
+until game:IsLoaded() and game:GetService("Players").LocalPlayer
+
+-- Macro stubs for obfuscators
 LPH_ATTRIBUTES = LPH_ATTRIBUTES or function(...)
 	return ...
 end
@@ -13,34 +14,94 @@ VM = VM or function(...)
 	return ...
 end
 
--- Nang identity thread (loi "lacking capability Plugin") + guard UI de 1 element loi khong lam dung ca script
-function ElevateIdentity()
+-- ==============================================================================
+-- XENO / DELTA / ARCEUS X / CODEX / SOLARA / WAVE COMPATIBILITY LAYER
+-- ==============================================================================
+local _env = (type(getgenv) == "function" and getgenv()) or _G
+if not getgenv then
+	getgenv = function() return _env end
+end
 
--- Safe cross-executor compatibility shims (PC & Mobile: Delta, Arceus X, Codex, Hydrogen, Fluxus, Solara, Wave)
-setclipboard = setclipboard or toclipboard or function() end
-isfolder = isfolder or function() return false end
-makefolder = makefolder or function() end
-isfile = isfile or function() return false end
-writefile = writefile or function() end
-readfile = readfile or function() return "{}" end
-delfile = delfile or function() end
-listfiles = listfiles or function() return {} end
-getnilinstances = getnilinstances or function() return {} end
-getconnections = getconnections or function() return {} end
-fireclickdetector = fireclickdetector or function() end
-fireproximityprompt = fireproximityprompt or function() end
-firetouchinterest = firetouchinterest or function() end
-sethiddenproperty = sethiddenproperty or function() end
-newcclosure = newcclosure or function(f) return f end
-setreadonly = setreadonly or (make_writeable and function(t, r) if r then make_readonly(t) else make_writeable(t) end end) or function() end
+function ElevateIdentity()
 	pcall(function()
 		local f = setthreadidentity or setidentity or set_thread_identity or (syn and syn.set_thread_identity) or setthreadcontext
-		if f then
-			f(8)
-		end
+		if f then f(8) end
 	end)
 end
 ElevateIdentity()
+
+-- Safe global shims so Xeno / Mobile executors NEVER crash on missing UNC functions
+_env.setclipboard = _env.setclipboard or setclipboard or toclipboard or function() end
+setclipboard = _env.setclipboard
+_env.isfolder = _env.isfolder or isfolder or function() return false end
+isfolder = _env.isfolder
+_env.makefolder = _env.makefolder or makefolder or function() end
+makefolder = _env.makefolder
+_env.isfile = _env.isfile or isfile or function() return false end
+isfile = _env.isfile
+_env.writefile = _env.writefile or writefile or function() end
+writefile = _env.writefile
+_env.readfile = _env.readfile or readfile or function() return "{}" end
+readfile = _env.readfile
+_env.delfile = _env.delfile or delfile or function() end
+delfile = _env.delfile
+_env.listfiles = _env.listfiles or listfiles or function() return {} end
+listfiles = _env.listfiles
+_env.getnilinstances = _env.getnilinstances or getnilinstances or function() return {} end
+getnilinstances = _env.getnilinstances
+_env.getconnections = _env.getconnections or getconnections or function() return {} end
+getconnections = _env.getconnections
+_env.fireclickdetector = _env.fireclickdetector or fireclickdetector or function() end
+fireclickdetector = _env.fireclickdetector
+_env.fireproximityprompt = _env.fireproximityprompt or fireproximityprompt or function() end
+fireproximityprompt = _env.fireproximityprompt
+_env.firetouchinterest = _env.firetouchinterest or firetouchinterest or function() end
+firetouchinterest = _env.firetouchinterest
+_env.sethiddenproperty = _env.sethiddenproperty or sethiddenproperty or function() end
+sethiddenproperty = _env.sethiddenproperty
+_env.newcclosure = _env.newcclosure or newcclosure or function(f) return f end
+newcclosure = _env.newcclosure
+_env.setreadonly = _env.setreadonly or setreadonly or (make_writeable and function(t, r) if r then make_readonly(t) else make_writeable(t) end end) or function() end
+setreadonly = _env.setreadonly
+_env.getrawmetatable = _env.getrawmetatable or getrawmetatable or (debug and debug.getmetatable) or nil
+getrawmetatable = _env.getrawmetatable
+_env.getnamecallmethod = _env.getnamecallmethod or getnamecallmethod or function() return "" end
+getnamecallmethod = _env.getnamecallmethod
+_env.getupvalue = _env.getupvalue or getupvalue or (debug and debug.getupvalue) or function() return nil end
+getupvalue = _env.getupvalue
+_env.getupvalues = _env.getupvalues or getupvalues or (debug and debug.getupvalues) or function() return {} end
+getupvalues = _env.getupvalues
+_env.setupvalue = _env.setupvalue or setupvalue or (debug and debug.setupvalue) or function() end
+setupvalue = _env.setupvalue
+
+-- Safe Drawing shim for executors without Drawing library
+if not Drawing then
+	Drawing = {
+		new = function()
+			return setmetatable({ Visible = false, Position = Vector2.new(), Text = "", Color = Color3.new(1,1,1), Size = 14, Transparency = 1, Outline = false, Center = false, Filled = false, Thickness = 1, From = Vector2.new(), To = Vector2.new(), Radius = 10, NumSides = 12 }, {
+				__index = function() return function() end end,
+				__newindex = function(t, k, v) rawset(t, k, v) end
+			})
+		end
+	}
+end
+
+-- Safe require wrapper so missing/changed game modules never abort execution on Xeno
+local _rawRequire = require
+local function SafeRequire(modGetter)
+	local ok, res = pcall(function()
+		local m = type(modGetter) == "function" and modGetter() or modGetter
+		if m then return _rawRequire(m) end
+		return nil
+	end)
+	if ok and res ~= nil then
+		return res
+	end
+	return setmetatable({}, {
+		__index = function() return function() return {} end end,
+		__call = function() return {} end
+	})
+end
 
 -- Mo rong ban kinh Streaming: neu khong, cac Part spawn quai (EnemySpawns) va
 -- chinh con quai trong Workspace.Enemies se KHONG ton tai phia client cho toi
@@ -381,8 +442,8 @@ getgenv().CheckPlaceId2 = game.PlaceId == 4442272183 and 4442272183 or 790917032
 getgenv().CheckPlaceId3 = game.PlaceId == 2753915549 and 2753915549 or 85211729168715
 getgenv().LoadScript = true
 local t = game.Players.LocalPlayer
-getgenv().getupvalue = debug.getupvalue
-getgenv().getupvalues = debug.getupvalues
+getgenv().getupvalue = (debug and debug.getupvalue) or getupvalue
+getgenv().getupvalues = (debug and debug.getupvalues) or getupvalues
 wOrigin = game:GetService("Workspace"):WaitForChild("_WorldOrigin")
 CommF = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("CommF_")
 vu = game:GetService("VirtualUser")
@@ -395,7 +456,7 @@ end)
 -- ==============================================================================
 -- UI Library: เรื่องโปร Hub | ProScript (Dark-Emerald & Black Edition)
 -- Credits: ช่องนี้เรื่องโปร | Discord: https://discord.gg/gZpkSgmR8
--- Supports: PC & Mobile (Touch + Mouse), Sea 1-3, Searchable Dropdowns & Sliders
+-- Compatible with Xeno, Delta, Arceus X, Codex, Hydrogen, Fluxus, Solara, Wave
 -- ==============================================================================
 local function BuildArMONLibrary()
     local Players      = game:GetService("Players")
@@ -410,16 +471,14 @@ local function BuildArMONLibrary()
     local Camera       = Workspace.CurrentCamera
 
     local Library = {
-        Options    = {},
-        Version    = "3.0.0",
-        Lang       = "th",
+        Options      = {},
+        Version      = "3.0.0",
+        Lang         = "th",
         CurrentTheme = "Emerald",
     }
     local Options = Library.Options
 
-    -- Thai Localization Dictionary
     Library.TH = {
-        -- Pages
         ["Shop"] = "ร้านค้า", ["Status And Server"] = "สถานะและเซิร์ฟเวอร์", ["LocalPlayer"] = "ผู้เล่น & วาร์ป",
         ["Setting Farm"] = "ตั้งค่าฟาร์ม", ["Setting Hold and Select Skill"] = "ตั้งค่าการกดค้างและเลือกสกิล",
         ["Hold and Select Skill"] = "กดค้างและเลือกสกิล", ["Farming"] = "ฟาร์มหลัก", ["Stack Farming"] = "ฟาร์มแบบซ้อน",
@@ -431,7 +490,6 @@ local function BuildArMONLibrary()
         ["Volcano Event Tab"] = "อีเวนต์ภูเขาไฟ", ["ESP"] = "มองทะลุ (ESP)",
         ["ESP Tab"] = "มองทะลุ (ESP)", ["PVP"] = "PVP", ["PVP Tab"] = "PVP", ["Tab Webhook"] = "เว็บฮุก",
         ["Webhook"] = "เว็บฮุก", ["Setting"] = "ตั้งค่าเมนู", ["Settings"] = "ตั้งค่าเมนู", ["Setting Tab"] = "ตั้งค่าเมนู",
-        -- Sections
         ["Abilities Shop"] = "ร้านความสามารถ & ฮาคิ", ["Fighting Shop"] = "ร้านสไตล์การต่อสู้ (หมัด)", ["Misc Shop"] = "ร้านเบ็ดเตล็ด & ย้ายโลก",
         ["Attack All Mobs"] = "โจมตีมอนทั้งหมด", ["Auto Boss"] = "ล่าบอสอัตโนมัติ", ["Auto Kill Mob"] = "ฆ่ามอนอัตโนมัติ",
         ["Auto World"] = "ปลดล็อกโลก 2 - 3 อัตโนมัติ", ["Berry"] = "เก็บผลเบอร์รี่", ["Boat Setting"] = "ตั้งค่าเรือ",
@@ -446,7 +504,6 @@ local function BuildArMONLibrary()
         ["Race Draco"] = "เผ่ามังกร Draco", ["Race Normal"] = "เผ่าปกติ V2 - V3", ["Race V4"] = "เผ่า V4 & คันโยก", ["Raid Law"] = "เรดบอส Law",
         ["Raids"] = "ดันเจี้ยนเรด (Raids)", ["Select Skills"] = "เลือกสกิลที่ใช้", ["Settings Volcano"] = "ตั้งค่าภูเขาไฟ",
         ["Upgrade Weapon"] = "ตีบวกอาวุธในคลัง", ["Local Player"] = "จัดการผู้เล่น & วาร์ป", ["Status"] = "สถานะเซิร์ฟเวอร์", ["Server"] = "จัดการเซิร์ฟเวอร์",
-        -- Common Controls
         ["Start Farm"] = "เริ่มฟาร์มอัตโนมัติ", ["Farm Mastery"] = "ฟาร์มมาสเตอรี่", ["Auto Chest"] = "เก็บกล่องอัตโนมัติ",
         ["Kill Mob"] = "ฆ่ามอนที่เลือก", ["Kill Boss"] = "ล่าบอสที่เลือก", ["Kill All Boss"] = "ล่าบอสทั้งหมด", ["Auto Raid"] = "ลงเรดอัตโนมัติ",
         ["Auto Sea Event"] = "ฟาร์มอีเวนต์ทะเลอัตโนมัติ", ["Redeem Code"] = "ใส่โค้ดทั้งหมด", ["Hop Server"] = "ย้ายเซิร์ฟเวอร์",
@@ -517,9 +574,15 @@ local function BuildArMONLibrary()
         sniper = "ดักซื้อ", shop = "ร้านค้า", egg = "ไข่", bone = "กระดูก", ember = "ลูกไฟ",
     }
 
-    local function containsThai(s) return s:find("[-9][
-8-91][
-8-91]") ~= nil end
+    local function containsThai(s)
+        for i = 1, #s do
+            if string.byte(s, i) >= 224 then
+                return true
+            end
+        end
+        return false
+    end
+
     local thCache = {}
     local function L(s)
         if Library.Lang ~= "th" or type(s) ~= "string" or s == "" then return s end
@@ -531,7 +594,7 @@ local function BuildArMONLibrary()
                 out = s
             else
                 local changed = false
-                out = s:gsub("[%a][%w'’%-]*", function(word)
+                out = s:gsub("[%a][%w'%-]*", function(word)
                     local w = Library.THWords[word:lower()]
                     if w ~= nil then changed = true return w end
                     return word
@@ -546,7 +609,6 @@ local function BuildArMONLibrary()
     Library.Translate = L
     function Library.SetLanguage(lang) Library.Lang = (lang == "en") and "en" or "th" end
 
-    -- Eye-Friendly Modern Dark-Emerald & Black Theme Palette (from UI สมบูรแบบ.lua)
     local Theme = {
         Background    = Color3.fromRGB(13, 18, 15),
         Sidebar       = Color3.fromRGB(17, 24, 20),
@@ -971,18 +1033,30 @@ local function BuildArMONLibrary()
         HeaderLogoStroke.Thickness = 1.5
         HeaderLogoStroke.Parent = HeaderLogo
 
+        -- Non-blocking async logo fetch (safe on Xeno & Mobile)
         task.spawn(function()
             pcall(function()
                 local getAsset = getcustomasset or getsynasset
-                if getAsset and writefile and isfile then
+                if type(getAsset) == "function" and type(writefile) == "function" and type(isfile) == "function" then
                     local fileName = "ProScript_Logo_V3.png"
                     if not isfile(fileName) then
-                        writefile(fileName, game:HttpGet(LogoUrl))
+                        local imgData = nil
+                        if type(request) == "function" then
+                            local r = request({ Url = LogoUrl, Method = "GET" })
+                            if r and r.Body then imgData = r.Body end
+                        else
+                            imgData = game:HttpGet(LogoUrl)
+                        end
+                        if imgData and #imgData > 100 then
+                            writefile(fileName, imgData)
+                        end
                     end
-                    local customId = getAsset(fileName)
-                    if customId then
-                        OpenLogo.Image = customId
-                        HeaderLogo.Image = customId
+                    if isfile(fileName) then
+                        local customId = getAsset(fileName)
+                        if customId then
+                            OpenLogo.Image = customId
+                            HeaderLogo.Image = customId
+                        end
                     end
                 end
             end)
@@ -1493,7 +1567,6 @@ local function BuildArMONLibrary()
             end
         end)
 
-        -- Expose UI theme/scale helpers for Settings page
         Library.__SetSoftTheme = function(state)
             UIConfig.LightSoftTheme = state
             if state then
@@ -1760,7 +1833,6 @@ local function BuildArMONLibrary()
                     return Card
                 end
 
-                -- Button
                 method(Section, "CreateButton", function(cfg, callback)
                     if type(cfg) == "string" then cfg = { Title = cfg } end
                     cfg = cfg or {}
@@ -1797,7 +1869,6 @@ local function BuildArMONLibrary()
                     return handle
                 end)
 
-                -- Toggle
                 method(Section, "CreateToggle", function(cfg, callback)
                     if type(cfg) == "string" then cfg = { Title = cfg } end
                     cfg = cfg or {}
@@ -1887,7 +1958,6 @@ local function BuildArMONLibrary()
                     return handle
                 end)
 
-                -- Slider
                 method(Section, "CreateSlider", function(cfg, callback)
                     cfg = cfg or {}
                     local title = tostring(cfg.Title or "Slider")
@@ -2000,7 +2070,6 @@ local function BuildArMONLibrary()
                     return handle
                 end)
 
-                -- Dropdown (Single, Multi-Select, and Multi-Slider Dropdown)
                 method(Section, "CreateDropdown", function(cfg, callback)
                     cfg = cfg or {}
                     local title = tostring(cfg.Title or "Dropdown")
@@ -2287,7 +2356,6 @@ local function BuildArMONLibrary()
                     return handle
                 end)
 
-                -- Box
                 method(Section, "CreateBox", function(cfg, callback)
                     cfg = cfg or {}
                     local title = tostring(cfg.Title or "Input")
@@ -2356,7 +2424,6 @@ local function BuildArMONLibrary()
                     return handle
                 end)
 
-                -- Label
                 method(Section, "CreateLabel", function(cfg)
                     if type(cfg) == "string" then cfg = { Title = cfg } end
                     cfg = cfg or {}
@@ -2396,7 +2463,6 @@ local function BuildArMONLibrary()
                     return handle
                 end)
 
-                -- Bind
                 method(Section, "CreateBind", function(cfg, callback)
                     cfg = cfg or {}
                     local title = tostring(cfg.Title or "Keybind")
@@ -2496,7 +2562,8 @@ end
 getgenv().tablefruitausea3 = {}
 whitelistedfruit = {}
 TableDevilFruit = {}
-local a, s, X = next, game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false)
+local _okFruits, _rawFruits = pcall(function() return game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false) end)
+local a, s, X = next, (_okFruits and type(_rawFruits) == "table" and _rawFruits or {})
 for g, g in a, s, X do
 	if g.Price >= 1000000 then
 		table.insert(whitelistedfruit, string.split(g.Name, "-")[1] .. " Fruit")
@@ -2506,7 +2573,7 @@ for g, g in a, s, X do
 end
 getgenv().tablefruitausea3["Dragon (East)-Dragon (East)"] = 15000000
 getgenv().tablefruitausea3["Dragon (West)-Dragon (West)"] = 15000000
-ItemId = require(game.ReplicatedStorage.Economy.ItemId)
+ItemId = SafeRequire(function() return game.ReplicatedStorage.Economy.ItemId end)
 function CheckFruitReal(g)
 	local G, f, K = next, game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false)
 	for R, R in G, f, K do
@@ -2658,7 +2725,7 @@ local G = {
 	BuyElectricClaw = "Previous Hero",
 	BuySanguineArt = "Shafi",
 }
-NPCManager = require(game:GetService("ReplicatedStorage").NPCManager)
+NPCManager = SafeRequire(function() return game:GetService("ReplicatedStorage").NPCManager end)
 function DetectNpc(f)
 	local K = t.Character and (t.Character:FindFirstChild("HumanoidRootPart"))
 	if not K then
@@ -4237,7 +4304,7 @@ end
 local f = loadstring(
 	'local function EQ(a, r)\10 local b, c = nil, nil\10 local success = pcall(function()\10 b, c = a, r\10 end)\10\10 if not success or b == nil or c == nil then\10 return false\10 end\10\10 if type(b) ~= type(c) then\10 return false\10 end\10\10 local d = { c, b, c, b }\10 if d[1] ~= d[1] then\10 return false\10 end\10 if d[1] ~= d[2] then\10 return false\10 end\10 if d[2] ~= d[1] then\10 return false\10 end\10\10 local e, f, g = 1 and 2, 2 and nil, true == not not true\10\10 if type(b) == "number" and type(c) == "number" then\10 if e and g and not f then\10 return b == c\10 end\10 elseif type(b) == "string" and type(c) == "string" then\10 if e and g then\10 return b == c\10 end\10 else\10 return b == c\10 end\10\10 return false\10end\10\10local function _vrf()\10 local x = os.time and os.time() or 12345\10 if tostring(print):find("function") == nil then\10 while true do\10 end\10 end\10 if tostring(type):find("function") == nil then\10 while true do\10 end\10 end\10 if (x * x + x) % 2 ~= 0 then\10 while true do\10 end\10 end\10 if not EQ(x, x) then\10 while true do\10 end\10 end\10end\10\10local function _gct()\10 _vrf()\10 local s, p1, p2, p3 = 17, {}, {}, {}\10 local _m = { [17] = 23, [23] = 41, [41] = 999 }\10\10 while true do\10 if s == 17 then\10 for i = 0, 255 do\10 local c = ("%c"):format(i)\10 p1[i] = c\10 p2[c] = i\10 end\10 s = _m[17]\10 elseif s == 23 then\10 for i = 0, 255 do\10 p3[i] = p1[i]\10 end\10 s = _m[23]\10 elseif s == 41 then\10 if EQ(s, 41) then\10 return p3, p2\10 else\10 while true do\10 end\10 end\10 else\10 while true do\10 end\10 end\10 end\10end\10\10local _CT, _BT = _gct()\10\10local _sp = (function()\10 local _xk = { 0x61, 0x9A, 0x43, 0xF1, 0x27, 0xBC, 0x58, 0x0D, 0xE7, 0x33 }\10\10 local _enc = {\10 { 0x9A, 0x71, 0x24, 0xEF, 0x38, 0x4C },\10 { 0x7D, 0xA1, 0x55, 0x92, 0xB7, 0x44, 0x18 },\10 { 0x2F, 0xC3, 0x89, 0x11, 0xD4, 0x67 },\10 { 0xA8, 0x3E, 0xD1, 0x5B },\10 { 0x44, 0xE2, 0x71, 0x9C, 0x0A, 0xD8, 0x61, 0xF4 },\10 { 0x1E, 0x7B, 0xC0, 0x35, 0x92, 0xAF, 0x4D, 0x28 },\10 { 0xF3, 0x60, 0x1A, 0x87, 0xCE, 0x39, 0x54 },\10 { 0x88, 0x2D, 0xB6, 0x41, 0xFA, 0x73, 0x19, 0xCC, 0x05 },\10 }\10\10 local function _dec(data, seed)\10 local result = ""\10 local state = seed or 0x53\10\10 for i = 1, #data do\10 local byte = data[i]\10 local keyIdx = ((i - 1) % #_xk) + 1\10 local key = _xk[keyIdx]\10\10 byte = bit32.bxor(byte, key)\10 byte = (byte - state + 256) % 256\10 byte = bit32.bxor(byte, (i * 23) % 256)\10 state = (state + i + key + 17) % 256\10\10 result = result .. _CT[byte]\10 end\10\10 return result\10 end\10\10 local _d = {}\10 for i = 1, #_enc do\10 _d[i] = _dec(_enc[i], (i * 0x29) % 256)\10 end\10\10 return _d\10end)()\10\10local function _gb(str, pos)\10 _vrf()\10 local c, s = 0, 5\10 local _states = { [5] = 7, [7] = 11, [11] = 999 }\10\10 while true do\10 if s == 5 then\10 for ch in str:gmatch(".") do\10 c = c + 1\10 if c == pos then\10 s = _states[5]\10 break\10 end\10 end\10 if s ~= 7 then\10 s = _states[11]\10 end\10 elseif s == 7 then\10 local ch = ""\10 local cnt = 0\10 for c2 in str:gmatch(".") do\10 cnt = cnt + 1\10 if cnt == pos then\10 ch = c2\10 break\10 end\10 end\10 if EQ(_BT[ch] or 0, _BT[ch] or 0) then\10 return _BT[ch] or 0\10 end\10 elseif s == 11 then\10 return 0\10 end\10 end\10end\10\10local function _tc(num)\10 if EQ(num, num) then\10 return _CT[num % 256]\10 end\10 while true do\10 end\10end\10\10local function _js(tbl)\10 local r, s = "", 3\10 local _sm = { [3] = 8, [8] = 999 }\10\10 while true do\10 if s == 3 then\10 for i = 1, #tbl do\10 r = r .. tbl[i]\10 end\10 s = _sm[3]\10 elseif s == 8 then\10 if EQ(r, r) then\10 return r\10 end\10 end\10 end\10end\10\10local function _gl(str)\10 _vrf()\10 local c = 0\10 for _ in str:gmatch(".") do\10 c = c + 1\10 end\10 if EQ(c, c) then\10 return c\10 end\10 return 0\10end\10\10local function _rp(str, pat, rep)\10 _vrf()\10 local r, pl, m = "", _gl(pat), true\10\10 for i = 1, pl do\10 if _gb(str, i) ~= _gb(pat, i) then\10 m = false\10 break\10 end\10 end\10\10 if m and EQ(m, true) then\10 r = rep\10 for i = pl + 1, _gl(str) do\10 local ch = ""\10 local cnt = 0\10 for c in str:gmatch(".") do\10 cnt = cnt + 1\10 if cnt == i then\10 ch = c\10 break\10 end\10 end\10 r = r .. ch\10 end\10 return r\10 end\10\10 return str\10end\10\10local function _cs(...)\10 local args, r = { ... }, ""\10 for i = 1, #args do\10 r = r .. args[i]\10 end\10 if EQ(r, r) then\10 return r\10 end\10 return ""\10end\10\10local function _gks(key, len)\10 _vrf()\10 local ks, kl, st = {}, _gl(key), 0\10\10 for i = 1, len do\10 local kp = ((i - 1) % kl) + 1\10 local kb = _gb(key, kp)\10 st = (st + kb + i + ((i * 11) % 256)) % 256\10 ks[i] = (kb + st + (i * 17) + ((kb * 3) % 256)) % 256\10 end\10\10 if EQ(#ks, len) then\10 return ks\10 end\10 return {}\10end\10\10local function _mix_key_material(key, salt)\10 _vrf()\10 local rev = key:reverse()\10 local out = {}\10 local src = _cs(key, salt, rev, _tc(_gl(key) % 256), _tc(_gl(salt) % 256))\10\10 for i = 1, _gl(src) do\10 local b = _gb(src, i)\10 b = bit32.bxor(b, (i * 29) % 256)\10 b = (b + ((i * 7) % 256)) % 256\10 out[i] = _tc(b)\10 end\10\10 return _js(out)\10end\10\10local function _derive_stream(key, salt, len)\10 _vrf()\10 local km = _mix_key_material(key, salt)\10 return _gks(km, len)\10end\10\10local function _randb()\10 return math.random(0, 255)\10end\10\10local function _gensalt128()\10 _vrf()\10 local t = {}\10 for i = 1, 16 do\10 t[i] = _tc(_randb())\10 end\10 return _js(t)\10end\10\10local function _secure_round_enc(key, data, salt, round_idx)\10 _vrf()\10 local dl = _gl(data)\10 local ks = _derive_stream(_cs(key, _tc(48 + round_idx)), salt, dl)\10 local r = {}\10 local st = (_gl(key) + _gl(salt) + round_idx * 37 + 91) % 256\10\10 for i = 1, dl do\10 local db = _gb(data, i)\10 local sb = _gb(salt, ((i + round_idx - 2) % 16) + 1)\10 local kk = ks[i]\10\10 st = (st + kk + sb + i + round_idx) % 256\10\10 local enc = db\10 enc = bit32.bxor(enc, kk)\10 enc = (enc + st + sb) % 256\10 enc = bit32.bxor(enc, ((i * 31) + sb + round_idx * 9) % 256)\10 enc = (enc + ((kk * 5) % 256)) % 256\10\10 r[i] = _tc(enc)\10 end\10\10 return _js(r)\10end\10\10local function _secure_round_dec(key, data, salt, round_idx)\10 _vrf()\10 local dl = _gl(data)\10 local ks = _derive_stream(_cs(key, _tc(48 + round_idx)), salt, dl)\10 local r = {}\10 local st = (_gl(key) + _gl(salt) + round_idx * 37 + 91) % 256\10\10 for i = 1, dl do\10 local sb = _gb(salt, ((i + round_idx - 2) % 16) + 1)\10 local kk = ks[i]\10\10 st = (st + kk + sb + i + round_idx) % 256\10\10 local eb = _gb(data, i)\10\10 local db = eb\10 db = (db - ((kk * 5) % 256) + 256) % 256\10 db = bit32.bxor(db, ((i * 31) + sb + round_idx * 9) % 256)\10 db = (db - st - sb + 512) % 256\10 db = bit32.bxor(db, kk)\10\10 r[i] = _tc(db)\10 end\10\10 return _js(r)\10end\10\10local function _ae(key, data, salt, rnd)\10 _vrf()\10 rnd = rnd or 3\10 local r = data\10\10 for rd = 1, rnd do\10 r = _secure_round_enc(key, r, salt, rd)\10 if not EQ(r, r) then\10 while true do\10 end\10 end\10 end\10\10 return r\10end\10\10local function _ad(key, data, salt, rnd)\10 _vrf()\10 rnd = rnd or 3\10 local r = data\10\10 for rd = rnd, 1, -1 do\10 r = _secure_round_dec(key, r, salt, rd)\10 if not EQ(r, r) then\10 while true do\10 end\10 end\10 end\10\10 return r\10end\10\10local _b64 = (function()\10 local chs = string.char(\10 65,\10 66,\10 67,\10 68,\10 69,\10 70,\10 71,\10 72,\10 73,\10 74,\10 75,\10 76,\10 77,\10 78,\10 79,\10 80,\10 81,\10 82,\10 83,\10 84,\10 85,\10 86,\10 87,\10 88,\10 89,\10 90,\10 97,\10 98,\10 99,\10 100,\10 101,\10 102,\10 103,\10 104,\10 105,\10 106,\10 107,\10 108,\10 109,\10 110,\10 111,\10 112,\10 113,\10 114,\10 115,\10 116,\10 117,\10 118,\10 119,\10 120,\10 121,\10 122,\10 48,\10 49,\10 50,\10 51,\10 52,\10 53,\10 54,\10 55,\10 56,\10 57,\10 43,\10 47\10 )\10\10 local function enc(data)\10 _vrf()\10 local r, dl = {}, _gl(data)\10 local i = 1\10\10 while i <= dl do\10 local b1 = _gb(data, i)\10 local b2 = i + 1 <= dl and _gb(data, i + 1) or 0\10 local b3 = i + 2 <= dl and _gb(data, i + 2) or 0\10\10 local n = b1 * 65536 + b2 * 256 + b3\10\10 local c1 = (n // 262144) % 64 + 1\10 local c2 = (n // 4096) % 64 + 1\10 local c3 = (n // 64) % 64 + 1\10 local c4 = n % 64 + 1\10\10 r[#r + 1] = _gb(chs, c1)\10 r[#r + 1] = _gb(chs, c2)\10 r[#r + 1] = i + 1 <= dl and _gb(chs, c3) or 61\10 r[#r + 1] = i + 2 <= dl and _gb(chs, c4) or 61\10\10 i = i + 3\10 end\10\10 local out = {}\10 for idx = 1, #r do\10 out[idx] = _tc(r[idx])\10 end\10\10 if EQ(_js(out), _js(out)) then\10 return _js(out)\10 end\10 return ""\10 end\10\10 local function dec(data)\10 _vrf()\10 local r, dl = {}, _gl(data)\10 local i = 1\10\10 while i <= dl do\10 local c1 = _gb(data, i)\10 local c2 = _gb(data, i + 1)\10 local c3 = _gb(data, i + 2)\10 local c4 = _gb(data, i + 3)\10\10 local function fp(byte)\10 if byte == 61 then\10 return 0\10 end\10 for p = 1, 64 do\10 if _gb(chs, p) == byte then\10 return p - 1\10 end\10 end\10 return 0\10 end\10\10 local n1, n2, n3, n4 = fp(c1), fp(c2), fp(c3), fp(c4)\10 local n = n1 * 262144 + n2 * 4096 + n3 * 64 + n4\10\10 r[#r + 1] = _tc((n // 65536) % 256)\10 if c3 ~= 61 then\10 r[#r + 1] = _tc((n // 256) % 256)\10 end\10 if c4 ~= 61 then\10 r[#r + 1] = _tc(n % 256)\10 end\10\10 i = i + 4\10 end\10\10 if EQ(_js(r), _js(r)) then\10 return _js(r)\10 end\10 return ""\10 end\10\10 return { encode = enc, decode = dec }\10end)()\10\10local function _seed_rng()\10 local seed = (os.time and os.time() or 12345)\10 + math.floor((os.clock and os.clock() or 0) * 100000)\10 + math.random(1, 999999)\10\10 math.randomseed(seed)\10 math.random()\10 math.random()\10 math.random()\10end\10\10_seed_rng()\10\10local function ebgzqifrwa(plaintext)\10 _vrf()\10 local k = _cs(_sp[5], _sp[6], _sp[7], _sp[8])\10 if not EQ(k, k) then\10 while true do\10 end\10 end\10\10 local salt = _gensalt128()\10 local enc = _ae(k, plaintext, salt, 3)\10 local payload = _cs(salt, enc)\10 local b64 = _b64.encode(payload)\10\10 if EQ(b64, b64) then\10 return _cs("BananaCat-", b64)\10 end\10 return ""\10end\10\10local function lebidlyjyf(encrypted)\10 _vrf()\10 local k = _cs(_sp[5], _sp[6], _sp[7], _sp[8])\10 if not EQ(k, k) then\10 while true do\10 end\10 end\10\10 local ed = _rp(encrypted, "BananaCat-", "")\10 local dc = _b64.decode(ed)\10\10 if _gl(dc) < 16 then\10 return ""\10 end\10\10 local salt_tbl = {}\10 local data_tbl = {}\10\10 for i = 1, 16 do\10 salt_tbl[#salt_tbl + 1] = _tc(_gb(dc, i))\10 end\10\10 for i = 17, _gl(dc) do\10 data_tbl[#data_tbl + 1] = _tc(_gb(dc, i))\10 end\10\10 local salt = _js(salt_tbl)\10 local data = _js(data_tbl)\10\10 if EQ(data, data) then\10 return _ad(k, data, salt, 3)\10 end\10 return ""\10end\10return ebgzqifrwa, lebidlyjyf\10'
 )
-Realm = require(game:GetService("ReplicatedStorage").Util.Realm)
+Realm = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.Realm end)
 function tryTeleport(K, R, m)
 	local E, l = pcall(function()
 		game:GetService("TeleportService"):TeleportToPlaceInstance(K, R, t)
@@ -4903,7 +4970,7 @@ SectionLocalPlayerMain.CreateButton(
 		ForceResetSchema(m, E)
 	end
 )
-local K = require(game.ReplicatedStorage:WaitForChild("Controllers"):WaitForChild("UI"):WaitForChild("Inventory"))
+local K = SafeRequire(function() return game.ReplicatedStorage.Controllers.UI.Inventory end)
 SectionLocalPlayerMain.CreateButton({ Title = "Show Item" }, function()
 	if not game:GetService("CoreGui").ExperienceChat.bubbleChat:FindFirstChild("Right") then
 		local R, m, E = game.Players.LocalPlayer, game:GetService("CoreGui"), game:GetService("ReplicatedStorage")
@@ -5866,8 +5933,7 @@ function DetectNpcOni()
 	end
 	return e, P
 end
-CelestialDomainController =
-	require(game:GetService("ReplicatedStorage").Controllers.MapServices.CelestialDomainController)
+CelestialDomainController = SafeRequire(function() return game:GetService("ReplicatedStorage").Controllers.MapServices.CelestialDomainController end)
 LocalPlayer = t
 L = game:GetService("ReplicatedStorage")
 WorldOrigin = workspace:WaitForChild("_WorldOrigin", 10)
@@ -7495,8 +7561,8 @@ v_u_31 = nil
 v_u_32 = 0
 v_u_21 = 0
 v_u_16 = 1
-CameraShakerMain = require(game:GetService("ReplicatedStorage").Util.CameraShaker.Main)
-CameraShaker = require(game:GetService("ReplicatedStorage").Util.CameraShaker)
+CameraShakerMain = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.CameraShaker.Main end)
+CameraShaker = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.CameraShaker end)
 function attackMelee(m)
 	local Q = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
 	if not Q then
@@ -10780,9 +10846,8 @@ FishingSection.CreateButton({ Title = "Save Position Fishing" }, function()
 	SaveSettings("Save Position Fishing", { posX = _.X, posY = _.Y, posZ = _.Z, rx = y, ry = P, rz = Y })
 end)
 a = {}
-for _, V in next, require(game:GetService("ReplicatedStorage").FishReplicated.BaitData).Types, nil do
-	table.insert(a, _)
-end
+pcall(function() for _, V in next, require(game:GetService("ReplicatedStorage").FishReplicated.BaitData).Types, nil do table.insert(a, _) end end)
+if #a == 0 then a = { "Basic Bait", "Good Bait", "Great Bait" } end
 FishingSection.CreateDropdown(
 	{ Title = "Select Bait", List = a, Search = true, Selected = false, Default = Settings["Select Bait"] or nil },
 	function(_)
@@ -10796,7 +10861,7 @@ local _, V, y, P, Y, H =
 	game:GetService("CollectionService"),
 	require(game.ReplicatedStorage.FishReplicated.FishingClient.Config).WATER_BODY_TAG,
 	require(game.ReplicatedStorage.FishReplicated.FishingClient.Config).Rod
-require(game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components)
+SafeRequire(function() return game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components end)
 local function C(J, F, q)
 	local c, D, r =
 		y(J.Position),
@@ -10828,7 +10893,7 @@ function DetectRod()
 	end
 	return nil
 end
-require(game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components.CatchingMinigame)
+SafeRequire(function() return game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components.CatchingMinigame end)
 local function y()
 	local P = t.Character
 	local Y, H = P and (P:FindFirstChild("HumanoidRootPart")), DetectRod()
@@ -11038,7 +11103,7 @@ FishingSection.CreateToggle(
 		SaveSettings("Auto Fishing", X)
 	end
 )
-local X = require(game.ReplicatedStorage.JobsReplicated)
+local X = SafeRequire(function() return game.ReplicatedStorage.JobsReplicated end)
 FishingSection.CreateToggle(
 	{ Title = "Auto Sell Fishing", Desc = nil, Default = Settings["Auto Sell Fishing"] or false },
 	function(_)
@@ -11081,9 +11146,7 @@ FishingSection.CreateToggle(
 	end
 )
 local _ = {}
-for V, V in next, require(game:GetService("ReplicatedStorage").Modules.Asset.RarityUtil.RarityData), nil do
-	_[V.Name] = false
-end
+pcall(function() for _, V in next, require(game:GetService("ReplicatedStorage").Modules.Asset.RarityUtil.RarityData), nil do _[V.Name] = false end end)
 function DetectQuestFishing()
 	local V = GetNameDoubleQuest()
 	if not V then
@@ -23125,7 +23188,8 @@ a.CreateToggle(
 		SaveSettings("Remove Notifications", T)
 	end
 )
-DisplayNoti = getupvalues(require(game:GetService("ReplicatedStorage").Notification).Display)[1]
+local _okNoti, _notiUp = pcall(function() return getupvalues(require(game:GetService("ReplicatedStorage").Notification).Display) end)
+DisplayNoti = (_okNoti and type(_notiUp) == "table" and _notiUp[1]) or { Add = function() end }
 spawn(function()
 	repeat
 		wait(1)
@@ -23334,9 +23398,45 @@ spawn(function()
 		)
 	end)
 end)
-loadstring(
-	'local MT = getrawmetatable(game)\10local OldNameCall = MT.__namecall\10setreadonly(MT, false)\10MT.__namecall = newcclosure(function(self, ...)\10 local Method = getnamecallmethod()\10 local Args = { ... }\10 if\10 Method == "FireServer"\10 and self.Name == "RemoteEvent"\10 and AimPos\10 and tostring(AimPos.X) ~= "nan"\10 and (\10 Settings["Auto Event Prehistoric Island"]\10 or Settings["Kill players When complete Trial"]\10 or Settings["Auto Quest Dragon Hunter"]\10 or Settings["Auto Quest Dojo Trainer"]\10 or Settings["Farm Mastery"]\10 or Settings["Auto Attack Leviathan"]\10 or Settings["Auto Sea Event"]\10 or Settings["Auto Upgrade Race V2-V3"]\10 or Settings["Auto Trial"]\10 or Settings["Auto Aimbot"]\10 or Settings["Auto Shipwright"]\10 )\10 then\10 if #Args == 1 and typeof(Args[1]) == "Vector3" then\10 Args[1] = AimPos.Position\10 end\10 if #Args == 1 and typeof(Args[1]) == "CFrame" then\10 Args[1] = AimPos\10 end\10 end\10 return OldNameCall(self, unpack(Args))\10end)\10setreadonly(MT, true)\10'
-)()
+pcall(function()
+	local MT = getrawmetatable and getrawmetatable(game)
+	if MT and MT.__namecall then
+		local OldNameCall = MT.__namecall
+		setreadonly(MT, false)
+		MT.__namecall = newcclosure(function(self, ...)
+			local Method = getnamecallmethod()
+			local Args = { ... }
+			if
+				Method == "FireServer"
+				and self.Name == "RemoteEvent"
+				and AimPos
+				and tostring(AimPos.X) ~= "nan"
+				and (
+					Settings["Auto Event Prehistoric Island"]
+					or Settings["Kill players When complete Trial"]
+					or Settings["Auto Quest Dragon Hunter"]
+					or Settings["Auto Quest Dojo Trainer"]
+					or Settings["Farm Mastery"]
+					or Settings["Auto Attack Leviathan"]
+					or Settings["Auto Sea Event"]
+					or Settings["Auto Upgrade Race V2-V3"]
+					or Settings["Auto Trial"]
+					or Settings["Auto Aimbot"]
+					or Settings["Auto Shipwright"]
+				)
+			then
+				if #Args == 1 and typeof(Args[1]) == "Vector3" then
+					Args[1] = AimPos.Position
+				end
+				if #Args == 1 and typeof(Args[1]) == "CFrame" then
+					Args[1] = AimPos
+				end
+			end
+			return OldNameCall(self, unpack(Args))
+		end)
+		setreadonly(MT, true)
+	end
+end)
 x = game:GetService("RunService")
 
 -- NOCLIP chay tren Stepped (truoc physics), doc lap voi phan con lai cua script

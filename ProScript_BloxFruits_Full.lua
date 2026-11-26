@@ -6,7 +6,6 @@ repeat
 	task.wait()
 until game:IsLoaded() and game:GetService("Players").LocalPlayer
 
--- Macro stubs for obfuscators
 LPH_ATTRIBUTES = LPH_ATTRIBUTES or function(...)
 	return ...
 end
@@ -15,7 +14,7 @@ VM = VM or function(...)
 end
 
 -- ==============================================================================
--- XENO / DELTA / ARCEUS X / CODEX / SOLARA / WAVE COMPATIBILITY LAYER
+-- PROSCRIPT UNIVERSAL EXECUTOR & XENO COMPATIBILITY LAYER
 -- ==============================================================================
 local _env = (type(getgenv) == "function" and getgenv()) or _G
 if not getgenv then
@@ -30,7 +29,6 @@ function ElevateIdentity()
 end
 ElevateIdentity()
 
--- Safe global shims so Xeno / Mobile executors NEVER crash on missing UNC functions
 _env.setclipboard = _env.setclipboard or setclipboard or toclipboard or function() end
 setclipboard = _env.setclipboard
 _env.isfolder = _env.isfolder or isfolder or function() return false end
@@ -74,7 +72,6 @@ getupvalues = _env.getupvalues
 _env.setupvalue = _env.setupvalue or setupvalue or (debug and debug.setupvalue) or function() end
 setupvalue = _env.setupvalue
 
--- Safe Drawing shim for executors without Drawing library
 if not Drawing then
 	Drawing = {
 		new = function()
@@ -86,7 +83,6 @@ if not Drawing then
 	}
 end
 
--- Safe require wrapper so missing/changed game modules never abort execution on Xeno
 local _rawRequire = require
 local function SafeRequire(modGetter)
 	local ok, res = pcall(function()
@@ -456,13 +452,11 @@ end)
 -- ==============================================================================
 -- UI Library: เรื่องโปร Hub | ProScript (Dark-Emerald & Black Edition)
 -- Credits: ช่องนี้เรื่องโปร | Discord: https://discord.gg/gZpkSgmR8
--- Compatible with Xeno, Delta, Arceus X, Codex, Hydrogen, Fluxus, Solara, Wave
 -- ==============================================================================
 local function BuildArMONLibrary()
     local Players      = game:GetService("Players")
     local UIS          = game:GetService("UserInputService")
     local TweenService = game:GetService("TweenService")
-    local RunService   = game:GetService("RunService")
     local Lighting     = game:GetService("Lighting")
     local Workspace    = game:GetService("Workspace")
     local CoreGui      = game:GetService("CoreGui")
@@ -472,7 +466,7 @@ local function BuildArMONLibrary()
 
     local Library = {
         Options      = {},
-        Version      = "3.0.0",
+        Version      = "3.1.0",
         Lang         = "th",
         CurrentTheme = "Emerald",
     }
@@ -480,7 +474,7 @@ local function BuildArMONLibrary()
 
     Library.TH = {
         ["Shop"] = "ร้านค้า", ["Status And Server"] = "สถานะและเซิร์ฟเวอร์", ["LocalPlayer"] = "ผู้เล่น & วาร์ป",
-        ["Setting Farm"] = "ตั้งค่าฟาร์ม", ["Setting Hold and Select Skill"] = "ตั้งค่าการกดค้างและเลือกสกิล",
+        ["Setting Farm"] = "ตั้งค่าฟาร์ม", ["Setting Hold and Select Skill"] = "ตั้งค่ากดค้างและเลือกสกิล",
         ["Hold and Select Skill"] = "กดค้างและเลือกสกิล", ["Farming"] = "ฟาร์มหลัก", ["Stack Farming"] = "ฟาร์มแบบซ้อน",
         ["Farming Other"] = "ฟาร์มอื่นๆ", ["Fruit and Raid, Dungeon"] = "ผลปีศาจ เรด และดันเจี้ยน",
         ["Fruit and Raid and Dungeon Tab"] = "ผลปีศาจ เรด และดันเจี้ยน", ["Sea Event"] = "อีเวนต์ทะเล",
@@ -838,7 +832,6 @@ local function BuildArMONLibrary()
             end)
         end
 
-        -- Floating Toggle Button (Upper-Left-Center, Topmost ZIndex = 200)
         local DefaultOpenBtnPos = UDim2.new(0.28, 0, 0.08, 0)
         local OpenButton = Instance.new("TextButton")
         OpenButton.Name = "OpenButton"
@@ -891,7 +884,6 @@ local function BuildArMONLibrary()
         OpenDotStroke.Thickness = 2
         OpenDotStroke.Parent = OpenStatusDot
 
-        -- Main Window Frame
         local DefaultW, DefaultH = 740, 460
         local MinW, MinH = 540, 330
         local MaxW, MaxH = 980, 620
@@ -983,7 +975,6 @@ local function BuildArMONLibrary()
             SetWindowVisible(not isWindowOpen)
         end)
 
-        -- Top Header Bar
         local TopBar = Instance.new("Frame")
         TopBar.Name = "TopBar"
         TopBar.Parent = MainFrame
@@ -1033,7 +1024,6 @@ local function BuildArMONLibrary()
         HeaderLogoStroke.Thickness = 1.5
         HeaderLogoStroke.Parent = HeaderLogo
 
-        -- Non-blocking async logo fetch (safe on Xeno & Mobile)
         task.spawn(function()
             pcall(function()
                 local getAsset = getcustomasset or getsynasset
@@ -1095,7 +1085,6 @@ local function BuildArMONLibrary()
             end)
         end)
 
-        -- Vector Minimize Button
         local MinimizeButton = Instance.new("TextButton")
         MinimizeButton.Name = "MinimizeButton"
         MinimizeButton.Parent = TopBar
@@ -1144,7 +1133,6 @@ local function BuildArMONLibrary()
             Tween(MinBarV, FastInfo, { BackgroundColor3 = Theme.TextPrimary })
         end)
 
-        -- Vector Close Button
         local CloseButton = Instance.new("TextButton")
         CloseButton.Name = "CloseButton"
         CloseButton.Parent = TopBar
@@ -1194,7 +1182,6 @@ local function BuildArMONLibrary()
             Tween(XLine2, FastInfo, { BackgroundColor3 = Theme.DangerIcon })
         end)
 
-        -- Body Container
         local BodyFrame = Instance.new("Frame")
         BodyFrame.Name = "BodyFrame"
         BodyFrame.Parent = MainFrame
@@ -1267,7 +1254,6 @@ local function BuildArMONLibrary()
             SetWindowVisible(false)
         end)
 
-        -- Sidebar Navigation
         local Sidebar = Instance.new("Frame")
         Sidebar.Name = "Sidebar"
         Sidebar.Parent = BodyFrame
@@ -1308,7 +1294,6 @@ local function BuildArMONLibrary()
             SidebarScroll.CanvasSize = UDim2.new(0, 0, 0, SidebarLayout.AbsoluteContentSize.Y + 12)
         end)
 
-        -- Bottom Player Profile Card
         local ProfileFrame = Instance.new("Frame")
         ProfileFrame.Parent = Sidebar
         ProfileFrame.BackgroundColor3 = Theme.CardBg
@@ -1375,7 +1360,6 @@ local function BuildArMONLibrary()
             end)
         end
 
-        -- Pages Holder
         local PagesHolder = Instance.new("Frame")
         PagesHolder.Name = "PagesHolder"
         PagesHolder.Parent = BodyFrame
@@ -1383,7 +1367,6 @@ local function BuildArMONLibrary()
         PagesHolder.Position = UDim2.new(0, 196, 0, 10)
         PagesHolder.Size = UDim2.new(1, -206, 1, -20)
 
-        -- Toast Banner inside Bottom-Right of MainFrame
         local ToastBanner = Instance.new("Frame")
         ToastBanner.Parent = MainFrame
         ToastBanner.AnchorPoint = Vector2.new(1, 1)
@@ -1431,7 +1414,6 @@ local function BuildArMONLibrary()
             end)
         end
 
-        -- Shared Searchable Dropdown & Multi-Slider Modal Overlay
         local DropdownOverlay = Instance.new("TextButton")
         DropdownOverlay.Name = "DropdownOverlay"
         DropdownOverlay.Parent = MainFrame
@@ -1533,7 +1515,6 @@ local function BuildArMONLibrary()
         DropdownOverlay.MouseButton1Click:Connect(CloseDropdownModal)
         ModalCloseBtn.MouseButton1Click:Connect(CloseDropdownModal)
 
-        -- Resize Handle Interaction
         local isResizing, resizeInput, resizeStart, initialSize = false, nil, nil, nil
         ResizeHandle.InputBegan:Connect(function(input)
             if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -8482,8 +8463,7 @@ SettingFarmMainSection.CreateSlider(
 SettingFarmMainSection.CreateLabel({
 	Title = "Recommended: 350. If you\226\128\153re farming spots close to each other, use a higher speed",
 })
-SettingSkillMain =
-	Main.CreatePage({ Page_Name = "Hold and Select Skill", Page_Title = "Setting Hold and Select Skill" })
+SettingSkillMain = Main.CreatePage({ Page_Name = "Hold and Select Skill", Page_Title = "Setting Hold and Select Skill" })
 SelectSkillsSection = SettingSkillMain.CreateSection("Select Skills")
 local function I(_, o)
 	local V, N = "Select Skills " .. _, {}

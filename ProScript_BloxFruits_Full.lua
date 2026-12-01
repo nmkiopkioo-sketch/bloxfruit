@@ -1,12 +1,11 @@
-if getgenv and getgenv().__BF_LOADED then
-	return getgenv().__BF_RESULT
+if getgenv().__PROSCRIPT_BF_LOADED then
+	return getgenv().__PROSCRIPT_BF_RESULT
 end
 
 repeat
-	task.wait()
-until game:IsLoaded() and game:GetService("Players").LocalPlayer
-
--- Macro stubs for obfuscators
+	wait()
+until game:IsLoaded() and game.Players.LocalPlayer
+-- Luraph macro stubs (LPH_ATTRIBUTES(VM(NONE)) duoc goi o 4 cho, truoc do khong duoc dinh nghia)
 LPH_ATTRIBUTES = LPH_ATTRIBUTES or function(...)
 	return ...
 end
@@ -14,94 +13,16 @@ VM = VM or function(...)
 	return ...
 end
 
--- ==============================================================================
--- XENO / DELTA / ARCEUS X / CODEX / SOLARA / WAVE COMPATIBILITY LAYER
--- ==============================================================================
-local _env = (type(getgenv) == "function" and getgenv()) or _G
-if not getgenv then
-	getgenv = function() return _env end
-end
-
+-- Nang identity thread (loi "lacking capability Plugin") + guard UI de 1 element loi khong lam dung ca script
 function ElevateIdentity()
 	pcall(function()
 		local f = setthreadidentity or setidentity or set_thread_identity or (syn and syn.set_thread_identity) or setthreadcontext
-		if f then f(8) end
+		if f then
+			f(8)
+		end
 	end)
 end
 ElevateIdentity()
-
--- Safe global shims so Xeno / Mobile executors NEVER crash on missing UNC functions
-_env.setclipboard = _env.setclipboard or setclipboard or toclipboard or function() end
-setclipboard = _env.setclipboard
-_env.isfolder = _env.isfolder or isfolder or function() return false end
-isfolder = _env.isfolder
-_env.makefolder = _env.makefolder or makefolder or function() end
-makefolder = _env.makefolder
-_env.isfile = _env.isfile or isfile or function() return false end
-isfile = _env.isfile
-_env.writefile = _env.writefile or writefile or function() end
-writefile = _env.writefile
-_env.readfile = _env.readfile or readfile or function() return "{}" end
-readfile = _env.readfile
-_env.delfile = _env.delfile or delfile or function() end
-delfile = _env.delfile
-_env.listfiles = _env.listfiles or listfiles or function() return {} end
-listfiles = _env.listfiles
-_env.getnilinstances = _env.getnilinstances or getnilinstances or function() return {} end
-getnilinstances = _env.getnilinstances
-_env.getconnections = _env.getconnections or getconnections or function() return {} end
-getconnections = _env.getconnections
-_env.fireclickdetector = _env.fireclickdetector or fireclickdetector or function() end
-fireclickdetector = _env.fireclickdetector
-_env.fireproximityprompt = _env.fireproximityprompt or fireproximityprompt or function() end
-fireproximityprompt = _env.fireproximityprompt
-_env.firetouchinterest = _env.firetouchinterest or firetouchinterest or function() end
-firetouchinterest = _env.firetouchinterest
-_env.sethiddenproperty = _env.sethiddenproperty or sethiddenproperty or function() end
-sethiddenproperty = _env.sethiddenproperty
-_env.newcclosure = _env.newcclosure or newcclosure or function(f) return f end
-newcclosure = _env.newcclosure
-_env.setreadonly = _env.setreadonly or setreadonly or (make_writeable and function(t, r) if r then make_readonly(t) else make_writeable(t) end end) or function() end
-setreadonly = _env.setreadonly
-_env.getrawmetatable = _env.getrawmetatable or getrawmetatable or (debug and debug.getmetatable) or nil
-getrawmetatable = _env.getrawmetatable
-_env.getnamecallmethod = _env.getnamecallmethod or getnamecallmethod or function() return "" end
-getnamecallmethod = _env.getnamecallmethod
-_env.getupvalue = _env.getupvalue or getupvalue or (debug and debug.getupvalue) or function() return nil end
-getupvalue = _env.getupvalue
-_env.getupvalues = _env.getupvalues or getupvalues or (debug and debug.getupvalues) or function() return {} end
-getupvalues = _env.getupvalues
-_env.setupvalue = _env.setupvalue or setupvalue or (debug and debug.setupvalue) or function() end
-setupvalue = _env.setupvalue
-
--- Safe Drawing shim for executors without Drawing library
-if not Drawing then
-	Drawing = {
-		new = function()
-			return setmetatable({ Visible = false, Position = Vector2.new(), Text = "", Color = Color3.new(1,1,1), Size = 14, Transparency = 1, Outline = false, Center = false, Filled = false, Thickness = 1, From = Vector2.new(), To = Vector2.new(), Radius = 10, NumSides = 12 }, {
-				__index = function() return function() end end,
-				__newindex = function(t, k, v) rawset(t, k, v) end
-			})
-		end
-	}
-end
-
--- Safe require wrapper so missing/changed game modules never abort execution on Xeno
-local _rawRequire = require
-local function SafeRequire(modGetter)
-	local ok, res = pcall(function()
-		local m = type(modGetter) == "function" and modGetter() or modGetter
-		if m then return _rawRequire(m) end
-		return nil
-	end)
-	if ok and res ~= nil then
-		return res
-	end
-	return setmetatable({}, {
-		__index = function() return function() return {} end end,
-		__call = function() return {} end
-	})
-end
 
 -- Mo rong ban kinh Streaming: neu khong, cac Part spawn quai (EnemySpawns) va
 -- chinh con quai trong Workspace.Enemies se KHONG ton tai phia client cho toi
@@ -137,7 +58,7 @@ task.spawn(function()
 	local ok, name = pcall(function()
 		return identifyexecutor and identifyexecutor() or "unknown"
 	end)
-	print("[BananaFix] executor:", ok and name or "unknown", "| thieu ham:", #miss > 0 and table.concat(miss, ", ") or "khong")
+	print("[ProScript] executor:", ok and name or "unknown", "| thieu ham:", #miss > 0 and table.concat(miss, ", ") or "khong")
 end)
 local function uiStub()
 	return setmetatable({}, {
@@ -164,7 +85,7 @@ local function guardUI(obj, label)
 					res = table.pack(pcall(v, ...))
 				end
 				if not res[1] then
-					warn(("[BananaFix] %s.%s failed: %s"):format(label, tostring(k), tostring(res[2])))
+					warn(("[ProScript] %s.%s failed: %s"):format(label, tostring(k), tostring(res[2])))
 					return uiStub()
 				end
 				return guardUI(res[2], label .. "." .. tostring(k)), unpack(res, 3, res.n)
@@ -316,8 +237,8 @@ end
 
 Settings = {}
 HttpService = game:GetService("HttpService")
-FolderName = "ProScript_BloxFruits"
-SaveFileNameGame = "-BF_Config.json"
+FolderName = "ProScriptHub"
+SaveFileNameGame = "-ProScriptBF.json"
 SaveFileName = game.Players.LocalPlayer.Name .. SaveFileNameGame
 function SaveSettings(b, t, A)
 	if A ~= nil then
@@ -326,8 +247,14 @@ function SaveSettings(b, t, A)
 	elseif b ~= nil then
 		Settings[b] = t
 	end
-	pcall(function() if not isfolder(FolderName) then makefolder(FolderName) end end)
-	pcall(function() writefile(FolderName .. "/" .. SaveFileName, HttpService:JSONEncode(Settings)) end)
+	pcall(function()
+		if isfolder and makefolder and writefile then
+			if not isfolder(FolderName) then
+				makefolder(FolderName)
+			end
+			writefile(FolderName .. "/" .. SaveFileName, HttpService:JSONEncode(Settings))
+		end
+	end)
 end
 if getgenv().Config then
 	Settings = getgenv().Config
@@ -442,8 +369,8 @@ getgenv().CheckPlaceId2 = game.PlaceId == 4442272183 and 4442272183 or 790917032
 getgenv().CheckPlaceId3 = game.PlaceId == 2753915549 and 2753915549 or 85211729168715
 getgenv().LoadScript = true
 local t = game.Players.LocalPlayer
-getgenv().getupvalue = (debug and debug.getupvalue) or getupvalue
-getgenv().getupvalues = (debug and debug.getupvalues) or getupvalues
+getgenv().getupvalue = getupvalue or (debug and debug.getupvalue)
+getgenv().getupvalues = getupvalues or (debug and debug.getupvalues)
 wOrigin = game:GetService("Workspace"):WaitForChild("_WorldOrigin")
 CommF = game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("CommF_")
 vu = game:GetService("VirtualUser")
@@ -452,135 +379,164 @@ game:GetService("Players").LocalPlayer.Idled:connect(function()
 	wait(1)
 	vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
 end)
+--[[
+    ╔══════════════════════════════════════════════════════════╗
+    ║                  เรื่องโปร Hub | ProScript • Mobile UI             ║
+    ║   Blue / White • Animated • Mobile friendly • Themeable  ║
+    ╚══════════════════════════════════════════════════════════╝
 
--- ==============================================================================
--- UI Library: เรื่องโปร Hub | ProScript (Dark-Emerald & Black Edition)
--- Credits: ช่องนี้เรื่องโปร | Discord: https://discord.gg/gZpkSgmR8
--- Compatible with Xeno, Delta, Arceus X, Codex, Hydrogen, Fluxus, Solara, Wave
--- ==============================================================================
-local function BuildArMONLibrary()
+    API เดิมที่ยังใช้ได้ทั้งหมด:
+      Library.CreateMain / Main.CreatePage / Page.CreateSection
+      Section.CreateButton / CreateToggle / CreateDropdown / CreateSlider
+      Section.CreateLabel / CreateBox / CreateBind
+      Library.CreateNoti / Library.CreateBind / Library.Options
+
+    รองรับทั้งการเรียกแบบ  Section.CreateX(cfg, cb)  และ  Section:CreateX(cfg, cb)
+
+    STEP 1  : Core  (Theme, Utils, Window, Sidebar, Pages, Sections)
+    STEP 2  : Button, Toggle, Label, Box, Bind
+    STEP 3  : Slider, Dropdown (single, multi, search, slider-dropdown)
+    STEP 4  : Notifications, Tooltip, Config save/load, Settings page
+    STEP 5  : Search, Resize grip, Destroy, compatibility audit
+]]
+
+
+--[[
+    ╔══════════════════════════════════════════════════════════════════╗
+    ║          เรื่องโปร Hub | ProScript  •  Mobile UI Engine v3       ║
+    ║   Dark-Emerald Theme • Touch Optimized • All Mobile Executors    ║
+    ╚══════════════════════════════════════════════════════════════════╝
+]]
+
+local function BuildProScriptLibrary()
     local Players      = game:GetService("Players")
     local UIS          = game:GetService("UserInputService")
     local TweenService = game:GetService("TweenService")
-    local RunService   = game:GetService("RunService")
     local Lighting     = game:GetService("Lighting")
-    local Workspace    = game:GetService("Workspace")
-    local CoreGui      = game:GetService("CoreGui")
+    local HttpService  = game:GetService("HttpService")
     local LocalPlayer  = Players.LocalPlayer or Players.PlayerAdded:Wait()
-    local PlayerGui    = LocalPlayer:WaitForChild("PlayerGui")
-    local Camera       = Workspace.CurrentCamera
 
     local Library = {
-        Options      = {},
-        Version      = "3.0.0",
-        Lang         = "th",
-        CurrentTheme = "Emerald",
+        Options    = {},
+        Version    = "3.0.0 Mobile",
+        Components = {},
+        MainHooks  = {},
+        Lang       = "th",
     }
     local Options = Library.Options
 
+    -- Custom Logo & Brand Constants
+    local PROSCRIPT_DEFAULT_LOGO = "rbxassetid://10723414902"
+    local PROSCRIPT_LOGO_URL     = "https://i.postimg.cc/BQHJQMyH/loko-kemm-ng-P-re-xng-por-Hub-(1).png"
+    local PROSCRIPT_DISCORD      = "https://discord.gg/gZpkSgmR8"
+    local PROSCRIPT_YOUTUBE      = "ช่องนี้เรื่องโปร"
+
+    -- Clean Tab Order (Logical & Organized for Mobile)
+    local TAB_ORDER = {
+        ["Farming"]                 = 1,
+        ["Setting Farm"]            = 2,
+        ["Hold and Select Skill"]   = 3,
+        ["Stack Farming"]           = 4,
+        ["Farming Other"]           = 5,
+        ["Fruit and Raid, Dungeon"] = 6,
+        ["Sea Event"]               = 7,
+        ["Volcano Event"]           = 8,
+        ["Upgrade Race"]            = 9,
+        ["Get and Upgrade Items"]   = 10,
+        ["Shop"]                    = 11,
+        ["LocalPlayer"]             = 12,
+        ["ESP"]                     = 13,
+        ["PVP"]                     = 14,
+        ["Status And Server"]       = 15,
+        ["Tab Webhook"]             = 16,
+        ["Setting"]                 = 17,
+        ["Settings"]                = 18,
+    }
+
+    local TAB_META = {
+        ["Farming"]                 = { Name = "ฟาร์มหลัก",        Title = "ฟาร์มหลัก (Auto Farm)",        Desc = "ฟาร์มเลเวล กระดูก คาตาคุริ ไทแรนท์ มาสเตอรี่ และวัตถุดิบ", Icon = "⚔" },
+        ["Setting Farm"]            = { Name = "ตั้งค่าฟาร์ม",      Title = "ตั้งค่าการฟาร์ม (Farm Settings)", Desc = "เลือกอาวุธ โจมตีไว ดึงมอน ฮาคิ เผ่า V3/V4 และความเร็วบิน", Icon = "⚙" },
+        ["Hold and Select Skill"]   = { Name = "ตั้งค่าสกิล",      Title = "เลือกสกิล & หน่วงเวลา",         Desc = "เลือกปุ่มสกิลและตั้งเวลาการกดสกิลค้างของแต่ละอาวุธ", Icon = "✦" },
+        ["Stack Farming"]           = { Name = "ฟาร์มพิเศษ",       Title = "ฟาร์มอัตโนมัติแบบลำดับ",        Desc = "ไปโลก 2/3 ล่าบอส Rip Indra, Dough King, Darkbeard, โรงงาน", Icon = "★" },
+        ["Farming Other"]           = { Name = "ฟาร์มอื่นๆ",       Title = "ฟาร์มอื่นๆ & มินิเกม",          Desc = "ตกปลา เควสมังกร เก็บเบอร์รี่ เก็บหีบ ฟาร์มฮาคิสังเกต", Icon = "◈" },
+        ["Fruit and Raid, Dungeon"] = { Name = "ผลปีศาจ & เรด",   Title = "ผลปีศาจ เรด & ดันเจี้ยน",       Desc = "สุ่มผล เก็บผล วาร์ปหาผล ลงเรด ตื่นผล และดันเจี้ยน", Icon = "❖" },
+        ["Sea Event"]               = { Name = "อีเวนต์ทะเล",     Title = "อีเวนต์ทะเล & ลีวายาธาน",       Desc = "ล่าเจ้าทะเล เกาะมิราจ เกาะคิทสึเนะ ลีวายาธาน และตั้งค่าเรือ", Icon = "⚓" },
+        ["Volcano Event"]           = { Name = "ภูเขาไฟ",         Title = "อีเวนต์เกาะภูเขาไฟ",          Desc = "หาเกาะยุคก่อนประวัติศาสตร์ คราฟต์แม่เหล็ก ฆ่าโกเลม", Icon = "▲" },
+        ["Upgrade Race"]            = { Name = "อัปเกรดเผ่า",     Title = "อัปเกรดเผ่า V2 / V3 / V4",     Desc = "ทำเควสเผ่า V2-V3 เผ่ามังกร Draco ดึงคันโยก และลง Trial", Icon = "⚡" },
+        ["Get and Upgrade Items"]   = { Name = "หาไอเท็ม & อาวุธ", Title = "รับไอเท็ม & อัปเกรดอาวุธ",      Desc = "ฮาคิสายรุ้ง Soul Guitar, CDK, Yama, Tushita, TTK, Shark Anchor", Icon = "❖" },
+        ["Shop"]                    = { Name = "ร้านค้า",          Title = "ร้านค้า & วาร์ปข้ามโลก",       Desc = "ใส่โค้ด วาร์ปโลก 1-2-3 ซื้อหมัด ซื้อฮาคิ รีเผ่า รีสเตตัส", Icon = "⊞" },
+        ["LocalPlayer"]             = { Name = "ผู้เล่น",          Title = "จัดการตัวละคร & วาร์ป",         Desc = "อัปสเตตัส เลือกทีม ทะลุกำแพง วาร์ปเกาะ และวาร์ปหา NPC", Icon = "☺" },
+        ["ESP"]                     = { Name = "มองทะลุ (ESP)",    Title = "ระบบมองทะลุ (ESP)",           Desc = "มองผู้เล่น ผลปีศาจ หีบสมบัติ เกาะมิราจ และเบอร์รี่", Icon = "◉" },
+        ["PVP"]                     = { Name = "ต่อสู้ (PVP)",     Title = "ระบบช่วยต่อสู้ (PVP)",         Desc = "ล็อคเป้า Aimbot และระบบช่วยต่อสู้ผู้เล่น", Icon = "⌖" },
+        ["Status And Server"]       = { Name = "สถานะ & เซิร์ฟ",   Title = "สถานะบอส & จัดการเซิร์ฟเวอร์",   Desc = "เช็กเวลาเซิร์ฟ บอสเกิด พระจันทร์เต็มดวง และย้ายเซิร์ฟเวอร์", Icon = "☰" },
+        ["Tab Webhook"]             = { Name = "เว็บฮุก",          Title = "แจ้งเตือน Discord Webhook",    Desc = "ส่งแจ้งเตือนเข้า Discord เมื่อเจอผลปีศาจหรือบอสเกิด", Icon = "✉" },
+        ["Setting"]                 = { Name = "ตั้งค่าเมนู",      Title = "ตั้งค่าเมนู & คอนฟิก",          Desc = "ปรับความโปร่งใส ธีมสี เบลอฉากหลัง ลดแลค และบันทึกคอนฟิก", Icon = "⚙" },
+    }
+
+    -- Thai Dictionary for Section & Item Titles
     Library.TH = {
-        ["Shop"] = "ร้านค้า", ["Status And Server"] = "สถานะและเซิร์ฟเวอร์", ["LocalPlayer"] = "ผู้เล่น & วาร์ป",
-        ["Setting Farm"] = "ตั้งค่าฟาร์ม", ["Setting Hold and Select Skill"] = "ตั้งค่าการกดค้างและเลือกสกิล",
-        ["Hold and Select Skill"] = "กดค้างและเลือกสกิล", ["Farming"] = "ฟาร์มหลัก", ["Stack Farming"] = "ฟาร์มแบบซ้อน",
-        ["Farming Other"] = "ฟาร์มอื่นๆ", ["Fruit and Raid, Dungeon"] = "ผลปีศาจ เรด และดันเจี้ยน",
-        ["Fruit and Raid and Dungeon Tab"] = "ผลปีศาจ เรด และดันเจี้ยน", ["Sea Event"] = "อีเวนต์ทะเล",
-        ["Sea Event Tab"] = "อีเวนต์ทะเล", ["Upgrade Race"] = "อัปเกรดเผ่า V4",
-        ["Upgrade Race Tab"] = "อัปเกรดเผ่า V4", ["Get and Upgrade Items"] = "รับและอัปเกรดไอเท็ม",
-        ["Get and Upgrade Items Tab"] = "รับและอัปเกรดไอเท็ม", ["Volcano Event"] = "อีเวนต์ภูเขาไฟ",
-        ["Volcano Event Tab"] = "อีเวนต์ภูเขาไฟ", ["ESP"] = "มองทะลุ (ESP)",
-        ["ESP Tab"] = "มองทะลุ (ESP)", ["PVP"] = "PVP", ["PVP Tab"] = "PVP", ["Tab Webhook"] = "เว็บฮุก",
-        ["Webhook"] = "เว็บฮุก", ["Setting"] = "ตั้งค่าเมนู", ["Settings"] = "ตั้งค่าเมนู", ["Setting Tab"] = "ตั้งค่าเมนู",
-        ["Abilities Shop"] = "ร้านความสามารถ & ฮาคิ", ["Fighting Shop"] = "ร้านสไตล์การต่อสู้ (หมัด)", ["Misc Shop"] = "ร้านเบ็ดเตล็ด & ย้ายโลก",
-        ["Attack All Mobs"] = "โจมตีมอนทั้งหมด", ["Auto Boss"] = "ล่าบอสอัตโนมัติ", ["Auto Kill Mob"] = "ฆ่ามอนอัตโนมัติ",
-        ["Auto World"] = "ปลดล็อกโลก 2 - 3 อัตโนมัติ", ["Berry"] = "เก็บผลเบอร์รี่", ["Boat Setting"] = "ตั้งค่าเรือ",
-        ["Boss Darkbeard"] = "บอสหนวดดำ Darkbeard", ["Boss Dough King"] = "บอส Dough King", ["Boss Rip Indra"] = "บอส Rip Indra",
-        ["Boss Soul Reaper"] = "บอส Soul Reaper", ["Devil Fruit"] = "ผลปีศาจ", ["Dungeon"] = "ดันเจี้ยน (Dungeon)",
-        ["Event Easter"] = "อีเวนต์อีสเตอร์", ["Event Game"] = "อีเวนต์เกม (โรงงาน/ปราสาท)", ["Farm Chest"] = "ฟาร์มเก็บกล่อง",
-        ["Farm Observation"] = "ฟาร์มฮาคิสังเกต", ["Farming Material"] = "ฟาร์มวัตถุดิบ", ["Farming Volcano"] = "ฟาร์มภูเขาไฟ",
-        ["Fishing"] = "ระบบตกปลาอัตโนมัติ", ["Fully Volcano"] = "อีเวนต์ภูเขาไฟครบวงจร", ["Get Items"] = "รับอาวุธในตำนาน", ["Hold Skills"] = "ตั้งเวลาหน่วงสกิล",
-        ["Join Dungeon"] = "เข้าดันเจี้ยน", ["Kill Trial"] = "ฆ่าผู้เล่นในด่านทดสอบ V4", ["Kitsune Event"] = "อีเวนต์เกาะคิทสึเนะ",
-        ["Leviathan Event"] = "อีเวนต์ล่า Leviathan", ["MISC PVP"] = "PVP เบ็ดเตล็ด", ["Mastery Farm"] = "ฟาร์มมาสเตอรี่",
-        ["Mastery Weapon"] = "ฟาร์มมาสเตอรี่ 600", ["Multi Raid"] = "เรดหลายคน", ["Quest Dragon"] = "เควสมังกร & Dojo",
-        ["Race Draco"] = "เผ่ามังกร Draco", ["Race Normal"] = "เผ่าปกติ V2 - V3", ["Race V4"] = "เผ่า V4 & คันโยก", ["Raid Law"] = "เรดบอส Law",
-        ["Raids"] = "ดันเจี้ยนเรด (Raids)", ["Select Skills"] = "เลือกสกิลที่ใช้", ["Settings Volcano"] = "ตั้งค่าภูเขาไฟ",
-        ["Upgrade Weapon"] = "ตีบวกอาวุธในคลัง", ["Local Player"] = "จัดการผู้เล่น & วาร์ป", ["Status"] = "สถานะเซิร์ฟเวอร์", ["Server"] = "จัดการเซิร์ฟเวอร์",
-        ["Start Farm"] = "เริ่มฟาร์มอัตโนมัติ", ["Farm Mastery"] = "ฟาร์มมาสเตอรี่", ["Auto Chest"] = "เก็บกล่องอัตโนมัติ",
-        ["Kill Mob"] = "ฆ่ามอนที่เลือก", ["Kill Boss"] = "ล่าบอสที่เลือก", ["Kill All Boss"] = "ล่าบอสทั้งหมด", ["Auto Raid"] = "ลงเรดอัตโนมัติ",
-        ["Auto Sea Event"] = "ฟาร์มอีเวนต์ทะเลอัตโนมัติ", ["Redeem Code"] = "ใส่โค้ดทั้งหมด", ["Hop Server"] = "ย้ายเซิร์ฟเวอร์",
-        ["Hop Server Less People"] = "ย้ายเซิร์ฟคนน้อย", ["Copy JobId"] = "คัดลอก JobId", ["Join JobId"] = "เข้า JobId",
-        ["White Screen"] = "จอขาวลดภาระเครื่อง", ["Black Screen"] = "จอดำประหยัดแบต",
-        ["Boost Fps"] = "บูสต์ FPS สูงสุด", ["Toggle GUI"] = "ปุ่มเปิด/ปิดเมนู",
-        ["Noclip"] = "เดินทะลุกำแพง", ["Walk On Water "] = "เดินบนผิวน้ำ", ["Change WalkSpeed"] = "เปิดใช้งานวิ่งไว",
-        ["Change JumpPower"] = "เปิดใช้งานกระโดดสูง", ["Input WalkSpeed"] = "ความเร็วในการวิ่ง", ["Input JumpPower"] = "แรงกระโดด",
-        ["Auto Click"] = "คลิกโจมตีอัตโนมัติ", ["Auto Stats"] = "อัปสเตตัสอัตโนมัติ", ["Reset Stats"] = "รีเซ็ตสเตตัส",
-        ["Select Weapon"] = "เลือกอาวุธหลัก", ["Select Mob"] = "เลือกมอน", ["Select Boss"] = "เลือกบอส",
-        ["Bring Mob"] = "รวบมอน 3 ตัวอัตโนมัติ", ["Bring Mob Count"] = "จำนวนมอนที่รวบ", ["Refresh List"] = "รีเฟรชรายการ",
-        ["Refresh Boss"] = "รีเฟรชรายชื่อบอส", ["Refresh Player"] = "รีเฟรชรายชื่อผู้เล่น", ["Stop Tween"] = "หยุดบินเคลื่อนที่ทันที",
-        ["Auto Fishing"] = "ตกปลาอัตโนมัติ", ["Auto Sell Fishing"] = "ขายปลาอัตโนมัติ", ["Random Devil Fruit"] = "สุ่มผลปีศาจอัตโนมัติ",
-        ["Auto Store Fruit"] = "เก็บผลปีศาจเข้าคลังอัตโนมัติ", ["Teleport To Fruit"] = "วาร์ปเก็บผลปีศาจ",
-        ["Teleport To Island"] = "วาร์ปไปเกาะที่เลือก", ["Teleport To Npc"] = "วาร์ปไปหา NPC ที่เลือก", ["Teleport Player"] = "วาร์ปติดตัวผู้เล่น",
+        ["Misc Shop"] = "ร้านเบ็ดเตล็ด & โค้ด", ["Fighting Shop"] = "ร้านสไตล์การต่อสู้ (หมัด)", ["Abilities Shop"] = "ร้านความสามารถพื้นฐาน",
+        ["Status"] = "สถานะเซิร์ฟเวอร์ & บอส", ["Server"] = "จัดการเซิร์ฟเวอร์", ["Local Player"] = "ตัวละคร & วาร์ป",
+        ["Setting Farm"] = "ตั้งค่าการฟาร์มหลัก", ["Select Skills"] = "เลือกปุ่มสกิลที่ใช้", ["Hold Skills"] = "ตั้งเวลาหน่วงสกิลค้าง",
+        ["Mastery Farm"] = "ฟาร์มมาสเตอรี่", ["Farming Material"] = "ฟาร์มวัตถุดิบ", ["Auto World"] = "ปลดล็อกโลก 2 / โลก 3",
+        ["Devil Fruit"] = "ผลปีศาจ", ["Event Game"] = "อีเวนต์โรงงาน & โจรสลัด",
+        ["Boss Rip Indra"] = "บอส Rip Indra & Elite", ["Boss Soul Reaper"] = "บอส Soul Reaper",
+        ["Boss Dough King"] = "บอส Dough King", ["Boss Darkbeard"] = "บอส Darkbeard (หนวดดำ)",
+        ["Event Easter"] = "อีเวนต์อีสเตอร์", ["Fishing"] = "ตกปลาอัตโนมัติ", ["Quest Dragon"] = "เควสนักล่ามังกร & Dojo",
+        ["Attack All Mobs"] = "โจมตีมอนทั้งหมด", ["Berry"] = "เก็บเบอร์รี่", ["Farm Chest"] = "ฟาร์มหีบสมบัติ",
+        ["Raid Law"] = "เรด Law", ["Farm Observation"] = "ฟาร์มฮาคิสังเกต", ["Auto Kill Mob"] = "เลือกฆ่ามอนสเตอร์",
+        ["Auto Boss"] = "เลือกฆ่าบอส", ["Raids"] = "ลงเรดอัตโนมัติ", ["Multi Raid"] = "ลงเรดหลายคน",
+        ["Join Dungeon"] = "เข้าดันเจี้ยน", ["Dungeon"] = "ฟาร์มดันเจี้ยน", ["Setting"] = "ตั้งค่าอีเวนต์ทะเล",
+        ["Farming"] = "ฟาร์มอีเวนต์ทะเล", ["Kitsune Event"] = "อีเวนต์เกาะคิทสึเนะ", ["Leviathan Event"] = "อีเวนต์ลีวายาธาน",
+        ["Boat Setting"] = "ตั้งค่าเรือ", ["Race Draco"] = "เผ่ามังกร Draco", ["Race Normal"] = "อัปเกรดเผ่า V2 - V3",
+        ["Race V4"] = "เผ่า V4 & คันโยก", ["Kill Trial"] = "ต่อสู้ในห้อง Trial", ["Get Items"] = "ทำเควสรับไอเท็มระดับสูง",
+        ["Mastery Weapon"] = "ฟาร์มมาสเตอรี่อาวุธ", ["Upgrade Weapon"] = "อัปเกรดตีบวกอาวุธ",
+        ["Settings Volcano"] = "ตั้งค่าภูเขาไฟ", ["Farming Volcano"] = "ฟาร์มเกาะภูเขาไฟ", ["Fully Volcano"] = "จบอีเวนต์ภูเขาไฟครบวงจร",
+        ["ESP"] = "ตั้งค่าการมองทะลุ (ESP)", ["PVP"] = "ตั้งค่าการต่อสู้ PVP", ["MISC PVP"] = "ตัวช่วย PVP เพิ่มเติม",
+        ["Webhook"] = "ตั้งค่า Discord Webhook", ["Settings"] = "ตั้งค่าทั่วไป & ประสิทธิภาพ",
+        ["Interface"] = "ปรับแต่งหน้าตาเมนู", ["Configuration"] = "บันทึก & โหลดคอนฟิก",
+        ["Start Farm"] = "เริ่มฟาร์มอัตโนมัติ", ["Farm Mastery"] = "ฟาร์มมาสเตอรี่", ["Auto Chest"] = "เก็บหีบอัตโนมัติ",
+        ["Kill Mob"] = "ฆ่ามอนที่เลือก", ["Kill Boss"] = "ฆ่าบอสที่เลือก", ["Kill All Boss"] = "ฆ่าบอสทั้งหมด",
+        ["Auto Raid"] = "ลงเรดอัตโนมัติ", ["Auto Sea Event"] = "ฟาร์มอีเวนต์ทะเลอัตโนมัติ",
+        ["Redeem Code"] = "ใส่โค้ดฟรีทั้งหมด", ["Hop Server"] = "ย้ายเซิร์ฟเวอร์",
+        ["Hop Server Less People"] = "ย้ายไปเซิร์ฟเวอร์คนน้อย", ["Copy JobId"] = "คัดลอก JobId",
+        ["Join JobId"] = "เข้าเซิร์ฟเวอร์ตาม JobId", ["White Screen"] = "จอขาว (ประหยัดแบต)",
+        ["Black Screen"] = "จอดำ (ประหยัดแบต + แสดงสถานะ)", ["Boost Fps"] = "บูสต์ FPS ลดแลคสูงสุด",
+        ["Noclip"] = "เดินทะลุกำแพง (Noclip)", ["Auto Click"] = "โจมตีอัตโนมัติ (Auto Click)",
+        ["Auto Stats"] = "อัปสเตตัสอัตโนมัติ", ["Reset Stats"] = "รีเซ็ตสเตตัส",
+        ["Select Weapon"] = "เลือกอาวุธหลัก", ["Select Mob"] = "เลือกมอนสเตอร์", ["Select Boss"] = "เลือกบอส",
+        ["Bring Mob"] = "ดึงมอนมารวมกัน (Bring Mob)", ["Stop Tween"] = "หยุดการบิน (Stop Tween)",
+        ["Auto Fishing"] = "ตกปลาอัตโนมัติ", ["Random Devil Fruit"] = "สุ่มผลปีศาจ",
+        ["Auto Store Fruit"] = "เก็บผลปีศาจเข้าคลังอัตโนมัติ", ["Teleport To Fruit"] = "วาร์ปไปเก็บผลปีศาจ",
+        ["Teleport To Island"] = "วาร์ปไปเกาะที่เลือก", ["Teleport To Npc"] = "วาร์ปไปหา NPC ที่เลือก",
+        ["Teleport Mirage"] = "วาร์ปไปเกาะมิราจ", ["Teleport Prehistoric Island"] = "วาร์ปไปเกาะภูเขาไฟ",
         ["Auto rejoin Disconnect"] = "เข้าเกมใหม่อัตโนมัติเมื่อหลุด", ["Auto Load Script"] = "รันสคริปต์อัตโนมัติเมื่อย้ายเซิร์ฟ",
-        ["Auto Translate"] = "แปลภาษาอัตโนมัติ", ["Remove Notifications"] = "ปิดแจ้งเตือนเกม",
-        ["Input Url Webhook"] = "ใส่ลิงก์ Discord Webhook", ["Copy Config"] = "คัดลอกการตั้งค่า",
-        ["Teleport Old World"] = "วาร์ปไปโลก 1 (Old World)", ["Teleport New World"] = "วาร์ปไปโลก 2 (New World)",
-        ["Teleport Thid Sea"] = "วาร์ปไปโลก 3 (Third Sea)", ["Reroll Race"] = "สุ่มเผ่าใหม่",
-        ["Buy Race Cyborg"] = "ซื้อเผ่าไซบอร์ก (Cyborg)", ["Buy Race Ghoul"] = "ซื้อเผ่ากูล (Ghoul)",
-        ["Attack No Animation "] = "ตีไวไม่มีแอนิเมชัน", ["Auto Turn On Buso"] = "เปิดฮาคิเกราะอัตโนมัติ",
-        ["Auto Turn On Observation"] = "เปิดฮาคิสังเกตอัตโนมัติ", ["Auto Turn On V4"] = "เปิดเผ่า V4 อัตโนมัติ",
-        ["Auto Turn On V3"] = "เปิดเผ่า V3 อัตโนมัติ", ["Auto Dodge Skill Mobs"] = "หลบสกิลมอนอัตโนมัติ",
-        ["Use Portal Teleport"] = "ใช้วาร์ปผล Portal", ["Use Submarine Teleport"] = "ใช้เรือดำน้ำวาร์ป",
-        ["Speed Tween "] = "ความเร็วในการบิน/ทวีน", ["Select Method Farm"] = "เลือกรูปแบบการฟาร์ม",
-        ["Farm Material"] = "ฟาร์มวัตถุดิบอัตโนมัติ", ["Select Material"] = "เลือกวัตถุดิบ",
-        ["Auto New World"] = "ไปโลก 2 อัตโนมัติ (Sea 1)", ["Auto Third World"] = "ไปโลก 3 อัตโนมัติ (Sea 2)",
-        ["Auto Factory"] = "ตีโรงงานอัตโนมัติ (Sea 2)", ["Auto Pirate Raid"] = "กันปราสาทโจรสลัด (Sea 3)",
-        ["Auto Elite Hunter"] = "ล่า Elite Hunter อัตโนมัติ", ["Auto Touch Pad Haki"] = "เปิดแผ่นสีฮาคิอัตโนมัติ",
-        ["Auto Summon Rip Indra"] = "เสกบอส Rip Indra อัตโนมัติ", ["Attack Rip Indra"] = "ตีบอส Rip Indra อัตโนมัติ",
-        ["Attack Soul Reaper"] = "ตีบอส Soul Reaper อัตโนมัติ", ["Summon Soul Reaper"] = "เสกบอส Soul Reaper อัตโนมัติ",
-        ["Attack Dough King"] = "ตีบอส Dough King อัตโนมัติ", ["Summon Dough King"] = "เสกบอส Dough King อัตโนมัติ",
-        ["Attack Darkbeard"] = "ตีบอสหนวดดำ Darkbeard", ["Summon Darkbeard"] = "เสกบอสหนวดดำ Darkbeard",
-        ["Auto CDK"] = "ทำดาบคู่โอเด้ง CDK อัตโนมัติ", ["Auto Soul Guitar"] = "ทำกีตาร์ Soul Guitar อัตโนมัติ",
-        ["Auto TTK"] = "ทำดาบ 3 เล่ม TTK อัตโนมัติ", ["Auto Yama"] = "ทำดาบ Yama อัตโนมัติ",
-        ["Auto Tushita"] = "ทำดาบ Tushita อัตโนมัติ", ["Auto Saber"] = "ทำดาบ Saber อัตโนมัติ",
-        ["Auto Craft Item Shark Anchor"] = "คราฟต์สมอเรือ Shark Anchor", ["Auto Yoru Mini"] = "ทำมีดจิ๋ว Dark Dagger",
-        ["Auto Get Rainbow Haki"] = "ทำสีฮาคิสายรุ้งอัตโนมัติ", ["Auto Upgrade Race V2-V3"] = "อัปเกรดเผ่า V2 - V3 อัตโนมัติ",
-        ["Auto Trial"] = "ลงทดสอบเผ่า V4 อัตโนมัติ", ["Auto Pull Lever"] = "ดึงคันโยกปลดล็อก V4",
-        ["Auto Get Cyborg"] = "ทำเผ่าไซบอร์กอัตโนมัติ", ["Auto Get Ghoul"] = "ทำเผ่ากูลอัตโนมัติ",
+        ["Remove Notifications"] = "ปิดแจ้งเตือนของตัวเกม",
     }
 
     Library.THWords = {
-        auto = "ออโต้", farm = "ฟาร์ม", farming = "ฟาร์ม", mastery = "มาสเตอรี่", chest = "กล่อง", kill = "ฆ่า",
+        auto = "ออโต้", farm = "ฟาร์ม", farming = "ฟาร์ม", mastery = "มาสเตอรี่", chest = "หีบ", kill = "ฆ่า",
         mob = "มอน", mobs = "มอน", boss = "บอส", attack = "โจมตี", select = "เลือก", teleport = "วาร์ป",
-        tween = "บินไป", hop = "ย้าย", server = "เซิร์ฟเวอร์", find = "หา", summon = "เสก",
+        tween = "บินไป", hop = "ย้าย", server = "เซิร์ฟเวอร์", find = "หา", summon = "เรียก",
         buy = "ซื้อ", open = "เปิด", use = "ใช้", skill = "สกิล", skills = "สกิล", weapon = "อาวุธ",
-        sword = "ดาบ", gun = "ปืน", fruit = "ผลปีศาจ", island = "เกาะ", boat = "เรือ", ship = "เรือ",
-        player = "ผู้เล่น", players = "ผู้เล่น", quest = "เควส", raid = "เรด", dungeon = "ดันเจี้ยน", trial = "ทดสอบ",
+        sword = "ดาบ", gun = "ปืน", fruit = "ผลปีศาจ", island = "เกาะ", boat = "เรือ",
+        player = "ผู้เล่น", players = "ผู้เล่น", quest = "เควส", raid = "เรด", dungeon = "ดันเจี้ยน",
         race = "เผ่า", upgrade = "อัปเกรด", get = "รับ", collect = "เก็บ", craft = "คราฟต์",
-        store = "เก็บเข้าคลัง", sell = "ขาย", trade = "สุ่ม/แลก", join = "เข้าร่วม", start = "เริ่ม", stop = "หยุด",
-        finish = "จบ", fully = "ครบวงจร", event = "อีเวนต์", sea = "ทะเล", beast = "บีสต์", hunter = "ฮันเตอร์",
-        dodge = "หลบ", aimbot = "ล็อคเป้า", method = "รูปแบบ", mode = "โหมด", speed = "ความเร็ว",
-        delay = "ดีเลย์", time = "เวลา", distance = "ระยะ", count = "จำนวน", input = "ใส่",
-        change = "เปลี่ยน", set = "ตั้งค่า", reset = "รีเซ็ต", refresh = "รีเฟรช", list = "รายการ",
-        show = "แสดง", item = "ไอเท็ม", items = "ไอเท็ม", ["and"] = "และ", ["or"] = "หรือ",
-        ["if"] = "ถ้า", ["when"] = "เมื่อ", ["with"] = "พร้อม", ["in"] = "ใน", ["to"] = "ไป",
-        ignore = "ข้าม", safe = "ปลอดภัย", low = "ต่ำ", health = "เลือด", near = "ใกล้",
-        full = "เต็ม", moon = "พระจันทร์", spawn = "เกิด", position = "ตำแหน่ง", fishing = "ตกปลา",
-        bait = "เหยื่อ", team = "ทีม", stats = "สเตตัส", card = "การ์ด", gear = "เกียร์",
-        haki = "ฮาคิ", color = "สี", observation = "ฮาคิสังเกต", material = "วัตถุดิบ",
-        npc = "NPC", webhook = "เว็บฮุก", status = "สถานะ", world = "โลก", character = "ตัวละคร",
-        repair = "ซ่อม", pull = "ดึง", lever = "คันโยก", shoot = "ยิง", heart = "หัวใจ",
-        hold = "กดค้าง", click = "คลิก", fast = "ไว", random = "สุ่ม", elite = "อีลิท",
-        mirage = "มิราจ", prehistoric = "ภูเขาไฟ", volcano = "ภูเขาไฟ", volcanic = "ภูเขาไฟ",
-        magnet = "แม่เหล็ก", dragon = "มังกร", leviathan = "Leviathan", kitsune = "คิทสึเนะ",
-        sniper = "ดักซื้อ", shop = "ร้านค้า", egg = "ไข่", bone = "กระดูก", ember = "ลูกไฟ",
+        store = "เก็บเข้าคลัง", sell = "ขาย", join = "เข้าร่วม", start = "เริ่ม", stop = "หยุด",
+        event = "อีเวนต์", sea = "ทะเล", beast = "เจ้าทะเล", hunter = "ฮันเตอร์",
+        dodge = "หลบสกิล", aimbot = "เล็งอัตโนมัติ", method = "รูปแบบ", mode = "โหมด",
+        speed = "ความเร็ว", delay = "ดีเลย์", time = "เวลา", distance = "ระยะ", count = "จำนวน",
+        input = "ใส่", change = "เปลี่ยน", set = "ตั้ง", reset = "รีเซ็ต", refresh = "รีเฟรช",
+        save = "บันทึก", load = "โหลด", delete = "ลบ", copy = "คัดลอก", config = "คอนฟิก",
+        fishing = "ตกปลา", stats = "สเตตัส", haki = "ฮาคิ", observation = "ฮาคิสังเกต",
+        material = "วัตถุดิบ", npc = "NPC", webhook = "เว็บฮุก", notification = "แจ้งเตือน",
+        random = "สุ่ม", elite = "อีลิท", mirage = "มิราจ", prehistoric = "ภูเขาไฟ",
+        volcano = "ภูเขาไฟ", magnet = "แม่เหล็ก", dragon = "มังกร", leviathan = "ลีวายาธาน",
+        kitsune = "คิทสึเนะ", bone = "กระดูก", ember = "ลูกแก้ว", code = "โค้ด",
     }
 
     local function containsThai(s)
-        for i = 1, #s do
-            if string.byte(s, i) >= 224 then
-                return true
-            end
-        end
-        return false
+        return s:find("[\224-\239][\128-\191][\128-\191]") ~= nil
     end
 
     local thCache = {}
@@ -594,7 +550,7 @@ local function BuildArMONLibrary()
                 out = s
             else
                 local changed = false
-                out = s:gsub("[%a][%w'%-]*", function(word)
+                out = s:gsub("[%a][%w'’%-]*", function(word)
                     local w = Library.THWords[word:lower()]
                     if w ~= nil then changed = true return w end
                     return word
@@ -609,67 +565,203 @@ local function BuildArMONLibrary()
     Library.Translate = L
     function Library.SetLanguage(lang) Library.Lang = (lang == "en") and "en" or "th" end
 
-    local Theme = {
-        Background    = Color3.fromRGB(13, 18, 15),
-        Sidebar       = Color3.fromRGB(17, 24, 20),
-        ColumnBg      = Color3.fromRGB(20, 29, 24),
-        CardBg        = Color3.fromRGB(26, 38, 31),
-        CardHover     = Color3.fromRGB(32, 47, 38),
-        CardStroke    = Color3.fromRGB(40, 64, 49),
-        AccentLight   = Color3.fromRGB(72, 232, 134),
-        AccentDark    = Color3.fromRGB(38, 194, 98),
-        Stroke        = Color3.fromRGB(48, 86, 62),
-        TextPrimary   = Color3.fromRGB(242, 252, 245),
-        TextSecondary = Color3.fromRGB(168, 202, 178),
-        DangerBg      = Color3.fromRGB(64, 22, 28),
-        DangerHover   = Color3.fromRGB(220, 48, 60),
-        DangerStroke  = Color3.fromRGB(235, 75, 85),
-        DangerIcon    = Color3.fromRGB(255, 105, 115),
+    ----------------------------------------------------------------
+    -- Dark-Emerald Theme Palette (เรื่องโปร Hub | ProScript)
+    ----------------------------------------------------------------
+    local Themes = {
+        Emerald = {
+            Background   = Color3.fromRGB(13, 18, 15),
+            Window       = Color3.fromRGB(13, 18, 15),
+            Header       = Color3.fromRGB(17, 24, 20),
+            Sidebar      = Color3.fromRGB(17, 24, 20),
+            Surface      = Color3.fromRGB(26, 38, 31),
+            SurfaceHover = Color3.fromRGB(32, 47, 38),
+            SurfaceSoft  = Color3.fromRGB(20, 29, 24),
+            Primary      = Color3.fromRGB(38, 194, 98),
+            PrimaryDark  = Color3.fromRGB(28, 156, 78),
+            Accent       = Color3.fromRGB(72, 232, 134),
+            Text         = Color3.fromRGB(242, 252, 245),
+            SubText      = Color3.fromRGB(168, 202, 178),
+            Muted        = Color3.fromRGB(120, 158, 134),
+            Border       = Color3.fromRGB(48, 86, 62),
+            Success      = Color3.fromRGB(72, 232, 134),
+            Warning      = Color3.fromRGB(255, 205, 75),
+            Danger       = Color3.fromRGB(220, 48, 60),
+            DangerBg     = Color3.fromRGB(64, 22, 28),
+            DangerIcon   = Color3.fromRGB(255, 105, 115),
+        },
+        SoftEmerald = {
+            Background   = Color3.fromRGB(22, 32, 26),
+            Window       = Color3.fromRGB(22, 32, 26),
+            Header       = Color3.fromRGB(27, 40, 33),
+            Sidebar      = Color3.fromRGB(27, 40, 33),
+            Surface      = Color3.fromRGB(38, 56, 46),
+            SurfaceHover = Color3.fromRGB(46, 68, 56),
+            SurfaceSoft  = Color3.fromRGB(31, 46, 37),
+            Primary      = Color3.fromRGB(52, 214, 114),
+            PrimaryDark  = Color3.fromRGB(36, 174, 90),
+            Accent       = Color3.fromRGB(98, 242, 154),
+            Text         = Color3.fromRGB(246, 254, 248),
+            SubText      = Color3.fromRGB(184, 216, 194),
+            Muted        = Color3.fromRGB(136, 172, 148),
+            Border       = Color3.fromRGB(62, 106, 78),
+            Success      = Color3.fromRGB(98, 242, 154),
+            Warning      = Color3.fromRGB(255, 210, 85),
+            Danger       = Color3.fromRGB(230, 58, 70),
+            DangerBg     = Color3.fromRGB(74, 26, 32),
+            DangerIcon   = Color3.fromRGB(255, 120, 130),
+        },
+        DarkCarbon = {
+            Background   = Color3.fromRGB(10, 12, 11),
+            Window       = Color3.fromRGB(12, 15, 13),
+            Header       = Color3.fromRGB(15, 20, 17),
+            Sidebar      = Color3.fromRGB(14, 18, 16),
+            Surface      = Color3.fromRGB(21, 28, 24),
+            SurfaceHover = Color3.fromRGB(28, 38, 32),
+            SurfaceSoft  = Color3.fromRGB(17, 23, 20),
+            Primary      = Color3.fromRGB(46, 204, 113),
+            PrimaryDark  = Color3.fromRGB(32, 164, 88),
+            Accent       = Color3.fromRGB(88, 238, 148),
+            Text         = Color3.fromRGB(240, 250, 244),
+            SubText      = Color3.fromRGB(160, 192, 172),
+            Muted        = Color3.fromRGB(112, 144, 124),
+            Border       = Color3.fromRGB(42, 72, 54),
+            Success      = Color3.fromRGB(88, 238, 148),
+            Warning      = Color3.fromRGB(255, 200, 70),
+            Danger       = Color3.fromRGB(220, 48, 60),
+            DangerBg     = Color3.fromRGB(60, 20, 26),
+            DangerIcon   = Color3.fromRGB(255, 105, 115),
+        },
     }
-    Library.Theme = Theme
+    for _, preset in pairs(Themes) do preset.OnPrimary = Color3.fromRGB(13, 18, 15) end
 
-    local UIConfig = {
-        UIBlur         = false,
-        UITransparency = 0.04,
-        LightSoftTheme = false,
-        UIFontScale    = 100,
-    }
-    Library.UIConfig = UIConfig
+    local Theme = {}
+    for key, value in pairs(Themes.Emerald) do Theme[key] = value end
+    Library.Theme  = Theme
+    Library.Themes = Themes
 
-    local Typography = {
-        FontHeading   = Enum.Font.GothamBlack,
-        FontBold      = Enum.Font.GothamBold,
-        FontMedium    = Enum.Font.GothamMedium,
-        TitleSize     = 17,
-        SubTitleSize  = 12,
-        SectionHeader = 14,
-        TabText       = 13,
-        ItemTitle     = 13,
-        ItemDesc      = 11,
-        ControlText   = 12,
-        ProfileTitle  = 13,
-        ProfileSub    = 11,
-    }
+    local Registry         = setmetatable({}, { __mode = "k" })
+    local GradientRegistry = setmetatable({}, { __mode = "k" })
 
-    local SmoothInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-    local FastInfo   = TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-
-    local function Tween(instance, info, properties)
-        if not instance or not instance.Parent then return nil end
-        local ok, tw = pcall(function()
-            local tObj = TweenService:Create(instance, info, properties)
-            tObj:Play()
-            return tObj
-        end)
-        return ok and tw or nil
-    end
-
+    ----------------------------------------------------------------
+    -- Utils
+    ----------------------------------------------------------------
     local function safeCall(callback, ...)
         if type(callback) ~= "function" then return end
         local ok, err = pcall(callback, ...)
         if not ok then
-            warn("[ProScript UI] Callback error: " .. tostring(err))
+            warn("[ProScript] Callback error: " .. tostring(err))
         end
+    end
+
+    local function themed(object, map)
+        local entry = Registry[object]
+        if not entry then
+            entry = {}
+            Registry[object] = entry
+        end
+        for property, key in pairs(map) do
+            entry[property] = key
+            pcall(function() object[property] = Theme[key] end)
+        end
+    end
+
+    local function themedGradient(gradient, keyA, keyB)
+        GradientRegistry[gradient] = { keyA, keyB }
+        gradient.Color = ColorSequence.new(Theme[keyA], Theme[keyB])
+    end
+
+    local function tween(object, duration, properties, style, direction)
+        local ok, result = pcall(function()
+            local info = TweenInfo.new(
+                duration or 0.16,
+                style or Enum.EasingStyle.Quart,
+                direction or Enum.EasingDirection.Out
+            )
+            local t = TweenService:Create(object, info, properties)
+            t:Play()
+            return t
+        end)
+        return ok and result or nil
+    end
+
+    local function setThemeKey(object, property, key, duration)
+        local entry = Registry[object]
+        if not entry then
+            entry = {}
+            Registry[object] = entry
+        end
+        entry[property] = key
+        if duration == 0 then
+            pcall(function() object[property] = Theme[key] end)
+        else
+            tween(object, duration or 0.14, { [property] = Theme[key] })
+        end
+    end
+
+    local function create(className, properties, themeMap)
+        local object = Instance.new(className)
+        local parent
+        for key, value in pairs(properties or {}) do
+            if key == "Parent" then
+                parent = value
+            else
+                pcall(function() object[key] = value end)
+            end
+        end
+        if themeMap then themed(object, themeMap) end
+        if parent then object.Parent = parent end
+        return object
+    end
+
+    local function corner(parent, radius)
+        return create("UICorner", { Parent = parent, CornerRadius = UDim.new(0, radius or 10) })
+    end
+
+    local function stroke(parent, themeKey, thickness, transparency)
+        return create("UIStroke", {
+            Parent = parent,
+            Thickness = thickness or 1,
+            Transparency = transparency or 0,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        }, { Color = themeKey or "Border" })
+    end
+
+    local function padding(parent, left, right, top, bottom)
+        return create("UIPadding", {
+            Parent = parent,
+            PaddingLeft   = UDim.new(0, left or 0),
+            PaddingRight  = UDim.new(0, right or 0),
+            PaddingTop    = UDim.new(0, top or 0),
+            PaddingBottom = UDim.new(0, bottom or 0),
+        })
+    end
+
+    local function listLayout(parent, gap, direction, hAlign)
+        return create("UIListLayout", {
+            Parent = parent,
+            Padding = UDim.new(0, gap or 0),
+            FillDirection = direction or Enum.FillDirection.Vertical,
+            HorizontalAlignment = hAlign or Enum.HorizontalAlignment.Left,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+    end
+
+    local function gradient(parent, keyA, keyB, rotation)
+        local g = create("UIGradient", { Parent = parent, Rotation = rotation or 0 })
+        themedGradient(g, keyA, keyB)
+        return g
+    end
+
+    -- Mobile Touch + Pointer Input Helpers
+    local function isPointer(input)
+        return input.UserInputType == Enum.UserInputType.Touch
+            or input.UserInputType == Enum.UserInputType.MouseButton1
+    end
+
+    local function isMove(input)
+        return input.UserInputType == Enum.UserInputType.Touch
+            or input.UserInputType == Enum.UserInputType.MouseMovement
     end
 
     local function method(object, name, fn)
@@ -681,1874 +773,2689 @@ local function BuildArMONLibrary()
         end
     end
 
-    local function GetExternalGuiParent()
-        if type(gethui) == "function" then
-            local ok, hui = pcall(gethui)
-            if ok and hui then return hui end
-        end
-        local okCore, coreRef = pcall(function()
-            local test = Instance.new("Folder")
-            test.Parent = CoreGui
-            test:Destroy()
-            return CoreGui
+    local function registerOption(title, entry)
+        title = tostring(title or "Unnamed")
+        entry.name = title
+        Options[title] = entry
+        return entry
+    end
+
+    local function optionMeta(pageName, sectionName, optionType, value, handle)
+        return {
+            type = optionType,
+            value = value,
+            Page_Name = pageName or "Default Page",
+            Section_Name = sectionName or "Default Section",
+            FunctionCreate = handle,
+        }
+    end
+
+    -- Universal Mobile Executor Container Resolver (gethui -> CoreGui -> PlayerGui)
+    local function newScreenGui(name, order)
+        local props = {
+            Name = name,
+            ResetOnSpawn = false,
+            IgnoreGuiInset = true,
+            DisplayOrder = order or 999999999,
+            ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+        }
+        local gui = create("ScreenGui", props)
+        pcall(function()
+            if syn and syn.protect_gui then syn.protect_gui(gui) end
         end)
-        if okCore and coreRef then return coreRef end
-        return PlayerGui
+        local parent
+        if typeof(gethui) == "function" then
+            local ok, result = pcall(gethui)
+            if ok and result then parent = result end
+        end
+        if not parent then
+            local ok, result = pcall(function()
+                local test = Instance.new("Folder")
+                test.Parent = game:GetService("CoreGui")
+                test:Destroy()
+                return game:GetService("CoreGui")
+            end)
+            if ok and result then parent = result end
+        end
+        local placed = pcall(function() gui.Parent = parent or LocalPlayer:WaitForChild("PlayerGui") end)
+        if not placed then
+            gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+        end
+        return gui
     end
 
-    local TransparentFrames = { Main = {}, Sub = {}, Cards = {} }
-    local RegisteredTexts = {}
-    local function RegisterText(label, baseSize)
-        label.TextSize = baseSize
-        table.insert(RegisteredTexts, { Instance = label, BaseSize = baseSize })
-    end
-
-    function Library.ApplyFontScale(scalePercent)
-        UIConfig.UIFontScale = scalePercent
-        local mult = scalePercent / 100
-        for _, item in ipairs(RegisteredTexts) do
-            if item.Instance and item.Instance.Parent then
-                item.Instance.TextSize = math.clamp(math.floor(item.BaseSize * mult + 0.5), 10, 26)
+    local function destroyOld(names)
+        local roots = {}
+        pcall(function() roots[#roots + 1] = game:GetService("CoreGui") end)
+        pcall(function() roots[#roots + 1] = LocalPlayer:FindFirstChild("PlayerGui") end)
+        if typeof(gethui) == "function" then
+            pcall(function() roots[#roots + 1] = gethui() end)
+        end
+        for _, root in ipairs(roots) do
+            for _, name in ipairs(names) do
+                local old = root and root:FindFirstChild(name)
+                if old then pcall(function() old:Destroy() end) end
             end
         end
-    end
-
-    function Library.ApplyTransparency(val)
-        UIConfig.UITransparency = val
-        local subTrans = math.clamp(val * 0.85, 0, 0.88)
-        local cardTrans = math.clamp(val * 0.65, 0, 0.82)
-        for _, frame in ipairs(TransparentFrames.Main) do
-            Tween(frame, FastInfo, { BackgroundTransparency = val })
-        end
-        for _, frame in ipairs(TransparentFrames.Sub) do
-            Tween(frame, FastInfo, { BackgroundTransparency = subTrans })
-        end
-        for _, frame in ipairs(TransparentFrames.Cards) do
-            Tween(frame, FastInfo, { BackgroundTransparency = cardTrans })
+        if Lighting:FindFirstChild("ProScriptBlur") then
+            pcall(function() Lighting.ProScriptBlur:Destroy() end)
         end
     end
 
+    -- Asynchronous Custom Logo Loader for Mobile & PC Executors
+    local CachedLogoAsset = PROSCRIPT_DEFAULT_LOGO
+    local LogoListeners = {}
+    task.spawn(function()
+        pcall(function()
+            local getAsset = getcustomasset or getsynasset
+            if getAsset and writefile and isfile then
+                local fileName = "ProScript_Logo_V3.png"
+                if not isfile(fileName) then
+                    writefile(fileName, game:HttpGet(PROSCRIPT_LOGO_URL))
+                end
+                local customId = getAsset(fileName)
+                if customId and customId ~= "" then
+                    CachedLogoAsset = customId
+                    for _, img in ipairs(LogoListeners) do
+                        if img and img.Parent then
+                            img.Image = customId
+                        end
+                    end
+                end
+            end
+        end)
+    end)
+
+    Library.Util = {
+        create = create, corner = corner, stroke = stroke, padding = padding,
+        listLayout = listLayout, gradient = gradient, tween = tween,
+        themed = themed, themedGradient = themedGradient, setThemeKey = setThemeKey,
+        safeCall = safeCall, method = method, isPointer = isPointer, isMove = isMove,
+        registerOption = registerOption, optionMeta = optionMeta, Theme = Theme,
+    }
+
+    function Library.RegisterComponent(name, builder)
+        Library.Components[name] = builder
+    end
+
+    function Library.SetTheme(name)
+        local preset = Themes[name]
+        if not preset then return false end
+        for key, value in pairs(preset) do Theme[key] = value end
+        for object, map in pairs(Registry) do
+            for property, key in pairs(map) do
+                tween(object, 0.25, { [property] = Theme[key] })
+            end
+        end
+        for g, keys in pairs(GradientRegistry) do
+            pcall(function() g.Color = ColorSequence.new(Theme[keys[1]], Theme[keys[2]]) end)
+        end
+        return true
+    end
+
+    function Library.GetThemes()
+        local names = {}
+        for name in pairs(Themes) do names[#names + 1] = name end
+        table.sort(names)
+        return names
+    end
+
+    local notificationContainer = nil
     function Library.CreateNoti(config)
-        if type(config) == "string" then config = { Title = config } end
         config = config or {}
-        local title = tostring(config.Title or "เรื่องโปร Hub")
-        local desc = tostring(config.Desc or "")
-        local showTime = tonumber(config.ShowTime) or 4
-        if Library.__SetProfileStatus then
-            Library.__SetProfileStatus(desc ~= "" and desc or title, showTime)
-        end
-        if Library.__ShowToast then
-            Library.__ShowToast(title, desc, showTime)
-        end
-        return { Dismiss = function() end }
+        warn("[เรื่องโปร Hub] " .. tostring(config.Title or "เรื่องโปร Hub | ProScript") .. ": " .. tostring(config.Desc or ""))
     end
-    Library.Notify = Library.CreateNoti
 
     function Library.CreateBind(config, callback)
         config = config or {}
-        local key = typeof(config.Key) == "EnumItem" and config.Key or Enum.KeyCode.Unknown
-        local conn = UIS.InputBegan:Connect(function(input, processed)
-            if not processed and key ~= Enum.KeyCode.Unknown and input.KeyCode == key then
-                safeCall(callback)
-            end
+        local key = config.Key
+        if typeof(key) ~= "EnumItem" then key = Enum.KeyCode.Unknown end
+        local connection = UIS.InputBegan:Connect(function(input, processed)
+            if not processed and input.KeyCode == key then safeCall(callback) end
         end)
         return {
             Title = tostring(config.Title or "Keybind"),
             Key = key,
-            Disconnect = function() if conn then conn:Disconnect() end end,
+            Disconnect = function() if connection then connection:Disconnect() end end,
         }
     end
 
+    ----------------------------------------------------------------
+    -- Main Mobile Window (Dark-Emerald ProScript Hub Design)
+    ----------------------------------------------------------------
     function Library.CreateMain(config)
         config = config or {}
-        local TargetGuiParent = GetExternalGuiParent()
+        destroyOld({ "ProScriptHub", "ProScriptToggleGui", "Nousigi Hub GUI", "ArMONHubToggleGui", "ArMON_HUB_UI", "ArMON_HUB_TOGGLE" })
 
-        for _, parentObj in ipairs({ PlayerGui, CoreGui, TargetGuiParent }) do
-            pcall(function()
-                if parentObj then
-                    for _, oldName in ipairs({ "ProScriptHub", "Nousigi Hub GUI", "ArMON_HUB_UI", "ArMON_HUB_TOGGLE" }) do
-                        local old = parentObj:FindFirstChild(oldName)
-                        if old then old:Destroy() end
-                    end
-                end
-            end)
-        end
-        if Lighting:FindFirstChild("ProScriptBlur") then
-            Lighting.ProScriptBlur:Destroy()
+        local connections = {}
+        local function connect(signal, fn)
+            local c = signal:Connect(fn)
+            connections[#connections + 1] = c
+            return c
         end
 
-        local BlurEffect = Instance.new("BlurEffect")
-        BlurEffect.Name = "ProScriptBlur"
-        BlurEffect.Size = 12
-        BlurEffect.Enabled = UIConfig.UIBlur
-        BlurEffect.Parent = Lighting
-        Library.__BlurEffect = BlurEffect
+        local titleText = "เรื่องโปร Hub | ProScript"
+        local descText  = "ช่องนี้เรื่องโปร | ดิสคอร์ด: " .. PROSCRIPT_DISCORD
+        local baseSize  = Vector2.new(620, 385)
+        local HEADER_H  = 52
+        local uiTransparency = 0.04
+        local blurEnabled = false
 
-        local ScreenGui = Instance.new("ScreenGui")
-        ScreenGui.Name = "ProScriptHub"
-        ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-        ScreenGui.DisplayOrder = 999999999
-        ScreenGui.ResetOnSpawn = false
-        ScreenGui.IgnoreGuiInset = true
-        pcall(function()
-            if syn and syn.protect_gui then syn.protect_gui(ScreenGui) end
-        end)
-        ScreenGui.Parent = TargetGuiParent
+        local blurEffect = Instance.new("BlurEffect")
+        blurEffect.Name = "ProScriptBlur"
+        blurEffect.Size = 12
+        blurEffect.Enabled = false
+        blurEffect.Parent = Lighting
 
-        local DefaultLogo = "rbxassetid://10723414902"
-        local LogoUrl = "https://i.postimg.cc/BQHJQMyH/loko-kemm-ng-P-re-xng-por-Hub-(1).png"
-        local toggleKey = typeof(config.ToggleKey) == "EnumItem" and config.ToggleKey or Enum.KeyCode.RightControl
+        local gui = newScreenGui("ProScriptHub", 999999999)
+        local toggleGui = newScreenGui("ProScriptToggleGui", 1000000000)
 
-        local function MakeDraggable(handle, targetFrame, onTapCallback)
-            local dragging, dragInput, dragStart, startPos, movedDistance = false, nil, nil, nil, 0
-            handle.InputBegan:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                    dragging = true
-                    dragStart = input.Position
-                    startPos = targetFrame.Position
-                    movedDistance = 0
-                    input.Changed:Connect(function()
-                        if input.UserInputState == Enum.UserInputState.End and dragging then
-                            dragging = false
-                            if onTapCallback and movedDistance < 10 then
-                                onTapCallback()
-                            end
-                        end
-                    end)
-                end
-            end)
-            handle.InputChanged:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-                    dragInput = input
-                end
-            end)
-            UIS.InputChanged:Connect(function(input)
-                if input == dragInput and dragging then
-                    local delta = input.Position - dragStart
-                    movedDistance = delta.Magnitude
-                    Tween(targetFrame, TweenInfo.new(0.06, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-                        Position = UDim2.new(
-                            startPos.X.Scale,
-                            startPos.X.Offset + delta.X,
-                            startPos.Y.Scale,
-                            startPos.Y.Offset + delta.Y
-                        )
-                    })
-                end
-            end)
-        end
+        ---------------- Root + Responsive Mobile UIScale ----------------
+        local root = create("Frame", {
+            Parent = gui,
+            Name = "MainFrame",
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(baseSize.X, baseSize.Y),
+            BackgroundTransparency = 1,
+            ZIndex = 100,
+        })
+        local rootScale = create("UIScale", { Parent = root, Scale = 1 })
 
-        -- Floating Toggle Button (Upper-Left-Center, Topmost ZIndex = 200)
-        local DefaultOpenBtnPos = UDim2.new(0.28, 0, 0.08, 0)
-        local OpenButton = Instance.new("TextButton")
-        OpenButton.Name = "OpenButton"
-        OpenButton.Parent = ScreenGui
-        OpenButton.AnchorPoint = Vector2.new(0.5, 0.5)
-        OpenButton.BackgroundColor3 = Theme.Background
-        OpenButton.BackgroundTransparency = 0.04
-        OpenButton.Position = DefaultOpenBtnPos
-        OpenButton.Size = UDim2.new(0, 56, 0, 56)
-        OpenButton.AutoButtonColor = false
-        OpenButton.Text = ""
-        OpenButton.ZIndex = 200
+        local window = create("Frame", {
+            Parent = root,
+            Name = "MainWindow",
+            Size = UDim2.fromScale(1, 1),
+            BorderSizePixel = 0,
+            ClipsDescendants = true,
+            BackgroundTransparency = uiTransparency,
+            Active = true,
+        }, { BackgroundColor3 = "Window" })
+        corner(window, 14)
+        stroke(window, "Border", 1.8, 0.15)
 
-        local OpenCorner = Instance.new("UICorner")
-        OpenCorner.CornerRadius = UDim.new(1, 0)
-        OpenCorner.Parent = OpenButton
+        ---------------- Top Header Bar ----------------
+        local header = create("Frame", {
+            Parent = window,
+            Name = "TopBar",
+            Size = UDim2.new(1, 0, 0, HEADER_H),
+            BorderSizePixel = 0,
+            BackgroundTransparency = uiTransparency * 0.85,
+            Active = true,
+        }, { BackgroundColor3 = "Header" })
 
-        local OpenStroke = Instance.new("UIStroke")
-        OpenStroke.Color = Theme.AccentLight
-        OpenStroke.Thickness = 2.2
-        OpenStroke.Transparency = 0.08
-        OpenStroke.Parent = OpenButton
+        create("Frame", {
+            Parent = header,
+            AnchorPoint = Vector2.new(0, 1),
+            Position = UDim2.fromScale(0, 1),
+            Size = UDim2.new(1, 0, 0, 1),
+            BorderSizePixel = 0,
+            BackgroundTransparency = 0.55,
+        }, { BackgroundColor3 = "Border" })
 
-        local OpenLogo = Instance.new("ImageLabel")
-        OpenLogo.Parent = OpenButton
-        OpenLogo.BackgroundTransparency = 1
-        OpenLogo.Position = UDim2.new(0, 3, 0, 3)
-        OpenLogo.Size = UDim2.new(1, -6, 1, -6)
-        OpenLogo.Image = DefaultLogo
-        OpenLogo.ScaleType = Enum.ScaleType.Fit
-        OpenLogo.ZIndex = 201
+        -- Header Circular Logo
+        local logoFrame = create("Frame", {
+            Parent = header,
+            Position = UDim2.new(0, 12, 0.5, 0),
+            AnchorPoint = Vector2.new(0, 0.5),
+            Size = UDim2.fromOffset(36, 36),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = "Surface" })
+        corner(logoFrame, 18)
+        stroke(logoFrame, "Accent", 1.5, 0.1)
 
-        local OpenLogoCorner = Instance.new("UICorner")
-        OpenLogoCorner.CornerRadius = UDim.new(1, 0)
-        OpenLogoCorner.Parent = OpenLogo
+        local headerLogoImg = create("ImageLabel", {
+            Parent = logoFrame,
+            BackgroundTransparency = 1,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.new(1, -4, 1, -4),
+            Image = CachedLogoAsset,
+            ScaleType = Enum.ScaleType.Fit,
+        })
+        corner(headerLogoImg, 18)
+        table.insert(LogoListeners, headerLogoImg)
 
-        local OpenStatusDot = Instance.new("Frame")
-        OpenStatusDot.Parent = OpenButton
-        OpenStatusDot.BackgroundColor3 = Theme.AccentLight
-        OpenStatusDot.Position = UDim2.new(1, -14, 1, -14)
-        OpenStatusDot.Size = UDim2.new(0, 12, 0, 12)
-        OpenStatusDot.ZIndex = 202
+        local titleLabel = create("TextLabel", {
+            Parent = header,
+            BackgroundTransparency = 1,
+            Position = UDim2.new(0, 56, 0, 7),
+            Size = UDim2.new(1, -178, 0, 20),
+            Font = Enum.Font.GothamBlack,
+            Text = titleText,
+            TextSize = 15,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }, { TextColor3 = "Text" })
 
-        local OpenDotCorner = Instance.new("UICorner")
-        OpenDotCorner.CornerRadius = UDim.new(1, 0)
-        OpenDotCorner.Parent = OpenStatusDot
+        -- Tappable Discord Credit Subtitle
+        local descBtn = create("TextButton", {
+            Parent = header,
+            BackgroundTransparency = 1,
+            AutoButtonColor = false,
+            Position = UDim2.new(0, 56, 0, 27),
+            Size = UDim2.new(1, -178, 0, 16),
+            Font = Enum.Font.GothamMedium,
+            Text = descText,
+            TextSize = 11,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }, { TextColor3 = "Accent" })
 
-        local OpenDotStroke = Instance.new("UIStroke")
-        OpenDotStroke.Color = Theme.Background
-        OpenDotStroke.Thickness = 2
-        OpenDotStroke.Parent = OpenStatusDot
-
-        -- Main Window Frame
-        local DefaultW, DefaultH = 740, 460
-        local MinW, MinH = 540, 330
-        local MaxW, MaxH = 980, 620
-
-        local MainFrame = Instance.new("Frame")
-        MainFrame.Name = "MainFrame"
-        MainFrame.Parent = ScreenGui
-        MainFrame.BackgroundColor3 = Theme.Background
-        MainFrame.BackgroundTransparency = UIConfig.UITransparency
-        MainFrame.BorderSizePixel = 0
-        MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-        MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-        MainFrame.Size = UDim2.new(0, DefaultW, 0, DefaultH)
-        MainFrame.ClipsDescendants = true
-        MainFrame.Visible = true
-        MainFrame.Active = true
-        MainFrame.ZIndex = 100
-        table.insert(TransparentFrames.Main, MainFrame)
-
-        local MainScale = Instance.new("UIScale")
-        MainScale.Parent = MainFrame
-
-        local function GetResponsiveBaseScale()
-            local vp = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
-            local scaleX = (vp.X - 24) / DefaultW
-            local scaleY = (vp.Y - 24) / DefaultH
-            local fit = math.min(scaleX, scaleY)
-            if fit < 1 then
-                return math.clamp(fit, 0.48, 1)
-            end
-            return 1
-        end
-
-        local BaseScale = GetResponsiveBaseScale()
-        MainScale.Scale = BaseScale
-
-        Camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
-            BaseScale = GetResponsiveBaseScale()
-            if MainFrame.Visible then
-                MainScale.Scale = BaseScale
-            end
-        end)
-
-        local MainCorner = Instance.new("UICorner")
-        MainCorner.CornerRadius = UDim.new(0, 14)
-        MainCorner.Parent = MainFrame
-
-        local MainStroke = Instance.new("UIStroke")
-        MainStroke.Color = Theme.Stroke
-        MainStroke.Thickness = 1.8
-        MainStroke.Transparency = 0.15
-        MainStroke.Parent = MainFrame
-
-        local isWindowOpen = true
-        local isMinimized = false
-        Library.__IsWindowOpen = function() return isWindowOpen end
-        Library.__IsMinimized = function() return isMinimized end
-
-        local function SetWindowVisible(state)
-            isWindowOpen = state == true
-            BaseScale = GetResponsiveBaseScale()
-            if isWindowOpen then
-                MainFrame.Visible = true
-                MainScale.Scale = BaseScale * 0.92
-                Tween(MainScale, SmoothInfo, { Scale = BaseScale })
-                Tween(OpenButton, FastInfo, { Size = UDim2.new(0, 56, 0, 56) })
-                Tween(OpenStatusDot, FastInfo, { BackgroundColor3 = Theme.AccentLight })
-                if UIConfig.UIBlur and not isMinimized then
-                    BlurEffect.Enabled = true
-                    Tween(BlurEffect, SmoothInfo, { Size = 12 })
-                end
-            else
-                Tween(MainScale, FastInfo, { Scale = BaseScale * 0.92 })
-                Tween(OpenButton, FastInfo, { Size = UDim2.new(0, 50, 0, 50) })
-                Tween(OpenStatusDot, FastInfo, { BackgroundColor3 = Theme.DangerHover })
-                if UIConfig.UIBlur then
-                    Tween(BlurEffect, FastInfo, { Size = 0 })
-                    task.delay(0.16, function()
-                        if not isWindowOpen then BlurEffect.Enabled = false end
-                    end)
-                end
-                task.delay(0.15, function()
-                    if not isWindowOpen then MainFrame.Visible = false end
-                end)
-            end
-        end
-
-        MakeDraggable(OpenButton, OpenButton, function()
-            SetWindowVisible(not isWindowOpen)
-        end)
-
-        -- Top Header Bar
-        local TopBar = Instance.new("Frame")
-        TopBar.Name = "TopBar"
-        TopBar.Parent = MainFrame
-        TopBar.BackgroundColor3 = Theme.Sidebar
-        TopBar.BackgroundTransparency = UIConfig.UITransparency * 0.85
-        TopBar.BorderSizePixel = 0
-        TopBar.Size = UDim2.new(1, 0, 0, 56)
-        TopBar.Active = true
-        table.insert(TransparentFrames.Sub, TopBar)
-
-        local TopCorner = Instance.new("UICorner")
-        TopCorner.CornerRadius = UDim.new(0, 14)
-        TopCorner.Parent = TopBar
-
-        local TopFix = Instance.new("Frame")
-        TopFix.Parent = TopBar
-        TopFix.BackgroundColor3 = Theme.Sidebar
-        TopFix.BackgroundTransparency = UIConfig.UITransparency * 0.85
-        TopFix.BorderSizePixel = 0
-        TopFix.Position = UDim2.new(0, 0, 1, -14)
-        TopFix.Size = UDim2.new(1, 0, 0, 14)
-        table.insert(TransparentFrames.Sub, TopFix)
-
-        local TopDivider = Instance.new("Frame")
-        TopDivider.Parent = TopBar
-        TopDivider.BackgroundColor3 = Theme.Stroke
-        TopDivider.BackgroundTransparency = 0.55
-        TopDivider.BorderSizePixel = 0
-        TopDivider.Position = UDim2.new(0, 0, 1, -1)
-        TopDivider.Size = UDim2.new(1, 0, 0, 1)
-
-        MakeDraggable(TopBar, MainFrame)
-
-        local HeaderLogo = Instance.new("ImageLabel")
-        HeaderLogo.Parent = TopBar
-        HeaderLogo.BackgroundColor3 = Theme.CardBg
-        HeaderLogo.Position = UDim2.new(0, 14, 0.5, -19)
-        HeaderLogo.Size = UDim2.new(0, 38, 0, 38)
-        HeaderLogo.Image = DefaultLogo
-
-        local HeaderLogoCorner = Instance.new("UICorner")
-        HeaderLogoCorner.CornerRadius = UDim.new(1, 0)
-        HeaderLogoCorner.Parent = HeaderLogo
-
-        local HeaderLogoStroke = Instance.new("UIStroke")
-        HeaderLogoStroke.Color = Theme.AccentLight
-        HeaderLogoStroke.Thickness = 1.5
-        HeaderLogoStroke.Parent = HeaderLogo
-
-        -- Non-blocking async logo fetch (safe on Xeno & Mobile)
-        task.spawn(function()
-            pcall(function()
-                local getAsset = getcustomasset or getsynasset
-                if type(getAsset) == "function" and type(writefile) == "function" and type(isfile) == "function" then
-                    local fileName = "ProScript_Logo_V3.png"
-                    if not isfile(fileName) then
-                        local imgData = nil
-                        if type(request) == "function" then
-                            local r = request({ Url = LogoUrl, Method = "GET" })
-                            if r and r.Body then imgData = r.Body end
-                        else
-                            imgData = game:HttpGet(LogoUrl)
-                        end
-                        if imgData and #imgData > 100 then
-                            writefile(fileName, imgData)
-                        end
-                    end
-                    if isfile(fileName) then
-                        local customId = getAsset(fileName)
-                        if customId then
-                            OpenLogo.Image = customId
-                            HeaderLogo.Image = customId
-                        end
-                    end
-                end
-            end)
-        end)
-
-        local TitleLabel = Instance.new("TextLabel")
-        TitleLabel.Parent = TopBar
-        TitleLabel.BackgroundTransparency = 1
-        TitleLabel.Position = UDim2.new(0, 62, 0, 8)
-        TitleLabel.Size = UDim2.new(1, -165, 0, 22)
-        TitleLabel.Font = Typography.FontHeading
-        TitleLabel.Text = "เรื่องโปร Hub | ProScript"
-        TitleLabel.TextColor3 = Theme.TextPrimary
-        TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
-        RegisterText(TitleLabel, Typography.TitleSize)
-
-        local CreditButton = Instance.new("TextButton")
-        CreditButton.Parent = TopBar
-        CreditButton.BackgroundTransparency = 1
-        CreditButton.Position = UDim2.new(0, 62, 0, 30)
-        CreditButton.Size = UDim2.new(1, -165, 0, 18)
-        CreditButton.Font = Typography.FontMedium
-        CreditButton.Text = "ช่องนี้เรื่องโปร | ดิสคอร์ด: https://discord.gg/gZpkSgmR8"
-        CreditButton.TextColor3 = Theme.AccentLight
-        CreditButton.TextXAlignment = Enum.TextXAlignment.Left
-        RegisterText(CreditButton, Typography.SubTitleSize)
-
-        CreditButton.MouseButton1Click:Connect(function()
+        connect(descBtn.MouseButton1Click, function()
             pcall(function()
                 if setclipboard then
-                    setclipboard("https://discord.gg/gZpkSgmR8")
-                    CreditButton.Text = "คัดลอกลิงก์ดิสคอร์ดเรียบร้อยแล้ว!"
-                    task.wait(1.5)
-                    CreditButton.Text = "ช่องนี้เรื่องโปร | ดิสคอร์ด: https://discord.gg/gZpkSgmR8"
+                    setclipboard(PROSCRIPT_DISCORD)
+                    descBtn.Text = "คัดลอกลิงก์ดิสคอร์ดเรียบร้อยแล้ว!"
+                    task.delay(1.5, function()
+                        if descBtn and descBtn.Parent then
+                            descBtn.Text = descText
+                        end
+                    end)
                 end
             end)
         end)
 
-        -- Vector Minimize Button
-        local MinimizeButton = Instance.new("TextButton")
-        MinimizeButton.Name = "MinimizeButton"
-        MinimizeButton.Parent = TopBar
-        MinimizeButton.BackgroundColor3 = Theme.CardBg
-        MinimizeButton.BackgroundTransparency = 0.1
-        MinimizeButton.Position = UDim2.new(1, -92, 0.5, -17)
-        MinimizeButton.Size = UDim2.new(0, 34, 0, 34)
-        MinimizeButton.AutoButtonColor = false
-        MinimizeButton.Text = ""
+        -- Vector Minimize Button (–)
+        local minimizeButton = create("TextButton", {
+            Parent = header,
+            Name = "MinimizeButton",
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -50, 0.5, 0),
+            Size = UDim2.fromOffset(32, 32),
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+            Text = "",
+            BackgroundTransparency = 0.1,
+        }, { BackgroundColor3 = "Surface" })
+        corner(minimizeButton, 8)
+        stroke(minimizeButton, "Border", 1.2, 0.25)
 
-        local MinCorner = Instance.new("UICorner")
-        MinCorner.CornerRadius = UDim.new(0, 9)
-        MinCorner.Parent = MinimizeButton
+        local minBarH = create("Frame", {
+            Parent = minimizeButton,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(13, 2.5),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = "Text" })
+        corner(minBarH, 2)
 
-        local MinStroke = Instance.new("UIStroke")
-        MinStroke.Color = Theme.Stroke
-        MinStroke.Thickness = 1.2
-        MinStroke.Transparency = 0.25
-        MinStroke.Parent = MinimizeButton
+        local minBarV = create("Frame", {
+            Parent = minimizeButton,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(2.5, 0),
+            BorderSizePixel = 0,
+            Visible = false,
+        }, { BackgroundColor3 = "Text" })
+        corner(minBarV, 2)
 
-        local MinBarH = Instance.new("Frame")
-        MinBarH.Parent = MinimizeButton
-        MinBarH.AnchorPoint = Vector2.new(0.5, 0.5)
-        MinBarH.BackgroundColor3 = Theme.TextPrimary
-        MinBarH.BorderSizePixel = 0
-        MinBarH.Position = UDim2.new(0.5, 0, 0.5, 0)
-        MinBarH.Size = UDim2.new(0, 14, 0, 2.5)
+        -- Vector Close Button (X)
+        local closeButton = create("TextButton", {
+            Parent = header,
+            Name = "CloseButton",
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -12, 0.5, 0),
+            Size = UDim2.fromOffset(32, 32),
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+            Text = "",
+            BackgroundTransparency = 0.08,
+            ZIndex = 6,
+        }, { BackgroundColor3 = "DangerBg" })
+        corner(closeButton, 8)
+        stroke(closeButton, "Danger", 1.3, 0.15)
 
-        local MinBarV = Instance.new("Frame")
-        MinBarV.Parent = MinimizeButton
-        MinBarV.AnchorPoint = Vector2.new(0.5, 0.5)
-        MinBarV.BackgroundColor3 = Theme.TextPrimary
-        MinBarV.BorderSizePixel = 0
-        MinBarV.Position = UDim2.new(0.5, 0, 0.5, 0)
-        MinBarV.Size = UDim2.new(0, 2.5, 0, 0)
-        MinBarV.Visible = false
+        local xLine1 = create("Frame", {
+            Parent = closeButton,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(15, 2.5),
+            Rotation = 45,
+            BorderSizePixel = 0,
+            ZIndex = 7,
+        }, { BackgroundColor3 = "DangerIcon" })
+        corner(xLine1, 2)
 
-        MinimizeButton.MouseEnter:Connect(function()
-            Tween(MinimizeButton, FastInfo, { BackgroundColor3 = Theme.AccentDark })
-            Tween(MinBarH, FastInfo, { BackgroundColor3 = Theme.Background })
-            Tween(MinBarV, FastInfo, { BackgroundColor3 = Theme.Background })
-        end)
-        MinimizeButton.MouseLeave:Connect(function()
-            Tween(MinimizeButton, FastInfo, { BackgroundColor3 = Theme.CardBg })
-            Tween(MinBarH, FastInfo, { BackgroundColor3 = Theme.TextPrimary })
-            Tween(MinBarV, FastInfo, { BackgroundColor3 = Theme.TextPrimary })
-        end)
+        local xLine2 = create("Frame", {
+            Parent = closeButton,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(15, 2.5),
+            Rotation = -45,
+            BorderSizePixel = 0,
+            ZIndex = 7,
+        }, { BackgroundColor3 = "DangerIcon" })
+        corner(xLine2, 2)
 
-        -- Vector Close Button
-        local CloseButton = Instance.new("TextButton")
-        CloseButton.Name = "CloseButton"
-        CloseButton.Parent = TopBar
-        CloseButton.BackgroundColor3 = Theme.DangerBg
-        CloseButton.BackgroundTransparency = 0.08
-        CloseButton.Position = UDim2.new(1, -48, 0.5, -17)
-        CloseButton.Size = UDim2.new(0, 34, 0, 34)
-        CloseButton.AutoButtonColor = false
-        CloseButton.Text = ""
+        ---------------- Body & Mobile Sidebar ----------------
+        local body = create("Frame", {
+            Parent = window,
+            Name = "Body",
+            Position = UDim2.new(0, 0, 0, HEADER_H),
+            Size = UDim2.new(1, 0, 1, -HEADER_H),
+            BackgroundTransparency = 1,
+            ClipsDescendants = true,
+        })
 
-        local CloseCorner = Instance.new("UICorner")
-        CloseCorner.CornerRadius = UDim.new(0, 9)
-        CloseCorner.Parent = CloseButton
+        local SIDEBAR_FULL, SIDEBAR_COMPACT = 158, 128
+        local sidebarWidth = SIDEBAR_FULL
 
-        local CloseStroke = Instance.new("UIStroke")
-        CloseStroke.Color = Theme.DangerStroke
-        CloseStroke.Thickness = 1.3
-        CloseStroke.Transparency = 0.15
-        CloseStroke.Parent = CloseButton
+        local sidebar = create("Frame", {
+            Parent = body,
+            Name = "Sidebar",
+            Size = UDim2.new(0, sidebarWidth, 1, 0),
+            BorderSizePixel = 0,
+            BackgroundTransparency = 1,
+        }, { BackgroundColor3 = "Sidebar" })
 
-        local XLine1 = Instance.new("Frame")
-        XLine1.Parent = CloseButton
-        XLine1.AnchorPoint = Vector2.new(0.5, 0.5)
-        XLine1.BackgroundColor3 = Theme.DangerIcon
-        XLine1.BorderSizePixel = 0
-        XLine1.Position = UDim2.new(0.5, 0, 0.5, 0)
-        XLine1.Size = UDim2.new(0, 16, 0, 2.5)
-        XLine1.Rotation = 45
+        local sideCard = create("Frame", {
+            Parent = sidebar,
+            Name = "SideCard",
+            Position = UDim2.new(0, 8, 0, 8),
+            Size = UDim2.new(1, -12, 1, -16),
+            BorderSizePixel = 0,
+            BackgroundTransparency = uiTransparency * 0.85,
+        }, { BackgroundColor3 = "Sidebar" })
+        corner(sideCard, 11)
+        stroke(sideCard, "Border", 1.1, 0.3)
 
-        local XLine2 = Instance.new("Frame")
-        XLine2.Parent = CloseButton
-        XLine2.AnchorPoint = Vector2.new(0.5, 0.5)
-        XLine2.BackgroundColor3 = Theme.DangerIcon
-        XLine2.BorderSizePixel = 0
-        XLine2.Position = UDim2.new(0.5, 0, 0.5, 0)
-        XLine2.Size = UDim2.new(0, 16, 0, 2.5)
-        XLine2.Rotation = -45
+        local nav = create("ScrollingFrame", {
+            Parent = sideCard,
+            Name = "Navigation",
+            Position = UDim2.new(0, 6, 0, 6),
+            Size = UDim2.new(1, -12, 1, -56),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            ScrollBarThickness = 2,
+            CanvasSize = UDim2.new(0, 0, 0, 0),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        }, { ScrollBarImageColor3 = "Accent" })
+        listLayout(nav, 5)
 
-        CloseButton.MouseEnter:Connect(function()
-            Tween(CloseButton, FastInfo, { BackgroundColor3 = Theme.DangerHover })
-            Tween(XLine1, FastInfo, { BackgroundColor3 = Color3.fromRGB(255, 255, 255) })
-            Tween(XLine2, FastInfo, { BackgroundColor3 = Color3.fromRGB(255, 255, 255) })
-        end)
-        CloseButton.MouseLeave:Connect(function()
-            Tween(CloseButton, FastInfo, { BackgroundColor3 = Theme.DangerBg })
-            Tween(XLine1, FastInfo, { BackgroundColor3 = Theme.DangerIcon })
-            Tween(XLine2, FastInfo, { BackgroundColor3 = Theme.DangerIcon })
-        end)
+        -- Bottom Mobile Profile Card in Sidebar
+        local profileCard = create("Frame", {
+            Parent = sideCard,
+            Name = "ProfileCard",
+            AnchorPoint = Vector2.new(0, 1),
+            Position = UDim2.new(0, 6, 1, -6),
+            Size = UDim2.new(1, -12, 0, 42),
+            BorderSizePixel = 0,
+            BackgroundTransparency = 0.25,
+        }, { BackgroundColor3 = "Surface" })
+        corner(profileCard, 8)
+        stroke(profileCard, "Border", 1, 0.4)
 
-        -- Body Container
-        local BodyFrame = Instance.new("Frame")
-        BodyFrame.Name = "BodyFrame"
-        BodyFrame.Parent = MainFrame
-        BodyFrame.BackgroundTransparency = 1
-        BodyFrame.Position = UDim2.new(0, 0, 0, 56)
-        BodyFrame.Size = UDim2.new(1, 0, 1, -56)
+        local avatarImg = create("ImageLabel", {
+            Parent = profileCard,
+            Position = UDim2.new(0, 6, 0.5, 0),
+            AnchorPoint = Vector2.new(0, 0.5),
+            Size = UDim2.fromOffset(28, 28),
+            Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150",
+        }, { BackgroundColor3 = "Background" })
+        corner(avatarImg, 14)
 
-        local ResizeHandle = Instance.new("TextButton")
-        ResizeHandle.Name = "ResizeHandle"
-        ResizeHandle.Parent = MainFrame
-        ResizeHandle.BackgroundTransparency = 1
-        ResizeHandle.Position = UDim2.new(1, -24, 1, -24)
-        ResizeHandle.Size = UDim2.new(0, 24, 0, 24)
-        ResizeHandle.AutoButtonColor = false
-        ResizeHandle.Text = ""
-        ResizeHandle.ZIndex = 115
+        create("TextLabel", {
+            Parent = profileCard,
+            BackgroundTransparency = 1,
+            Position = UDim2.new(0, 40, 0, 5),
+            Size = UDim2.new(1, -44, 0, 15),
+            Font = Enum.Font.GothamBold,
+            Text = LocalPlayer.DisplayName or LocalPlayer.Name,
+            TextSize = 11,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }, { TextColor3 = "Text" })
 
-        local ResizeGrip1 = Instance.new("Frame")
-        ResizeGrip1.Parent = ResizeHandle
-        ResizeGrip1.AnchorPoint = Vector2.new(0.5, 0.5)
-        ResizeGrip1.BackgroundColor3 = Theme.AccentLight
-        ResizeGrip1.BorderSizePixel = 0
-        ResizeGrip1.Position = UDim2.new(0.6, 0, 0.6, 0)
-        ResizeGrip1.Rotation = -45
-        ResizeGrip1.Size = UDim2.new(0, 12, 0, 2)
+        create("TextLabel", {
+            Parent = profileCard,
+            BackgroundTransparency = 1,
+            Position = UDim2.new(0, 40, 0, 21),
+            Size = UDim2.new(1, -44, 0, 14),
+            Font = Enum.Font.GothamMedium,
+            Text = "โหมดมือถือ: พร้อมใช้",
+            TextSize = 10,
+            TextXAlignment = Enum.TextXAlignment.Left,
+        }, { TextColor3 = "Accent" })
 
-        local ResizeGrip2 = Instance.new("Frame")
-        ResizeGrip2.Parent = ResizeHandle
-        ResizeGrip2.AnchorPoint = Vector2.new(0.5, 0.5)
-        ResizeGrip2.BackgroundColor3 = Theme.AccentLight
-        ResizeGrip2.BorderSizePixel = 0
-        ResizeGrip2.Position = UDim2.new(0.75, 0, 0.75, 0)
-        ResizeGrip2.Rotation = -45
-        ResizeGrip2.Size = UDim2.new(0, 6, 0, 2)
+        local content = create("Frame", {
+            Parent = body,
+            Name = "Content",
+            Position = UDim2.new(0, sidebarWidth, 0, 0),
+            Size = UDim2.new(1, -sidebarWidth, 1, 0),
+            BackgroundTransparency = 1,
+            ClipsDescendants = true,
+        })
 
-        local savedSize = UDim2.new(0, DefaultW, 0, DefaultH)
+        ---------------- Notification Toast Layer ----------------
+        local toastLayer = create("Frame", {
+            Parent = gui,
+            Name = "NotificationLayer",
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.new(1, -12, 0, 12),
+            Size = UDim2.new(0, 265, 1, -24),
+            BackgroundTransparency = 1,
+            ZIndex = 200,
+        })
+        local toastLayout = listLayout(toastLayer, 6, Enum.FillDirection.Vertical, Enum.HorizontalAlignment.Right)
+        toastLayout.VerticalAlignment = Enum.VerticalAlignment.Top
 
-        MinimizeButton.MouseButton1Click:Connect(function()
-            isMinimized = not isMinimized
-            if isMinimized then
-                savedSize = MainFrame.Size
-                BodyFrame.Visible = false
-                ResizeHandle.Visible = false
-                TopDivider.Visible = false
-                TopFix.Visible = false
-                MinBarV.Visible = true
-                Tween(MinBarV, FastInfo, { Size = UDim2.new(0, 2.5, 0, 14) })
-                Tween(MainFrame, SmoothInfo, { Size = UDim2.new(0, savedSize.X.Offset, 0, 56) })
-                if UIConfig.UIBlur then Tween(BlurEffect, FastInfo, { Size = 0 }) end
-            else
-                Tween(MinBarV, FastInfo, { Size = UDim2.new(0, 2.5, 0, 0) })
-                task.delay(0.12, function() if not isMinimized then MinBarV.Visible = false end end)
-                TopDivider.Visible = true
-                TopFix.Visible = true
-                Tween(MainFrame, SmoothInfo, { Size = savedSize })
-                if UIConfig.UIBlur then
-                    BlurEffect.Enabled = true
-                    Tween(BlurEffect, SmoothInfo, { Size = 12 })
-                end
-                task.delay(0.12, function()
-                    if not isMinimized then
-                        BodyFrame.Visible = true
-                        ResizeHandle.Visible = true
-                    end
-                end)
-            end
-        end)
+        ---------------- Floating Mobile Toggle Button (Upper-Left-Center) ----------------
+        local DefaultFloatPos = UDim2.new(0.28, 0, 0.08, 0)
+        local floatBtn = create("Frame", {
+            Parent = toggleGui,
+            Name = "ProScriptOpenButton",
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = DefaultFloatPos,
+            Size = UDim2.fromOffset(54, 54),
+            BorderSizePixel = 0,
+            Active = true,
+            ZIndex = 200,
+        }, { BackgroundColor3 = "Background" })
+        corner(floatBtn, 27)
+        local floatStroke = stroke(floatBtn, "Accent", 2.2, 0.08)
+        local floatScale = create("UIScale", { Parent = floatBtn, Scale = 1 })
 
-        CloseButton.MouseButton1Click:Connect(function()
-            SetWindowVisible(false)
-        end)
+        local floatLogoImg = create("ImageLabel", {
+            Parent = floatBtn,
+            BackgroundTransparency = 1,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.new(1, -6, 1, -6),
+            Image = CachedLogoAsset,
+            ScaleType = Enum.ScaleType.Fit,
+            ZIndex = 201,
+        })
+        corner(floatLogoImg, 27)
+        table.insert(LogoListeners, floatLogoImg)
 
-        -- Sidebar Navigation
-        local Sidebar = Instance.new("Frame")
-        Sidebar.Name = "Sidebar"
-        Sidebar.Parent = BodyFrame
-        Sidebar.BackgroundColor3 = Theme.Sidebar
-        Sidebar.BackgroundTransparency = UIConfig.UITransparency * 0.85
-        Sidebar.BorderSizePixel = 0
-        Sidebar.Position = UDim2.new(0, 10, 0, 10)
-        Sidebar.Size = UDim2.new(0, 176, 1, -20)
-        table.insert(TransparentFrames.Sub, Sidebar)
+        local floatStatusDot = create("Frame", {
+            Parent = floatBtn,
+            Position = UDim2.new(1, -13, 1, -13),
+            Size = UDim2.fromOffset(11, 11),
+            BorderSizePixel = 0,
+            ZIndex = 202,
+        }, { BackgroundColor3 = "Accent" })
+        corner(floatStatusDot, 6)
+        stroke(floatStatusDot, "Background", 2, 0)
 
-        local SidebarCorner = Instance.new("UICorner")
-        SidebarCorner.CornerRadius = UDim.new(0, 11)
-        SidebarCorner.Parent = Sidebar
+        ---------------- Open / Close / Minimize Controllers ----------------
+        local opened = true
+        local minimized = false
+        local currentSize = Vector2.new(baseSize.X, baseSize.Y)
 
-        local SidebarStroke = Instance.new("UIStroke")
-        SidebarStroke.Color = Theme.Stroke
-        SidebarStroke.Thickness = 1.1
-        SidebarStroke.Transparency = 0.3
-        SidebarStroke.Parent = Sidebar
-
-        local SidebarScroll = Instance.new("ScrollingFrame")
-        SidebarScroll.Parent = Sidebar
-        SidebarScroll.Active = true
-        SidebarScroll.BackgroundTransparency = 1
-        SidebarScroll.BorderSizePixel = 0
-        SidebarScroll.Position = UDim2.new(0, 8, 0, 8)
-        SidebarScroll.Size = UDim2.new(1, -16, 1, -68)
-        SidebarScroll.CanvasSize = UDim2.new(0, 0, 0, 480)
-        SidebarScroll.ScrollBarThickness = 2
-        SidebarScroll.ScrollBarImageColor3 = Theme.AccentLight
-
-        local SidebarLayout = Instance.new("UIListLayout")
-        SidebarLayout.Parent = SidebarScroll
-        SidebarLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        SidebarLayout.Padding = UDim.new(0, 5)
-
-        SidebarLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-            SidebarScroll.CanvasSize = UDim2.new(0, 0, 0, SidebarLayout.AbsoluteContentSize.Y + 12)
-        end)
-
-        -- Bottom Player Profile Card
-        local ProfileFrame = Instance.new("Frame")
-        ProfileFrame.Parent = Sidebar
-        ProfileFrame.BackgroundColor3 = Theme.CardBg
-        ProfileFrame.BackgroundTransparency = UIConfig.UITransparency * 0.65
-        ProfileFrame.Position = UDim2.new(0, 8, 1, -54)
-        ProfileFrame.Size = UDim2.new(1, -16, 0, 46)
-        table.insert(TransparentFrames.Cards, ProfileFrame)
-
-        local ProfileCorner = Instance.new("UICorner")
-        ProfileCorner.CornerRadius = UDim.new(0, 9)
-        ProfileCorner.Parent = ProfileFrame
-
-        local ProfileStroke = Instance.new("UIStroke")
-        ProfileStroke.Color = Theme.CardStroke
-        ProfileStroke.Thickness = 1
-        ProfileStroke.Transparency = 0.35
-        ProfileStroke.Parent = ProfileFrame
-
-        local AvatarIcon = Instance.new("ImageLabel")
-        AvatarIcon.Parent = ProfileFrame
-        AvatarIcon.BackgroundColor3 = Theme.Background
-        AvatarIcon.Position = UDim2.new(0, 7, 0.5, -16)
-        AvatarIcon.Size = UDim2.new(0, 32, 0, 32)
-        AvatarIcon.Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LocalPlayer.UserId) .. "&w=150&h=150"
-
-        local AvatarCorner = Instance.new("UICorner")
-        AvatarCorner.CornerRadius = UDim.new(1, 0)
-        AvatarCorner.Parent = AvatarIcon
-
-        local ProfileName = Instance.new("TextLabel")
-        ProfileName.Parent = ProfileFrame
-        ProfileName.BackgroundTransparency = 1
-        ProfileName.Position = UDim2.new(0, 46, 0, 6)
-        ProfileName.Size = UDim2.new(1, -52, 0, 17)
-        ProfileName.Font = Typography.FontBold
-        ProfileName.Text = string.sub(LocalPlayer.Name, 1, 5) .. "***"
-        ProfileName.TextColor3 = Theme.TextPrimary
-        ProfileName.TextXAlignment = Enum.TextXAlignment.Left
-        RegisterText(ProfileName, Typography.ProfileTitle)
-
-        local seaText = (game.PlaceId == getgenv().CheckPlaceId3 and "โลก 1")
-            or (game.PlaceId == getgenv().CheckPlaceId2 and "โลก 2")
-            or (game.PlaceId == getgenv().CheckPlaceId and "โลก 3")
-            or "พร้อมใช้งาน"
-
-        local ProfileStatus = Instance.new("TextLabel")
-        ProfileStatus.Parent = ProfileFrame
-        ProfileStatus.BackgroundTransparency = 1
-        ProfileStatus.Position = UDim2.new(0, 46, 0, 23)
-        ProfileStatus.Size = UDim2.new(1, -52, 0, 16)
-        ProfileStatus.Font = Typography.FontMedium
-        ProfileStatus.Text = "สถานะ: " .. seaText
-        ProfileStatus.TextColor3 = Theme.AccentLight
-        ProfileStatus.TextXAlignment = Enum.TextXAlignment.Left
-        ProfileStatus.TextTruncate = Enum.TextTruncate.AtEnd
-        RegisterText(ProfileStatus, Typography.ProfileSub)
-
-        Library.__SetProfileStatus = function(txt, ttl)
-            ProfileStatus.Text = tostring(txt)
-            task.delay(ttl or 4, function()
-                if ProfileStatus and ProfileStatus.Parent then
-                    ProfileStatus.Text = "สถานะ: " .. seaText
-                end
-            end)
-        end
-
-        -- Pages Holder
-        local PagesHolder = Instance.new("Frame")
-        PagesHolder.Name = "PagesHolder"
-        PagesHolder.Parent = BodyFrame
-        PagesHolder.BackgroundTransparency = 1
-        PagesHolder.Position = UDim2.new(0, 196, 0, 10)
-        PagesHolder.Size = UDim2.new(1, -206, 1, -20)
-
-        -- Toast Banner inside Bottom-Right of MainFrame
-        local ToastBanner = Instance.new("Frame")
-        ToastBanner.Parent = MainFrame
-        ToastBanner.AnchorPoint = Vector2.new(1, 1)
-        ToastBanner.Position = UDim2.new(1, -18, 1, -16)
-        ToastBanner.Size = UDim2.new(0, 310, 0, 46)
-        ToastBanner.BackgroundColor3 = Theme.Sidebar
-        ToastBanner.Visible = false
-        ToastBanner.ZIndex = 140
-        Instance.new("UICorner", ToastBanner).CornerRadius = UDim.new(0, 9)
-        local tbStroke = Instance.new("UIStroke", ToastBanner)
-        tbStroke.Color, tbStroke.Thickness = Theme.AccentLight, 1.4
-
-        local ToastTitle = Instance.new("TextLabel", ToastBanner)
-        ToastTitle.BackgroundTransparency = 1
-        ToastTitle.Position = UDim2.new(0, 12, 0, 4)
-        ToastTitle.Size = UDim2.new(1, -24, 0, 18)
-        ToastTitle.Font = Typography.FontHeading
-        ToastTitle.TextColor3 = Theme.AccentLight
-        ToastTitle.TextSize = 12
-        ToastTitle.TextXAlignment = Enum.TextXAlignment.Left
-        ToastTitle.ZIndex = 141
-
-        local ToastDesc = Instance.new("TextLabel", ToastBanner)
-        ToastDesc.BackgroundTransparency = 1
-        ToastDesc.Position = UDim2.new(0, 12, 0, 22)
-        ToastDesc.Size = UDim2.new(1, -24, 0, 18)
-        ToastDesc.Font = Typography.FontMedium
-        ToastDesc.TextColor3 = Theme.TextPrimary
-        ToastDesc.TextSize = 11
-        ToastDesc.TextXAlignment = Enum.TextXAlignment.Left
-        ToastDesc.TextTruncate = Enum.TextTruncate.AtEnd
-        ToastDesc.ZIndex = 141
-
-        local toastSeq = 0
-        Library.__ShowToast = function(tStr, dStr, ttl)
-            toastSeq = toastSeq + 1
-            local curSeq = toastSeq
-            ToastTitle.Text = tStr
-            ToastDesc.Text = dStr ~= "" and dStr or tStr
-            ToastBanner.Visible = true
-            task.delay(ttl or 4, function()
-                if curSeq == toastSeq and ToastBanner and ToastBanner.Parent then
-                    ToastBanner.Visible = false
-                end
-            end)
-        end
-
-        -- Shared Searchable Dropdown & Multi-Slider Modal Overlay
-        local DropdownOverlay = Instance.new("TextButton")
-        DropdownOverlay.Name = "DropdownOverlay"
-        DropdownOverlay.Parent = MainFrame
-        DropdownOverlay.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-        DropdownOverlay.BackgroundTransparency = 0.45
-        DropdownOverlay.Size = UDim2.new(1, 0, 1, 0)
-        DropdownOverlay.Visible = false
-        DropdownOverlay.AutoButtonColor = false
-        DropdownOverlay.Text = ""
-        DropdownOverlay.ZIndex = 150
-
-        local DropdownModal = Instance.new("Frame")
-        DropdownModal.Parent = DropdownOverlay
-        DropdownModal.AnchorPoint = Vector2.new(0.5, 0.5)
-        DropdownModal.Position = UDim2.new(0.5, 0, 0.5, 0)
-        DropdownModal.Size = UDim2.new(0, 350, 0, 320)
-        DropdownModal.BackgroundColor3 = Theme.Sidebar
-        DropdownModal.BorderSizePixel = 0
-        DropdownModal.ZIndex = 151
-
-        local ModalCorner = Instance.new("UICorner")
-        ModalCorner.CornerRadius = UDim.new(0, 12)
-        ModalCorner.Parent = DropdownModal
-
-        local ModalStroke = Instance.new("UIStroke")
-        ModalStroke.Color = Theme.AccentLight
-        ModalStroke.Thickness = 1.5
-        ModalStroke.Parent = DropdownModal
-
-        local ModalTitle = Instance.new("TextLabel")
-        ModalTitle.Parent = DropdownModal
-        ModalTitle.BackgroundTransparency = 1
-        ModalTitle.Position = UDim2.new(0, 14, 0, 10)
-        ModalTitle.Size = UDim2.new(1, -56, 0, 22)
-        ModalTitle.Font = Typography.FontHeading
-        ModalTitle.Text = "เลือกรายการ"
-        ModalTitle.TextColor3 = Theme.AccentLight
-        ModalTitle.TextSize = 14
-        ModalTitle.TextXAlignment = Enum.TextXAlignment.Left
-        ModalTitle.ZIndex = 152
-
-        local ModalCloseBtn = Instance.new("TextButton")
-        ModalCloseBtn.Parent = DropdownModal
-        ModalCloseBtn.BackgroundColor3 = Theme.DangerBg
-        ModalCloseBtn.Position = UDim2.new(1, -38, 0, 8)
-        ModalCloseBtn.Size = UDim2.new(0, 28, 0, 26)
-        ModalCloseBtn.Font = Typography.FontHeading
-        ModalCloseBtn.Text = "X"
-        ModalCloseBtn.TextColor3 = Theme.DangerIcon
-        ModalCloseBtn.TextSize = 13
-        ModalCloseBtn.ZIndex = 152
-        Instance.new("UICorner", ModalCloseBtn).CornerRadius = UDim.new(0, 6)
-
-        local ModalSearchBox = Instance.new("TextBox")
-        ModalSearchBox.Parent = DropdownModal
-        ModalSearchBox.BackgroundColor3 = Theme.Background
-        ModalSearchBox.Position = UDim2.new(0, 12, 0, 40)
-        ModalSearchBox.Size = UDim2.new(1, -24, 0, 30)
-        ModalSearchBox.Font = Typography.FontMedium
-        ModalSearchBox.PlaceholderText = "พิมพ์ค้นหา..."
-        ModalSearchBox.PlaceholderColor3 = Theme.TextSecondary
-        ModalSearchBox.Text = ""
-        ModalSearchBox.TextColor3 = Theme.TextPrimary
-        ModalSearchBox.TextSize = 12
-        ModalSearchBox.ClearTextOnFocus = false
-        ModalSearchBox.ZIndex = 152
-        Instance.new("UICorner", ModalSearchBox).CornerRadius = UDim.new(0, 7)
-        local sPad = Instance.new("UIPadding", ModalSearchBox)
-        sPad.PaddingLeft = UDim.new(0, 10)
-
-        local ModalScroll = Instance.new("ScrollingFrame")
-        ModalScroll.Parent = DropdownModal
-        ModalScroll.Active = true
-        ModalScroll.BackgroundTransparency = 1
-        ModalScroll.BorderSizePixel = 0
-        ModalScroll.Position = UDim2.new(0, 12, 0, 78)
-        ModalScroll.Size = UDim2.new(1, -24, 1, -88)
-        ModalScroll.ScrollBarThickness = 3
-        ModalScroll.ScrollBarImageColor3 = Theme.AccentLight
-        ModalScroll.ZIndex = 152
-
-        local ModalListLayout = Instance.new("UIListLayout")
-        ModalListLayout.Parent = ModalScroll
-        ModalListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-        ModalListLayout.Padding = UDim.new(0, 5)
-        ModalListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-            ModalScroll.CanvasSize = UDim2.new(0, 0, 0, ModalListLayout.AbsoluteContentSize.Y + 10)
-        end)
-
-        local function CloseDropdownModal()
-            DropdownOverlay.Visible = false
-            ModalSearchBox.Text = ""
-            for _, child in ipairs(ModalScroll:GetChildren()) do
-                if child:IsA("GuiObject") then
-                    child:Destroy()
-                end
-            end
-        end
-        DropdownOverlay.MouseButton1Click:Connect(CloseDropdownModal)
-        ModalCloseBtn.MouseButton1Click:Connect(CloseDropdownModal)
-
-        -- Resize Handle Interaction
-        local isResizing, resizeInput, resizeStart, initialSize = false, nil, nil, nil
-        ResizeHandle.InputBegan:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                isResizing = true
-                resizeStart = input.Position
-                initialSize = MainFrame.Size
-                input.Changed:Connect(function()
-                    if input.UserInputState == Enum.UserInputState.End then isResizing = false end
-                end)
-            end
-        end)
-        ResizeHandle.InputChanged:Connect(function(input)
-            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-                resizeInput = input
-            end
-        end)
-        UIS.InputChanged:Connect(function(input)
-            if input == resizeInput and isResizing and not isMinimized then
-                local delta = input.Position - resizeStart
-                local scaleDiv = MainScale.Scale > 0 and MainScale.Scale or 1
-                local newW = math.clamp(initialSize.X.Offset + (delta.X / scaleDiv), MinW, MaxW)
-                local newH = math.clamp(initialSize.Y.Offset + (delta.Y / scaleDiv), MinH, MaxH)
-                MainFrame.Size = UDim2.new(0, newW, 0, newH)
-                savedSize = MainFrame.Size
-            end
-        end)
-
-        UIS.InputBegan:Connect(function(input, processed)
-            if not processed and input.KeyCode == toggleKey then
-                SetWindowVisible(not isWindowOpen)
-            end
-        end)
-
-        Library.__SetSoftTheme = function(state)
-            UIConfig.LightSoftTheme = state
+        local function setOpen(state)
+            state = state == true
+            if state == opened then return end
+            opened = state
             if state then
-                Theme.Background = Color3.fromRGB(22, 32, 26)
-                Theme.Sidebar = Color3.fromRGB(27, 40, 33)
-                Theme.ColumnBg = Color3.fromRGB(31, 46, 37)
-                Theme.CardBg = Color3.fromRGB(38, 56, 46)
+                rootScale.Scale = 0.94
+                root.Visible = true
+                tween(rootScale, 0.16, { Scale = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+                setThemeKey(floatStatusDot, "BackgroundColor3", "Accent", 0.12)
+                if blurEnabled and not minimized then
+                    blurEffect.Enabled = true
+                end
             else
-                Theme.Background = Color3.fromRGB(13, 18, 15)
-                Theme.Sidebar = Color3.fromRGB(17, 24, 20)
-                Theme.ColumnBg = Color3.fromRGB(20, 29, 24)
-                Theme.CardBg = Color3.fromRGB(26, 38, 31)
+                root.Visible = false
+                setThemeKey(floatStatusDot, "BackgroundColor3", "Danger", 0.12)
+                blurEffect.Enabled = false
             end
-            Tween(MainFrame, SmoothInfo, { BackgroundColor3 = Theme.Background })
-            Tween(OpenButton, SmoothInfo, { BackgroundColor3 = Theme.Background })
-            for _, f in ipairs(TransparentFrames.Sub) do
-                Tween(f, SmoothInfo, { BackgroundColor3 = Theme.Sidebar })
-            end
-        end
-        Library.__SetBlur = function(state)
-            UIConfig.UIBlur = state
-            BlurEffect.Enabled = state and isWindowOpen and not isMinimized
-            if BlurEffect.Enabled then Tween(BlurEffect, SmoothInfo, { Size = 12 }) end
-        end
-        Library.__ResetButtonPos = function()
-            Tween(OpenButton, SmoothInfo, { Position = DefaultOpenBtnPos })
         end
 
-        local AllTabs = {}
+        local function applySize(animated)
+            local height = minimized and HEADER_H or currentSize.Y
+            local target = UDim2.fromOffset(currentSize.X, height)
+            if animated then
+                tween(root, 0.2, { Size = target }, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+            else
+                root.Size = target
+            end
+        end
+
+        local function setMinimized(state)
+            minimized = state == true
+            if minimized then
+                minBarV.Visible = true
+                tween(minBarV, 0.12, { Size = UDim2.fromOffset(2.5, 13) })
+                blurEffect.Enabled = false
+            else
+                tween(minBarV, 0.12, { Size = UDim2.fromOffset(2.5, 0) })
+                task.delay(0.12, function()
+                    if not minimized then minBarV.Visible = false end
+                end)
+                if blurEnabled and opened then blurEffect.Enabled = true end
+            end
+            applySize(true)
+        end
+
+        connect(closeButton.MouseButton1Click, function() setOpen(false) end)
+        connect(minimizeButton.MouseButton1Click, function() setMinimized(not minimized) end)
+
+        -- Touch-Draggable Floating Logo Button
+        do
+            local pressing, moved, startPos, startInput = false, false, nil, nil
+            connect(floatBtn.InputBegan, function(input)
+                if isPointer(input) then
+                    pressing, moved = true, false
+                    startPos = floatBtn.Position
+                    startInput = input.Position
+                    tween(floatScale, 0.1, { Scale = 0.92 })
+                end
+            end)
+            connect(UIS.InputChanged, function(input)
+                if pressing and isMove(input) then
+                    local delta = input.Position - startInput
+                    if moved or delta.Magnitude > 10 then
+                        moved = true
+                        floatBtn.Position = UDim2.new(
+                            startPos.X.Scale, startPos.X.Offset + delta.X,
+                            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+                        )
+                    end
+                end
+            end)
+            connect(UIS.InputEnded, function(input)
+                if pressing and isPointer(input) then
+                    pressing = false
+                    tween(floatScale, 0.14, { Scale = 1 }, Enum.EasingStyle.Back)
+                    if not moved then setOpen(not opened) end
+                end
+            end)
+        end
+
+        -- Touch-Draggable Window Header
+        do
+            local dragging, dragStart, startPosition = false, nil, nil
+            connect(header.InputBegan, function(input)
+                if isPointer(input) then
+                    dragging = true
+                    dragStart = input.Position
+                    startPosition = root.Position
+                end
+            end)
+            connect(UIS.InputChanged, function(input)
+                if dragging and isMove(input) then
+                    local delta = input.Position - dragStart
+                    root.Position = UDim2.new(
+                        startPosition.X.Scale, startPosition.X.Offset + delta.X,
+                        startPosition.Y.Scale, startPosition.Y.Offset + delta.Y
+                    )
+                end
+            end)
+            connect(UIS.InputEnded, function(input)
+                if isPointer(input) then dragging = false end
+            end)
+        end
+
+        ---------------- Mobile Viewport Responsive Scaling ----------------
+        local function resizeForViewport()
+            local camera = workspace.CurrentCamera
+            local viewport = camera and camera.ViewportSize or Vector2.new(844, 390)
+            local maxW = math.max(360, viewport.X - 24)
+            local maxH = math.max(260, viewport.Y - 24)
+            currentSize = Vector2.new(
+                math.min(baseSize.X, maxW),
+                math.min(baseSize.Y, maxH)
+            )
+            applySize(false)
+
+            local isCompactMobile = viewport.X < 640
+            sidebarWidth = isCompactMobile and SIDEBAR_COMPACT or SIDEBAR_FULL
+            sidebar.Size = UDim2.new(0, sidebarWidth, 1, 0)
+            content.Position = UDim2.new(0, sidebarWidth, 0, 0)
+            content.Size = UDim2.new(1, -sidebarWidth, 1, 0)
+        end
+
+        local camera = workspace.CurrentCamera
+        if camera then
+            connect(camera:GetPropertyChangedSignal("ViewportSize"), resizeForViewport)
+        end
+
+        ---------------- Main Object ----------------
+        local Main = {
+            Gui = gui, Root = root, Window = window, Content = content,
+            ToggleGui = toggleGui, Pages = {}, Theme = Theme,
+        }
+        local pages = Main.Pages
         local currentPage = nil
         local pageCount = 0
 
-        local Main = {
-            Gui = ScreenGui,
-            Root = MainFrame,
-            Window = MainFrame,
-            Content = PagesHolder,
-            Pages = AllTabs,
-            Theme = Theme,
-        }
-
-        local function selectPage(tabEntry)
-            if currentPage == tabEntry then return end
-            currentPage = tabEntry
-            for _, item in ipairs(AllTabs) do
-                item.Page.Visible = false
-                Tween(item.Button, FastInfo, { BackgroundColor3 = Theme.CardBg })
-                Tween(item.Label, FastInfo, { TextColor3 = Theme.TextSecondary })
-                Tween(item.Pill, FastInfo, {
-                    BackgroundColor3 = Theme.TextSecondary,
-                    Size = UDim2.new(0, 4, 0, 14)
-                })
+        local function selectPage(page, instant)
+            if currentPage == page then return end
+            currentPage = page
+            for _, record in ipairs(pages) do
+                local selected = record == page
+                record.Frame.Visible = selected
+                if selected and not instant then
+                    record.Frame.Position = UDim2.new(0, 0, 0, 8)
+                    tween(record.Frame, 0.2, { Position = UDim2.new(0, 0, 0, 0) }, Enum.EasingStyle.Quint)
+                end
+                record.SetActive(selected)
             end
-            tabEntry.Page.Visible = true
-            tabEntry.Page.Position = UDim2.new(0, 0, 0, 5)
-            Tween(tabEntry.Page, SmoothInfo, { Position = UDim2.new(0, 0, 0, 0) })
-            Tween(tabEntry.Button, FastInfo, { BackgroundColor3 = Theme.AccentDark })
-            Tween(tabEntry.Label, FastInfo, { TextColor3 = Theme.Background })
-            Tween(tabEntry.Pill, FastInfo, {
-                BackgroundColor3 = Theme.Background,
-                Size = UDim2.new(0, 4, 0, 22)
-            })
         end
 
-        method(Main, "SetVisible", function(v) SetWindowVisible(v == true) end)
-        method(Main, "Toggle", function() SetWindowVisible(not isWindowOpen) end)
-        method(Main, "IsVisible", function() return isWindowOpen end)
-        method(Main, "SetTitle", function(tTxt, dTxt)
-            if tTxt then TitleLabel.Text = tostring(tTxt) end
-            if dTxt then CreditButton.Text = tostring(dTxt) end
+        method(Main, "SetVisible", function(value) setOpen(value == true) end)
+        method(Main, "Toggle", function() setOpen(not opened) end)
+        method(Main, "IsVisible", function() return opened end)
+        method(Main, "Minimize", function(value)
+            if value == nil then value = not minimized end
+            setMinimized(value)
         end)
-        method(Main, "SetToggleKey", function(k)
-            if typeof(k) == "EnumItem" then toggleKey = k end
+        method(Main, "SetTitle", function(title, desc)
+            if title then titleLabel.Text = tostring(title) end
+            if desc then descBtn.Text = tostring(desc) end
+        end)
+        method(Main, "SetToggleKey", function() end)
+        method(Main, "ResetFloatPosition", function()
+            tween(floatBtn, 0.22, { Position = DefaultFloatPos })
+        end)
+        method(Main, "SetUITransparency", function(val)
+            uiTransparency = math.clamp(val, 0, 0.8)
+            window.BackgroundTransparency = uiTransparency
+            header.BackgroundTransparency = uiTransparency * 0.85
+            sideCard.BackgroundTransparency = uiTransparency * 0.85
+        end)
+        method(Main, "SetUIBlur", function(state)
+            blurEnabled = state == true
+            blurEffect.Enabled = blurEnabled and opened and not minimized
         end)
         method(Main, "SelectPage", function(target)
-            for _, item in ipairs(AllTabs) do
-                if item == target or item.Name == target then selectPage(item) return end
+            for _, record in ipairs(pages) do
+                if record == target or record.Name == target or record.DisplayName == target then
+                    selectPage(record)
+                    return
+                end
             end
         end)
         method(Main, "Destroy", function()
-            if BlurEffect then pcall(function() BlurEffect:Destroy() end) end
-            pcall(function() ScreenGui:Destroy() end)
+            for _, c in ipairs(connections) do pcall(function() c:Disconnect() end) end
+            pcall(function() blurEffect:Destroy() end)
+            pcall(function() gui:Destroy() end)
+            pcall(function() toggleGui:Destroy() end)
         end)
 
+        ---------------- Pages (Ordered Cleanly via TAB_ORDER) ----------------
         method(Main, "CreatePage", function(pageConfig)
             if type(pageConfig) == "string" then pageConfig = { Page_Name = pageConfig } end
             pageConfig = pageConfig or {}
             pageCount = pageCount + 1
-            local pageName = tostring(pageConfig.Page_Name or pageConfig.Page_Title or ("Page " .. pageCount))
 
-            local TabButton = Instance.new("TextButton")
-            TabButton.Name = pageName .. "Tab"
-            TabButton.Parent = SidebarScroll
-            TabButton.BackgroundColor3 = Theme.CardBg
-            TabButton.BackgroundTransparency = UIConfig.UITransparency * 0.65
-            TabButton.BorderSizePixel = 0
-            TabButton.Size = UDim2.new(1, 0, 0, 38)
-            TabButton.AutoButtonColor = false
-            TabButton.Text = ""
-            TabButton.LayoutOrder = pageCount
-            table.insert(TransparentFrames.Cards, TabButton)
+            local rawName  = tostring(pageConfig.Page_Name or pageConfig.Page_Title or ("Page " .. pageCount))
+            local meta     = TAB_META[rawName]
+            local dispName = meta and meta.Name or L(rawName)
+            local pageTitle = meta and meta.Title or L(tostring(pageConfig.Page_Title or rawName))
+            local pageDesc  = (meta and meta.Desc) or (pageConfig.Page_Desc and L(tostring(pageConfig.Page_Desc)))
+            local icon      = (meta and meta.Icon) or pageConfig.Icon or pageConfig.Page_Icon or "◆"
+            local sortOrder = TAB_ORDER[rawName] or (50 + pageCount)
 
-            local TabCorner = Instance.new("UICorner")
-            TabCorner.CornerRadius = UDim.new(0, 8)
-            TabCorner.Parent = TabButton
+            local tab = create("TextButton", {
+                Parent = nav,
+                Name = "Tab_" .. rawName:gsub("%W", ""),
+                Size = UDim2.new(1, 0, 0, 38),
+                BorderSizePixel = 0,
+                Text = "",
+                AutoButtonColor = false,
+                BackgroundTransparency = 0.35,
+                LayoutOrder = sortOrder,
+            }, { BackgroundColor3 = "Surface" })
+            corner(tab, 8)
 
-            local IndicatorPill = Instance.new("Frame")
-            IndicatorPill.Parent = TabButton
-            IndicatorPill.AnchorPoint = Vector2.new(0, 0.5)
-            IndicatorPill.BackgroundColor3 = Theme.TextSecondary
-            IndicatorPill.Position = UDim2.new(0, 10, 0.5, 0)
-            IndicatorPill.Size = UDim2.new(0, 4, 0, 14)
-            Instance.new("UICorner", IndicatorPill).CornerRadius = UDim.new(1, 0)
+            local indicator = create("Frame", {
+                Parent = tab,
+                AnchorPoint = Vector2.new(0, 0.5),
+                Position = UDim2.new(0, 7, 0.5, 0),
+                Size = UDim2.new(0, 3.5, 0, 14),
+                BorderSizePixel = 0,
+            }, { BackgroundColor3 = "SubText" })
+            corner(indicator, 4)
 
-            local TabLabel = Instance.new("TextLabel")
-            TabLabel.Parent = TabButton
-            TabLabel.BackgroundTransparency = 1
-            TabLabel.Position = UDim2.new(0, 22, 0, 0)
-            TabLabel.Size = UDim2.new(1, -28, 1, 0)
-            TabLabel.Font = Typography.FontBold
-            TabLabel.Text = L(pageName)
-            TabLabel.TextColor3 = Theme.TextSecondary
-            TabLabel.TextXAlignment = Enum.TextXAlignment.Left
-            TabLabel.TextTruncate = Enum.TextTruncate.AtEnd
-            RegisterText(TabLabel, Typography.TabText)
+            local tabLabel = create("TextLabel", {
+                Parent = tab,
+                BackgroundTransparency = 1,
+                Position = UDim2.new(0, 16, 0, 0),
+                Size = UDim2.new(1, -20, 1, 0),
+                Text = dispName,
+                Font = Enum.Font.GothamBold,
+                TextSize = 12,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            }, { TextColor3 = "SubText" })
 
-            local PageFrame = Instance.new("Frame")
-            PageFrame.Name = pageName .. "Page"
-            PageFrame.Parent = PagesHolder
-            PageFrame.BackgroundTransparency = 1
-            PageFrame.Size = UDim2.new(1, 0, 1, 0)
-            PageFrame.Visible = false
+            local pageFrame = create("ScrollingFrame", {
+                Parent = content,
+                Name = "Page_" .. rawName:gsub("%W", ""),
+                Size = UDim2.fromScale(1, 1),
+                BackgroundTransparency = 1,
+                BorderSizePixel = 0,
+                ScrollBarThickness = 3,
+                CanvasSize = UDim2.new(0, 0, 0, 0),
+                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                Visible = false,
+                ElasticBehavior = Enum.ElasticBehavior.Never,
+            }, { ScrollBarImageColor3 = "Accent" })
+            padding(pageFrame, 10, 12, 10, 18)
+            listLayout(pageFrame, 10)
 
-            local function BuildColumn(headerText, posScale, sizeScale)
-                local ColBox = Instance.new("Frame")
-                ColBox.Parent = PageFrame
-                ColBox.BackgroundColor3 = Theme.ColumnBg
-                ColBox.BackgroundTransparency = UIConfig.UITransparency * 0.85
-                ColBox.Position = posScale
-                ColBox.Size = sizeScale
-                table.insert(TransparentFrames.Sub, ColBox)
-
-                local ColCorner = Instance.new("UICorner")
-                ColCorner.CornerRadius = UDim.new(0, 11)
-                ColCorner.Parent = ColBox
-
-                local ColStroke = Instance.new("UIStroke")
-                ColStroke.Color = Theme.Stroke
-                ColStroke.Thickness = 1.1
-                ColStroke.Transparency = 0.3
-                ColStroke.Parent = ColBox
-
-                local HeaderLbl = Instance.new("TextLabel")
-                HeaderLbl.Parent = ColBox
-                HeaderLbl.BackgroundTransparency = 1
-                HeaderLbl.Position = UDim2.new(0, 14, 0, 9)
-                HeaderLbl.Size = UDim2.new(1, -28, 0, 22)
-                HeaderLbl.Font = Typography.FontHeading
-                HeaderLbl.Text = headerText
-                HeaderLbl.TextColor3 = Theme.AccentLight
-                HeaderLbl.TextXAlignment = Enum.TextXAlignment.Left
-                RegisterText(HeaderLbl, Typography.SectionHeader)
-
-                local HeaderLine = Instance.new("Frame")
-                HeaderLine.Parent = ColBox
-                HeaderLine.BackgroundColor3 = Theme.Stroke
-                HeaderLine.BackgroundTransparency = 0.55
-                HeaderLine.BorderSizePixel = 0
-                HeaderLine.Position = UDim2.new(0, 12, 0, 34)
-                HeaderLine.Size = UDim2.new(1, -24, 0, 1)
-
-                local Scroll = Instance.new("ScrollingFrame")
-                Scroll.Parent = ColBox
-                Scroll.Active = true
-                Scroll.BackgroundTransparency = 1
-                Scroll.BorderSizePixel = 0
-                Scroll.Position = UDim2.new(0, 8, 0, 40)
-                Scroll.Size = UDim2.new(1, -16, 1, -48)
-                Scroll.CanvasSize = UDim2.new(0, 0, 0, 340)
-                Scroll.ScrollBarThickness = 2
-                Scroll.ScrollBarImageColor3 = Theme.AccentLight
-
-                local List = Instance.new("UIListLayout")
-                List.Parent = Scroll
-                List.SortOrder = Enum.SortOrder.LayoutOrder
-                List.Padding = UDim.new(0, 7)
-                List:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-                    Scroll.CanvasSize = UDim2.new(0, 0, 0, List.AbsoluteContentSize.Y + 14)
-                end)
-
-                return Scroll
+            local heading = create("Frame", {
+                Parent = pageFrame,
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, pageDesc and 42 or 26),
+                LayoutOrder = -1,
+            })
+            create("TextLabel", {
+                Parent = heading,
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 22),
+                Text = pageTitle,
+                Font = Enum.Font.GothamBlack,
+                TextSize = 16,
+                TextXAlignment = Enum.TextXAlignment.Left,
+            }, { TextColor3 = "Accent" })
+            if pageDesc then
+                create("TextLabel", {
+                    Parent = heading,
+                    BackgroundTransparency = 1,
+                    Position = UDim2.new(0, 0, 0, 23),
+                    Size = UDim2.new(1, 0, 0, 15),
+                    Text = pageDesc,
+                    Font = Enum.Font.GothamMedium,
+                    TextSize = 11,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
+                }, { TextColor3 = "SubText" })
             end
 
-            local LeftColumn = BuildColumn(L(pageName) .. " (1)", UDim2.new(0, 0, 0, 0), UDim2.new(0.5, -5, 1, 0))
-            local RightColumn = BuildColumn(L(pageName) .. " (2)", UDim2.new(0.5, 5, 0, 0), UDim2.new(0.5, -5, 1, 0))
-
-            local tabEntry = {
-                Button = TabButton,
-                Label = TabLabel,
-                Pill = IndicatorPill,
-                Page = PageFrame,
-                Left = LeftColumn,
-                Right = RightColumn,
-                Name = pageName,
-                Sections = {},
+            local Page = {
+                Name = rawName, DisplayName = dispName, Title = pageTitle, Frame = pageFrame, Tab = tab,
+                NavButton = tab, Sections = {},
             }
-            table.insert(AllTabs, tabEntry)
+            pages[#pages + 1] = Page
 
-            TabButton.MouseButton1Click:Connect(function()
-                selectPage(tabEntry)
-            end)
-
-            if not currentPage then
-                selectPage(tabEntry)
+            function Page.SetActive(active)
+                setThemeKey(tab, "BackgroundColor3", active and "Primary" or "Surface", 0.14)
+                tween(tab, 0.14, { BackgroundTransparency = active and 0.02 or 0.35 })
+                setThemeKey(tabLabel, "TextColor3", active and "OnPrimary" or "SubText", 0.14)
+                setThemeKey(indicator, "BackgroundColor3", active and "OnPrimary" or "SubText", 0.14)
+                tween(indicator, 0.14, { Size = active and UDim2.new(0, 3.5, 0, 20) or UDim2.new(0, 3.5, 0, 14) })
             end
 
-            local sectionCounter = 0
-            local Page = { Name = pageName, Frame = PageFrame, Sections = tabEntry.Sections }
+            connect(tab.MouseButton1Click, function() selectPage(Page) end)
 
+            ---------------- Sections ----------------
             method(Page, "CreateSection", function(sectionConfig)
-                local sectionName = type(sectionConfig) == "table" and (sectionConfig.Title or sectionConfig.Name) or tostring(sectionConfig or "Section")
-                sectionCounter = sectionCounter + 1
-                local targetScroll = (sectionCounter % 2 == 1) and LeftColumn or RightColumn
-
-                local SecBadge = Instance.new("Frame")
-                SecBadge.Parent = targetScroll
-                SecBadge.BackgroundColor3 = Theme.Sidebar
-                SecBadge.Size = UDim2.new(1, 0, 0, 28)
-                Instance.new("UICorner", SecBadge).CornerRadius = UDim.new(0, 6)
-                local sbStroke = Instance.new("UIStroke", SecBadge)
-                sbStroke.Color, sbStroke.Thickness, sbStroke.Transparency = Theme.AccentDark, 1, 0.45
-
-                local SecLbl = Instance.new("TextLabel")
-                SecLbl.Parent = SecBadge
-                SecLbl.BackgroundTransparency = 1
-                SecLbl.Position = UDim2.new(0, 10, 0, 0)
-                SecLbl.Size = UDim2.new(1, -20, 1, 0)
-                SecLbl.Font = Typography.FontHeading
-                SecLbl.Text = "◆ " .. L(sectionName)
-                SecLbl.TextColor3 = Theme.AccentLight
-                SecLbl.TextSize = 12
-                SecLbl.TextXAlignment = Enum.TextXAlignment.Left
-
-                local Section = { Name = sectionName, Page_Name = pageName, Section_Name = sectionName }
-                table.insert(Page.Sections, Section)
-
-                local function MakeCard(height)
-                    local Card = Instance.new("Frame")
-                    Card.Parent = targetScroll
-                    Card.BackgroundColor3 = Theme.CardBg
-                    Card.BackgroundTransparency = UIConfig.UITransparency * 0.65
-                    Card.Size = UDim2.new(1, 0, 0, height)
-                    table.insert(TransparentFrames.Cards, Card)
-
-                    local cCorner = Instance.new("UICorner")
-                    cCorner.CornerRadius = UDim.new(0, 8)
-                    cCorner.Parent = Card
-
-                    local cStroke = Instance.new("UIStroke")
-                    cStroke.Color = Theme.CardStroke
-                    cStroke.Thickness = 1
-                    cStroke.Transparency = 0.4
-                    cStroke.Parent = Card
-                    return Card
+                if type(sectionConfig) == "table" then
+                    sectionConfig = sectionConfig.Title or sectionConfig.Name
                 end
+                local sectionName = tostring(sectionConfig or "Section")
 
-                method(Section, "CreateButton", function(cfg, callback)
-                    if type(cfg) == "string" then cfg = { Title = cfg } end
-                    cfg = cfg or {}
-                    local title = tostring(cfg.Title or "Button")
-                    local Card = MakeCard(44)
+                local sectionFrame = create("Frame", {
+                    Parent = pageFrame,
+                    Name = "Section_" .. sectionName:gsub("%W", ""),
+                    Size = UDim2.new(1, 0, 0, 42),
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BorderSizePixel = 0,
+                    LayoutOrder = #Page.Sections + 1,
+                }, { BackgroundColor3 = "SurfaceSoft" })
+                corner(sectionFrame, 11)
+                stroke(sectionFrame, "Border", 1.1, 0.35)
+                padding(sectionFrame, 10, 10, 6, 10)
+                listLayout(sectionFrame, 6)
 
-                    local ActBtn = Instance.new("TextButton")
-                    ActBtn.Parent = Card
-                    ActBtn.BackgroundColor3 = Theme.AccentDark
-                    ActBtn.Position = UDim2.new(0, 10, 0.5, -14)
-                    ActBtn.Size = UDim2.new(1, -20, 0, 28)
-                    ActBtn.AutoButtonColor = false
-                    ActBtn.Font = Typography.FontBold
-                    ActBtn.Text = L(title)
-                    ActBtn.TextColor3 = Theme.Background
-                    ActBtn.TextTruncate = Enum.TextTruncate.AtEnd
-                    RegisterText(ActBtn, Typography.ControlText)
-                    Instance.new("UICorner", ActBtn).CornerRadius = UDim.new(0, 6)
+                local sectionHeader = create("TextButton", {
+                    Parent = sectionFrame,
+                    Size = UDim2.new(1, 0, 0, 32),
+                    BackgroundTransparency = 1,
+                    Text = "",
+                    AutoButtonColor = false,
+                    LayoutOrder = 1,
+                })
+                local bar = create("Frame", {
+                    Parent = sectionHeader,
+                    AnchorPoint = Vector2.new(0, 0.5),
+                    Position = UDim2.new(0, 2, 0.5, 0),
+                    Size = UDim2.fromOffset(3.5, 16),
+                    BorderSizePixel = 0,
+                }, { BackgroundColor3 = "Accent" })
+                corner(bar, 3)
 
-                    local function fire()
-                        Tween(ActBtn, FastInfo, { BackgroundColor3 = Theme.AccentLight })
-                        task.delay(0.14, function()
-                            Tween(ActBtn, FastInfo, { BackgroundColor3 = Theme.AccentDark })
-                        end)
-                        safeCall(callback)
-                    end
-                    ActBtn.MouseButton1Click:Connect(fire)
+                create("TextLabel", {
+                    Parent = sectionHeader,
+                    BackgroundTransparency = 1,
+                    Position = UDim2.new(0, 12, 0, 0),
+                    Size = UDim2.new(1, -36, 1, 0),
+                    Text = L(sectionName),
+                    Font = Enum.Font.GothamBlack,
+                    TextSize = 13,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                }, { TextColor3 = "Accent" })
 
-                    local handle = { Frame = Card }
-                    method(handle, "Fire", fire)
-                    method(handle, "SetTitle", function(txt) ActBtn.Text = L(tostring(txt)) end)
-                    method(handle, "SetVisible", function(st) Card.Visible = st ~= false end)
-                    Options[title] = { type = "button", value = title, Page_Name = pageName, Section_Name = sectionName, FunctionCreate = handle }
-                    return handle
+                local chevron = create("TextLabel", {
+                    Parent = sectionHeader,
+                    AnchorPoint = Vector2.new(1, 0.5),
+                    Position = UDim2.new(1, -4, 0.5, 0),
+                    Size = UDim2.fromOffset(20, 20),
+                    BackgroundTransparency = 1,
+                    Text = "▾",
+                    Font = Enum.Font.GothamBold,
+                    TextSize = 14,
+                }, { TextColor3 = "SubText" })
+
+                local componentList = create("Frame", {
+                    Parent = sectionFrame,
+                    Name = "Components",
+                    Size = UDim2.new(1, 0, 0, 0),
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    BackgroundTransparency = 1,
+                    LayoutOrder = 2,
+                })
+                listLayout(componentList, 7)
+
+                local collapsed = false
+                connect(sectionHeader.MouseButton1Click, function()
+                    collapsed = not collapsed
+                    componentList.Visible = not collapsed
+                    tween(chevron, 0.16, { Rotation = collapsed and -90 or 0 })
                 end)
 
-                method(Section, "CreateToggle", function(cfg, callback)
-                    if type(cfg) == "string" then cfg = { Title = cfg } end
-                    cfg = cfg or {}
-                    local title = tostring(cfg.Title or "Toggle")
-                    local hasDesc = cfg.Desc ~= nil and tostring(cfg.Desc) ~= ""
-                    local toggled = cfg.Default == true
-                    local Card = MakeCard(hasDesc and 60 or 44)
+                local Section = {
+                    Name = sectionName, Frame = sectionFrame, Container = componentList,
+                    Page_Name = rawName, Section_Name = sectionName, Items = {},
+                }
+                Page.Sections[#Page.Sections + 1] = Section
 
-                    local Title = Instance.new("TextLabel")
-                    Title.Parent = Card
-                    Title.BackgroundTransparency = 1
-                    Title.Position = UDim2.new(0, 10, 0, hasDesc and 6 or 0)
-                    Title.Size = UDim2.new(1, -60, 0, hasDesc and 18 or 44)
-                    Title.Font = Typography.FontBold
-                    Title.Text = L(title)
-                    Title.TextColor3 = Theme.TextPrimary
-                    Title.TextWrapped = not hasDesc
-                    Title.TextTruncate = hasDesc and Enum.TextTruncate.AtEnd or Enum.TextTruncate.None
-                    Title.TextXAlignment = Enum.TextXAlignment.Left
-                    RegisterText(Title, Typography.ItemTitle)
-
-                    if hasDesc then
-                        local Desc = Instance.new("TextLabel")
-                        Desc.Parent = Card
-                        Desc.BackgroundTransparency = 1
-                        Desc.Position = UDim2.new(0, 10, 0, 26)
-                        Desc.Size = UDim2.new(1, -60, 0, 28)
-                        Desc.Font = Typography.FontMedium
-                        Desc.Text = L(tostring(cfg.Desc))
-                        Desc.TextColor3 = Theme.TextSecondary
-                        Desc.TextWrapped = true
-                        Desc.TextXAlignment = Enum.TextXAlignment.Left
-                        Desc.TextYAlignment = Enum.TextYAlignment.Top
-                        RegisterText(Desc, Typography.ItemDesc)
-                    end
-
-                    local SwitchBtn = Instance.new("TextButton")
-                    SwitchBtn.Parent = Card
-                    SwitchBtn.BackgroundColor3 = toggled and Theme.AccentDark or Theme.Sidebar
-                    SwitchBtn.Position = UDim2.new(1, -48, 0.5, -11)
-                    SwitchBtn.Size = UDim2.new(0, 40, 0, 22)
-                    SwitchBtn.AutoButtonColor = false
-                    SwitchBtn.Text = ""
-                    Instance.new("UICorner", SwitchBtn).CornerRadius = UDim.new(1, 0)
-
-                    local SwitchStroke = Instance.new("UIStroke")
-                    SwitchStroke.Color = toggled and Theme.AccentLight or Theme.Stroke
-                    SwitchStroke.Thickness = 1
-                    SwitchStroke.Transparency = 0.35
-                    SwitchStroke.Parent = SwitchBtn
-
-                    local Circle = Instance.new("Frame")
-                    Circle.Parent = SwitchBtn
-                    Circle.BackgroundColor3 = toggled and Theme.Background or Theme.TextSecondary
-                    Circle.Position = toggled and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
-                    Circle.Size = UDim2.new(0, 18, 0, 18)
-                    Instance.new("UICorner", Circle).CornerRadius = UDim.new(1, 0)
-
-                    local entry
-                    local function setValue(val, fire)
-                        toggled = val == true
-                        local targetPos = toggled and UDim2.new(1, -20, 0.5, -9) or UDim2.new(0, 2, 0.5, -9)
-                        local targetBg = toggled and Theme.AccentDark or Theme.Sidebar
-                        local targetCircle = toggled and Theme.Background or Theme.TextSecondary
-                        local targetStroke = toggled and Theme.AccentLight or Theme.Stroke
-                        Tween(SwitchBtn, SmoothInfo, { BackgroundColor3 = targetBg })
-                        Tween(SwitchStroke, SmoothInfo, { Color = targetStroke })
-                        Tween(Circle, SmoothInfo, { Position = targetPos, BackgroundColor3 = targetCircle })
-                        if entry then entry.value = toggled end
-                        if fire then safeCall(callback, toggled) end
-                        return toggled
-                    end
-
-                    SwitchBtn.MouseButton1Click:Connect(function()
-                        setValue(not toggled, true)
-                    end)
-
-                    local handle = { Frame = Card }
-                    method(handle, "SetValue", function(v) return setValue(v, true) end)
-                    method(handle, "SetValueSilent", function(v) return setValue(v, false) end)
-                    handle.SetStage = handle.SetValue
-                    method(handle, "GetValue", function() return toggled end)
-                    method(handle, "Toggle", function() return setValue(not toggled, true) end)
-
-                    entry = { type = "toggle", value = toggled, Page_Name = pageName, Section_Name = sectionName, FunctionCreate = handle }
-                    Options[title] = entry
-                    return handle
+                method(Section, "SetCollapsed", function(value)
+                    collapsed = value == true
+                    componentList.Visible = not collapsed
+                    chevron.Rotation = collapsed and -90 or 0
                 end)
 
-                method(Section, "CreateSlider", function(cfg, callback)
-                    cfg = cfg or {}
-                    local title = tostring(cfg.Title or "Slider")
-                    local minVal = tonumber(cfg.Min) or 0
-                    local maxVal = tonumber(cfg.Max) or 100
-                    if maxVal <= minVal then maxVal = minVal + 1 end
-                    local isPrecise = cfg.Precise == true
-                    local currentVal = math.clamp(tonumber(cfg.Default) or minVal, minVal, maxVal)
-                    local Card = MakeCard(56)
-
-                    local Title = Instance.new("TextLabel")
-                    Title.Parent = Card
-                    Title.BackgroundTransparency = 1
-                    Title.Position = UDim2.new(0, 10, 0, 5)
-                    Title.Size = UDim2.new(0.7, 0, 0, 18)
-                    Title.Font = Typography.FontBold
-                    Title.Text = L(title)
-                    Title.TextColor3 = Theme.TextPrimary
-                    Title.TextTruncate = Enum.TextTruncate.AtEnd
-                    Title.TextXAlignment = Enum.TextXAlignment.Left
-                    RegisterText(Title, Typography.ItemTitle)
-
-                    local ValueLbl = Instance.new("TextLabel")
-                    ValueLbl.Parent = Card
-                    ValueLbl.BackgroundTransparency = 1
-                    ValueLbl.Position = UDim2.new(0.7, 0, 0, 5)
-                    ValueLbl.Size = UDim2.new(0.3, -10, 0, 18)
-                    ValueLbl.Font = Typography.FontHeading
-                    ValueLbl.Text = isPrecise and string.format("%.2f", currentVal) or tostring(currentVal)
-                    ValueLbl.TextColor3 = Theme.AccentLight
-                    ValueLbl.TextXAlignment = Enum.TextXAlignment.Right
-                    RegisterText(ValueLbl, Typography.ItemTitle)
-
-                    local SliderBtn = Instance.new("TextButton")
-                    SliderBtn.Parent = Card
-                    SliderBtn.BackgroundColor3 = Theme.Sidebar
-                    SliderBtn.Position = UDim2.new(0, 10, 0, 34)
-                    SliderBtn.Size = UDim2.new(1, -20, 0, 8)
-                    SliderBtn.AutoButtonColor = false
-                    SliderBtn.Text = ""
-                    Instance.new("UICorner", SliderBtn).CornerRadius = UDim.new(1, 0)
-
-                    local startPct = math.clamp((currentVal - minVal) / (maxVal - minVal), 0, 1)
-                    local Fill = Instance.new("Frame")
-                    Fill.Parent = SliderBtn
-                    Fill.BackgroundColor3 = Theme.AccentDark
-                    Fill.Size = UDim2.new(startPct, 0, 1, 0)
-                    Instance.new("UICorner", Fill).CornerRadius = UDim.new(1, 0)
-
-                    local Knob = Instance.new("Frame")
-                    Knob.Parent = SliderBtn
-                    Knob.BackgroundColor3 = Theme.AccentLight
-                    Knob.Position = UDim2.new(startPct, -7, 0.5, -7)
-                    Knob.Size = UDim2.new(0, 14, 0, 14)
-                    Instance.new("UICorner", Knob).CornerRadius = UDim.new(1, 0)
-
-                    local entry
-                    local isSliding = false
-                    local function setVal(val, fire)
-                        currentVal = math.clamp(tonumber(val) or minVal, minVal, maxVal)
-                        if isPrecise then
-                            currentVal = math.floor(currentVal * 100 + 0.5) / 100
-                            ValueLbl.Text = string.format("%.2f", currentVal)
-                        else
-                            currentVal = math.floor(currentVal + 0.5)
-                            ValueLbl.Text = tostring(currentVal)
+                local ctx = {
+                    Library = Library, Main = Main, Page = Page, Section = Section,
+                    Container = componentList, PageName = rawName, SectionName = sectionName,
+                    Theme = Theme, Util = Library.Util, Connect = connect,
+                }
+                for name, builder in pairs(Library.Components) do
+                    method(Section, "Create" .. name, function(cfg, callback)
+                        if type(cfg) == "string" then cfg = { Title = cfg } end
+                        cfg = cfg or {}
+                        local handle = builder(ctx, cfg, callback)
+                        if type(handle) == "table" and handle.Frame then
+                            Section.Items[#Section.Items + 1] = {
+                                Title = tostring(cfg.Title or ""), Desc = tostring(cfg.Desc or ""), Frame = handle.Frame,
+                                TitleTh = L(tostring(cfg.Title or "")), DescTh = L(tostring(cfg.Desc or "")),
+                            }
                         end
-                        local ratio = math.clamp((currentVal - minVal) / (maxVal - minVal), 0, 1)
-                        Fill.Size = UDim2.new(ratio, 0, 1, 0)
-                        Knob.Position = UDim2.new(ratio, -7, 0.5, -7)
-                        if entry then entry.value = currentVal end
-                        if fire then safeCall(callback, currentVal) end
-                        return currentVal
-                    end
-
-                    local function updateFromInput(input)
-                        local barPos = SliderBtn.AbsolutePosition.X
-                        local barSize = SliderBtn.AbsoluteSize.X
-                        if barSize <= 0 then return end
-                        local ratio = math.clamp((input.Position.X - barPos) / barSize, 0, 1)
-                        setVal(minVal + (maxVal - minVal) * ratio, true)
-                    end
-
-                    SliderBtn.InputBegan:Connect(function(input)
-                        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                            isSliding = true
-                            targetScroll.ScrollingEnabled = false
-                            updateFromInput(input)
-                        end
+                        return handle
                     end)
-                    UIS.InputEnded:Connect(function(input)
-                        if (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) and isSliding then
-                            isSliding = false
-                            targetScroll.ScrollingEnabled = true
-                        end
-                    end)
-                    UIS.InputChanged:Connect(function(input)
-                        if isSliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                            updateFromInput(input)
-                        end
-                    end)
-
-                    local handle = { Frame = Card }
-                    method(handle, "SetValue", function(v) return setVal(v, true) end)
-                    method(handle, "SetValueSilent", function(v) return setVal(v, false) end)
-                    method(handle, "GetValue", function() return currentVal end)
-
-                    entry = { type = "slider", min = minVal, max = maxVal, step = isPrecise and 0.01 or 1, value = currentVal, Page_Name = pageName, Section_Name = sectionName, FunctionCreate = handle }
-                    Options[title] = entry
-                    return handle
-                end)
-
-                method(Section, "CreateDropdown", function(cfg, callback)
-                    cfg = cfg or {}
-                    local title = tostring(cfg.Title or "Dropdown")
-                    local list = type(cfg.List) == "table" and cfg.List or {}
-                    local isMulti = cfg.Selected == true
-                    local isSliderDrop = cfg.Slider == true
-                    local selectedSingle = cfg.Default
-                    local values = {}
-
-                    local function arrayFromList(tList)
-                        local out = {}
-                        if type(tList) ~= "table" then return out end
-                        if #tList > 0 then
-                            for _, v in ipairs(tList) do out[#out + 1] = v end
-                        else
-                            for k in pairs(tList) do out[#out + 1] = k end
-                            table.sort(out, function(a, b) return tostring(a) < tostring(b) end)
-                        end
-                        return out
-                    end
-
-                    if isMulti then
-                        if type(cfg.Default) == "table" then
-                            if #cfg.Default > 0 then
-                                for _, n in ipairs(cfg.Default) do values[n] = true end
-                            else
-                                for k, st in pairs(cfg.Default) do values[k] = st == true end
-                            end
-                        elseif #list == 0 then
-                            for k, st in pairs(list) do values[k] = st == true end
-                        end
-                    elseif isSliderDrop then
-                        for k, item in pairs(list) do
-                            if type(item) == "table" then
-                                values[k] = tonumber(item.Default) or tonumber(item.Min) or 0
-                            end
-                        end
-                    end
-
-                    local Card = MakeCard(56)
-                    local Title = Instance.new("TextLabel")
-                    Title.Parent = Card
-                    Title.BackgroundTransparency = 1
-                    Title.Position = UDim2.new(0, 10, 0, 5)
-                    Title.Size = UDim2.new(1, -20, 0, 18)
-                    Title.Font = Typography.FontBold
-                    Title.Text = L(title)
-                    Title.TextColor3 = Theme.TextPrimary
-                    Title.TextTruncate = Enum.TextTruncate.AtEnd
-                    Title.TextXAlignment = Enum.TextXAlignment.Left
-                    RegisterText(Title, Typography.ItemTitle)
-
-                    local SelectBtn = Instance.new("TextButton")
-                    SelectBtn.Parent = Card
-                    SelectBtn.BackgroundColor3 = Theme.Sidebar
-                    SelectBtn.Position = UDim2.new(0, 10, 0, 26)
-                    SelectBtn.Size = UDim2.new(1, -20, 0, 24)
-                    SelectBtn.AutoButtonColor = false
-                    SelectBtn.Font = Typography.FontBold
-                    SelectBtn.TextColor3 = Theme.AccentLight
-                    SelectBtn.TextXAlignment = Enum.TextXAlignment.Left
-                    SelectBtn.TextTruncate = Enum.TextTruncate.AtEnd
-                    RegisterText(SelectBtn, Typography.ControlText)
-                    Instance.new("UICorner", SelectBtn).CornerRadius = UDim.new(0, 6)
-                    local selPad = Instance.new("UIPadding", SelectBtn)
-                    selPad.PaddingLeft = UDim.new(0, 8)
-                    selPad.PaddingRight = UDim.new(0, 8)
-
-                    local entry
-                    local function updateDisplay()
-                        if isSliderDrop then
-                            local parts = {}
-                            for _, k in ipairs(arrayFromList(list)) do
-                                parts[#parts + 1] = tostring(k) .. ":" .. tostring(values[k] or 0)
-                            end
-                            SelectBtn.Text = #parts > 0 and table.concat(parts, " | ") or "ตั้งค่าดีเลย์..."
-                        elseif isMulti then
-                            local names = {}
-                            for _, item in ipairs(arrayFromList(list)) do
-                                if values[item] == true then names[#names + 1] = tostring(item) end
-                            end
-                            SelectBtn.Text = #names > 0 and table.concat(names, ", ") or "แตะเพื่อเลือก (หลายรายการ)..."
-                        else
-                            SelectBtn.Text = selectedSingle ~= nil and tostring(selectedSingle) or "แตะเพื่อเลือก..."
-                        end
-                    end
-                    updateDisplay()
-
-                    local searchConn
-                    local function openModal()
-                        CloseDropdownModal()
-                        ModalTitle.Text = L(title)
-                        DropdownOverlay.Visible = true
-
-                        local function renderRows(query)
-                            for _, child in ipairs(ModalScroll:GetChildren()) do
-                                if child:IsA("GuiObject") then child:Destroy() end
-                            end
-                            local q = string.lower(query or "")
-                            local items = arrayFromList(list)
-
-                            for idx, item in ipairs(items) do
-                                local text = tostring(item)
-                                if q == "" or string.find(string.lower(text), q, 1, true) then
-                                    if isSliderDrop and type(list[item]) == "table" then
-                                        local subItem = list[item]
-                                        local sMin = tonumber(subItem.Min) or 0
-                                        local sMax = tonumber(subItem.Max) or 5
-                                        local sCur = tonumber(values[item]) or tonumber(subItem.Default) or sMin
-
-                                        local RowFrame = Instance.new("Frame", ModalScroll)
-                                        RowFrame.BackgroundColor3 = Theme.CardBg
-                                        RowFrame.Size = UDim2.new(1, 0, 0, 48)
-                                        RowFrame.LayoutOrder = idx
-                                        RowFrame.ZIndex = 153
-                                        Instance.new("UICorner", RowFrame).CornerRadius = UDim.new(0, 6)
-
-                                        local sLbl = Instance.new("TextLabel", RowFrame)
-                                        sLbl.BackgroundTransparency = 1
-                                        sLbl.Position = UDim2.new(0, 10, 0, 4)
-                                        sLbl.Size = UDim2.new(1, -20, 0, 18)
-                                        sLbl.Font = Typography.FontBold
-                                        sLbl.Text = tostring(subItem.Title or item) .. " : " .. string.format("%.2f", sCur) .. "s"
-                                        sLbl.TextColor3 = Theme.AccentLight
-                                        sLbl.TextSize = 12
-                                        sLbl.TextXAlignment = Enum.TextXAlignment.Left
-                                        sLbl.ZIndex = 154
-
-                                        local sBar = Instance.new("TextButton", RowFrame)
-                                        sBar.BackgroundColor3 = Theme.Sidebar
-                                        sBar.Position = UDim2.new(0, 10, 0, 28)
-                                        sBar.Size = UDim2.new(1, -20, 0, 10)
-                                        sBar.Text = ""
-                                        sBar.ZIndex = 154
-                                        Instance.new("UICorner", sBar).CornerRadius = UDim.new(1, 0)
-
-                                        local sFill = Instance.new("Frame", sBar)
-                                        sFill.BackgroundColor3 = Theme.AccentDark
-                                        sFill.Size = UDim2.new(math.clamp((sCur - sMin) / math.max(sMax - sMin, 0.001), 0, 1), 0, 1, 0)
-                                        sFill.ZIndex = 155
-                                        Instance.new("UICorner", sFill).CornerRadius = UDim.new(1, 0)
-
-                                        local subSliding = false
-                                        local function applySub(inp)
-                                            local r = math.clamp((inp.Position.X - sBar.AbsolutePosition.X) / math.max(sBar.AbsoluteSize.X, 1), 0, 1)
-                                            local nv = math.floor((sMin + (sMax - sMin) * r) * 100 + 0.5) / 100
-                                            values[item] = nv
-                                            subItem.Default = nv
-                                            sLbl.Text = tostring(subItem.Title or item) .. " : " .. string.format("%.2f", nv) .. "s"
-                                            sFill.Size = UDim2.new(r, 0, 1, 0)
-                                            updateDisplay()
-                                            if entry then entry.value = values end
-                                            local copyOut = {}
-                                            for k2, v2 in pairs(subItem) do copyOut[k2] = v2 end
-                                            copyOut.KeyName = copyOut.KeyName or item
-                                            copyOut.Default = nv
-                                            safeCall(callback, copyOut)
-                                        end
-                                        sBar.InputBegan:Connect(function(inp)
-                                            if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
-                                                subSliding = true
-                                                ModalScroll.ScrollingEnabled = false
-                                                applySub(inp)
-                                            end
-                                        end)
-                                        UIS.InputEnded:Connect(function(inp)
-                                            if (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) and subSliding then
-                                                subSliding = false
-                                                ModalScroll.ScrollingEnabled = true
-                                            end
-                                        end)
-                                        UIS.InputChanged:Connect(function(inp)
-                                            if subSliding and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then
-                                                applySub(inp)
-                                            end
-                                        end)
-                                    else
-                                        local selected = isMulti and (values[item] == true) or (not isMulti and selectedSingle == item)
-                                        local RowBtn = Instance.new("TextButton", ModalScroll)
-                                        RowBtn.BackgroundColor3 = selected and Theme.AccentDark or Theme.CardBg
-                                        RowBtn.Size = UDim2.new(1, 0, 0, 32)
-                                        RowBtn.AutoButtonColor = false
-                                        RowBtn.Font = Typography.FontBold
-                                        RowBtn.Text = (selected and "[✓] " or "") .. text
-                                        RowBtn.TextColor3 = selected and Theme.Background or Theme.TextPrimary
-                                        RowBtn.TextSize = 12
-                                        RowBtn.TextXAlignment = Enum.TextXAlignment.Left
-                                        RowBtn.LayoutOrder = idx
-                                        RowBtn.ZIndex = 153
-                                        Instance.new("UICorner", RowBtn).CornerRadius = UDim.new(0, 6)
-                                        local rPad = Instance.new("UIPadding", RowBtn)
-                                        rPad.PaddingLeft = UDim.new(0, 10)
-
-                                        RowBtn.MouseButton1Click:Connect(function()
-                                            if isMulti then
-                                                values[item] = not (values[item] == true)
-                                                if entry then entry.value = values end
-                                                updateDisplay()
-                                                renderRows(ModalSearchBox.Text)
-                                                safeCall(callback, item, values[item])
-                                            else
-                                                selectedSingle = item
-                                                if entry then entry.value = item end
-                                                updateDisplay()
-                                                if searchConn then searchConn:Disconnect() searchConn = nil end
-                                                CloseDropdownModal()
-                                                safeCall(callback, item)
-                                            end
-                                        end)
-                                    end
-                                end
-                            end
-                        end
-
-                        renderRows("")
-                        if searchConn then searchConn:Disconnect() end
-                        searchConn = ModalSearchBox:GetPropertyChangedSignal("Text"):Connect(function()
-                            renderRows(ModalSearchBox.Text)
-                        end)
-                    end
-
-                    SelectBtn.MouseButton1Click:Connect(openModal)
-
-                    local handle = { Frame = Card }
-                    method(handle, "SetValue", function(val)
-                        if isMulti and type(val) == "table" then
-                            values = {}
-                            if #val > 0 then
-                                for _, n in ipairs(val) do values[n] = true end
-                            else
-                                for k, st in pairs(val) do values[k] = st == true end
-                            end
-                            if entry then entry.value = values end
-                            updateDisplay()
-                            for k, st in pairs(values) do safeCall(callback, k, st == true) end
-                        elseif isSliderDrop and type(val) == "table" then
-                            for k, num in pairs(val) do
-                                values[k] = num
-                                if type(list[k]) == "table" then
-                                    list[k].Default = num
-                                    local copyOut = {}
-                                    for k2, v2 in pairs(list[k]) do copyOut[k2] = v2 end
-                                    copyOut.KeyName = copyOut.KeyName or k
-                                    safeCall(callback, copyOut)
-                                end
-                            end
-                            updateDisplay()
-                        else
-                            selectedSingle = val
-                            if entry then entry.value = val end
-                            updateDisplay()
-                            safeCall(callback, val)
-                        end
-                    end)
-                    method(handle, "SetSubValue", function(k, st)
-                        if isSliderDrop and type(list[k]) == "table" then
-                            values[k] = st
-                            list[k].Default = st
-                            updateDisplay()
-                            local copyOut = {}
-                            for k2, v2 in pairs(list[k]) do copyOut[k2] = v2 end
-                            copyOut.KeyName = copyOut.KeyName or k
-                            safeCall(callback, copyOut)
-                        elseif isMulti then
-                            values[k] = st == true
-                            if entry then entry.value = values end
-                            updateDisplay()
-                            safeCall(callback, k, values[k])
-                        end
-                    end)
-                    method(handle, "GetValue", function()
-                        return (isMulti or isSliderDrop) and values or selectedSingle
-                    end)
-                    method(handle, "GetNewList", function(newList)
-                        list = type(newList) == "table" and newList or {}
-                        if entry then entry.list = list end
-                        updateDisplay()
-                    end)
-                    handle.Refresh = handle.GetNewList
-
-                    local optType = isSliderDrop and "slider_dropdown" or (isMulti and "priority_dropdown" or "dropdown")
-                    entry = { type = optType, value = (isMulti or isSliderDrop) and values or selectedSingle, list = list, Page_Name = pageName, Section_Name = sectionName, FunctionCreate = handle }
-                    Options[title] = entry
-                    return handle
-                end)
-
-                method(Section, "CreateBox", function(cfg, callback)
-                    cfg = cfg or {}
-                    local title = tostring(cfg.Title or "Input")
-                    local current = tostring(cfg.Default or "")
-                    local numberOnly = cfg.Number == true
-                    local minN, maxN = tonumber(cfg.Min), tonumber(cfg.Max)
-                    local Card = MakeCard(56)
-
-                    local Title = Instance.new("TextLabel")
-                    Title.Parent = Card
-                    Title.BackgroundTransparency = 1
-                    Title.Position = UDim2.new(0, 10, 0, 5)
-                    Title.Size = UDim2.new(1, -20, 0, 18)
-                    Title.Font = Typography.FontBold
-                    Title.Text = L(title)
-                    Title.TextColor3 = Theme.TextPrimary
-                    Title.TextTruncate = Enum.TextTruncate.AtEnd
-                    Title.TextXAlignment = Enum.TextXAlignment.Left
-                    RegisterText(Title, Typography.ItemTitle)
-
-                    local InputBox = Instance.new("TextBox")
-                    InputBox.Parent = Card
-                    InputBox.BackgroundColor3 = Theme.Sidebar
-                    InputBox.Position = UDim2.new(0, 10, 0, 26)
-                    InputBox.Size = UDim2.new(1, -20, 0, 24)
-                    InputBox.Font = Typography.FontMedium
-                    InputBox.PlaceholderText = tostring(cfg.Placeholder or "พิมพ์ข้อความที่นี่...")
-                    InputBox.PlaceholderColor3 = Theme.TextSecondary
-                    InputBox.Text = current
-                    InputBox.TextColor3 = Theme.AccentLight
-                    InputBox.ClearTextOnFocus = false
-                    InputBox.TextXAlignment = Enum.TextXAlignment.Left
-                    RegisterText(InputBox, Typography.ControlText)
-                    Instance.new("UICorner", InputBox).CornerRadius = UDim.new(0, 6)
-                    local bPad = Instance.new("UIPadding", InputBox)
-                    bPad.PaddingLeft = UDim.new(0, 8)
-
-                    local entry
-                    local function setVal(val, fire)
-                        current = tostring(val == nil and "" or val)
-                        InputBox.Text = current
-                        if entry then entry.value = current end
-                        if fire then safeCall(callback, current) end
-                        return current
-                    end
-
-                    InputBox.FocusLost:Connect(function()
-                        local txt = InputBox.Text
-                        if numberOnly and txt ~= "" then
-                            local num = tonumber(txt)
-                            if num == nil then InputBox.Text = current return end
-                            if minN then num = math.max(num, minN) end
-                            if maxN then num = math.min(num, maxN) end
-                            txt = tostring(num)
-                        end
-                        setVal(txt, true)
-                    end)
-
-                    local handle = { Frame = Card, Input = InputBox }
-                    method(handle, "SetValue", function(v) return setVal(v, true) end)
-                    method(handle, "SetValueSilent", function(v) return setVal(v, false) end)
-                    method(handle, "GetValue", function() return current end)
-
-                    entry = { type = "box", value = current, Page_Name = pageName, Section_Name = sectionName, FunctionCreate = handle }
-                    Options[title] = entry
-                    return handle
-                end)
-
-                method(Section, "CreateLabel", function(cfg)
-                    if type(cfg) == "string" then cfg = { Title = cfg } end
-                    cfg = cfg or {}
-                    local title = tostring(cfg.Title or "")
-                    local currentText = L(title)
-                    local Card = MakeCard(38)
-
-                    local Lbl = Instance.new("TextLabel")
-                    Lbl.Parent = Card
-                    Lbl.BackgroundTransparency = 1
-                    Lbl.Position = UDim2.new(0, 10, 0, 0)
-                    Lbl.Size = UDim2.new(1, -20, 1, 0)
-                    Lbl.Font = Typography.FontBold
-                    Lbl.Text = currentText
-                    Lbl.TextColor3 = Theme.TextSecondary
-                    Lbl.TextWrapped = true
-                    Lbl.RichText = true
-                    Lbl.TextXAlignment = Enum.TextXAlignment.Left
-                    RegisterText(Lbl, Typography.ItemDesc)
-
-                    local entry
-                    local function setText(v)
-                        currentText = tostring(v or "")
-                        Lbl.Text = currentText
-                        if entry then entry.text = currentText end
-                    end
-
-                    local handle = { Frame = Card }
-                    method(handle, "SetText", setText)
-                    handle.SetValue = handle.SetText
-                    method(handle, "GetText", function() return currentText end)
-                    method(handle, "SetColor", function(c) if typeof(c) == "Color3" then Lbl.TextColor3 = c end end)
-                    method(handle, "SetVisible", function(st) Card.Visible = st ~= false end)
-
-                    entry = { type = "textlabel", text = currentText, value = currentText, Page_Name = pageName, Section_Name = sectionName, FunctionCreate = handle }
-                    Options[title] = entry
-                    return handle
-                end)
-
-                method(Section, "CreateBind", function(cfg, callback)
-                    cfg = cfg or {}
-                    local title = tostring(cfg.Title or "Keybind")
-                    local currentKey = cfg.Key
-                    if typeof(currentKey) == "string" then
-                        local ok, kEnum = pcall(function() return Enum.KeyCode[currentKey] end)
-                        currentKey = ok and kEnum or Enum.KeyCode.Unknown
-                    end
-                    if typeof(currentKey) ~= "EnumItem" then currentKey = Enum.KeyCode.Unknown end
-
-                    local Card = MakeCard(44)
-                    local Title = Instance.new("TextLabel")
-                    Title.Parent = Card
-                    Title.BackgroundTransparency = 1
-                    Title.Position = UDim2.new(0, 10, 0, 0)
-                    Title.Size = UDim2.new(0.62, 0, 1, 0)
-                    Title.Font = Typography.FontBold
-                    Title.Text = L(title)
-                    Title.TextColor3 = Theme.TextPrimary
-                    Title.TextXAlignment = Enum.TextXAlignment.Left
-                    RegisterText(Title, Typography.ItemTitle)
-
-                    local KeyBtn = Instance.new("TextButton")
-                    KeyBtn.Parent = Card
-                    KeyBtn.BackgroundColor3 = Theme.Sidebar
-                    KeyBtn.Position = UDim2.new(0.65, 0, 0.5, -13)
-                    KeyBtn.Size = UDim2.new(0.35, -10, 0, 26)
-                    KeyBtn.AutoButtonColor = false
-                    KeyBtn.Font = Typography.FontBold
-                    KeyBtn.Text = currentKey ~= Enum.KeyCode.Unknown and currentKey.Name or "None"
-                    KeyBtn.TextColor3 = Theme.AccentLight
-                    RegisterText(KeyBtn, Typography.ControlText)
-                    Instance.new("UICorner", KeyBtn).CornerRadius = UDim.new(0, 6)
-
-                    local listening = false
-                    KeyBtn.MouseButton1Click:Connect(function()
-                        listening = not listening
-                        KeyBtn.Text = listening and "กดปุ่ม..." or (currentKey ~= Enum.KeyCode.Unknown and currentKey.Name or "None")
-                    end)
-
-                    local entry
-                    local conn = UIS.InputBegan:Connect(function(input, processed)
-                        if listening and input.UserInputType == Enum.UserInputType.Keyboard then
-                            listening = false
-                            currentKey = (input.KeyCode == Enum.KeyCode.Backspace) and Enum.KeyCode.Unknown or input.KeyCode
-                            KeyBtn.Text = currentKey ~= Enum.KeyCode.Unknown and currentKey.Name or "None"
-                            if entry then entry.value = currentKey end
-                            if cfg.Changed then safeCall(cfg.Changed, currentKey) end
-                            return
-                        end
-                        if not processed and currentKey ~= Enum.KeyCode.Unknown and input.KeyCode == currentKey then
-                            safeCall(callback)
-                        end
-                    end)
-
-                    local handle = { Frame = Card }
-                    method(handle, "GetKey", function() return currentKey end)
-                    method(handle, "SetKey", function(k)
-                        if typeof(k) == "EnumItem" then
-                            currentKey = k
-                            KeyBtn.Text = currentKey ~= Enum.KeyCode.Unknown and currentKey.Name or "None"
-                            if entry then entry.value = currentKey end
-                        end
-                    end)
-                    handle.SetValue = handle.SetKey
-                    method(handle, "Disconnect", function() if conn then conn:Disconnect() end end)
-
-                    entry = { type = "bind", value = currentKey, Page_Name = pageName, Section_Name = sectionName, FunctionCreate = handle }
-                    Options[title] = entry
-                    return handle
-                end)
+                end
 
                 return Section
             end)
 
+            -- Select Farming as primary tab on startup, otherwise first created tab
+            if rawName == "Farming" or not currentPage then
+                selectPage(Page, true)
+            end
             return Page
         end)
+
+        notificationContainer = toastLayer
+        Main.NotificationLayer = toastLayer
+        Library.Main = Main
+        Library.__NotiLayer = toastLayer
+
+        resizeForViewport()
+        rootScale.Scale = 0.94
+        tween(rootScale, 0.18, { Scale = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+        local env = {
+            Gui = gui, Root = root, Window = window, Header = header, Body = body, Content = content,
+            HeaderHeight = HEADER_H, Connect = connect,
+            GetBaseSize = function() return baseSize end,
+            SetBaseSize = function(size) baseSize = size resizeForViewport() end,
+            IsMinimized = function() return minimized end,
+            SelectPage = selectPage,
+        }
+        for _, hook in ipairs(Library.MainHooks) do
+            pcall(hook, Main, env)
+        end
 
         return Main
     end
 
+    ----------------------------------------------------------------
+    -- Touch-Friendly Mobile Components (Button • Toggle • Label • Box • Bind)
+    ----------------------------------------------------------------
+    local function nextOrder(ctx)
+        ctx.Section.__order = (ctx.Section.__order or 0) + 1
+        return ctx.Section.__order
+    end
+
+    local function ripple(row)
+        local U = Library.Util
+        if not row or not row.Parent then return end
+        local old = row:FindFirstChild("PressFlash")
+        if old then old:Destroy() end
+        local flash = U.create("Frame", {
+            Parent = row,
+            Name = "PressFlash",
+            BackgroundColor3 = Theme.Accent,
+            BackgroundTransparency = 0.85,
+            BorderSizePixel = 0,
+            Size = UDim2.fromScale(1, 1),
+            Active = false,
+            ZIndex = 0,
+        })
+        U.corner(flash, 8)
+        U.tween(flash, 0.25, { BackgroundTransparency = 1 })
+        task.delay(0.28, function()
+            if flash and flash.Parent then flash:Destroy() end
+        end)
+    end
+
+    local function makeRow(ctx, o)
+        local U = ctx.Util
+        local row = U.create("Frame", {
+            Parent = ctx.Container,
+            Size = UDim2.new(1, 0, 0, o.minHeight or 46),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            BorderSizePixel = 0,
+            ClipsDescendants = true,
+            BackgroundTransparency = 0.25,
+            LayoutOrder = nextOrder(ctx),
+        }, { BackgroundColor3 = o.baseKey or "Surface" })
+        U.corner(row, 8)
+        U.stroke(row, "Border", 1, 0.4)
+
+        local textFrame = U.create("Frame", {
+            Parent = row,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, -(o.controlWidth or 0), 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+        })
+        U.padding(textFrame, 12, 8, 11, 11)
+        U.listLayout(textFrame, 2)
+
+        local titleLabel = U.create("TextLabel", {
+            Parent = textFrame,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Text = L(tostring(o.title or "")),
+            Font = Enum.Font.GothamBold,
+            TextSize = 13,
+            TextWrapped = true,
+            RichText = true,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            LayoutOrder = 1,
+        }, { TextColor3 = o.titleKey or "Text" })
+
+        local descLabel
+        if o.desc and tostring(o.desc) ~= "" then
+            descLabel = U.create("TextLabel", {
+                Parent = textFrame,
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 0),
+                AutomaticSize = Enum.AutomaticSize.Y,
+                Text = L(tostring(o.desc)),
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
+                TextWrapped = true,
+                RichText = true,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                LayoutOrder = 2,
+            }, { TextColor3 = o.descKey or "SubText" })
+        end
+        return row, titleLabel, descLabel
+    end
+
+    local function makeHit(ctx, row, baseKey, hoverKey, onClick)
+        local U = ctx.Util
+        local hit = U.create("TextButton", {
+            Parent = row,
+            BackgroundTransparency = 1,
+            Size = UDim2.fromScale(1, 1),
+            Text = "",
+            AutoButtonColor = false,
+            ZIndex = 3,
+        })
+        ctx.Connect(hit.InputBegan, function(input)
+            if U.isPointer(input) then ripple(row) end
+        end)
+        ctx.Connect(hit.MouseButton1Click, onClick)
+        return hit
+    end
+
+    -- Button
+    Library.RegisterComponent("Button", function(ctx, cfg, callback)
+        local U = ctx.Util
+        local title = tostring(cfg.Title or "Button")
+        local primary = cfg.Style == "Primary"
+        local baseKey = primary and "Primary" or "Surface"
+        local disabled = false
+
+        local row, titleLabel = makeRow(ctx, {
+            title = title, desc = cfg.Desc, controlWidth = 88, baseKey = baseKey,
+            titleKey = primary and "OnPrimary" or nil, descKey = primary and "OnPrimary" or nil,
+        })
+        local pillBtn = U.create("Frame", {
+            Parent = row,
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -10, 0.5, 0),
+            Size = UDim2.fromOffset(72, 26),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = primary and "OnPrimary" or "Primary" })
+        U.corner(pillBtn, 6)
+
+        local pillLbl = U.create("TextLabel", {
+            Parent = pillBtn,
+            BackgroundTransparency = 1,
+            Size = UDim2.fromScale(1, 1),
+            Text = "กดใช้งาน",
+            Font = Enum.Font.GothamBold,
+            TextSize = 11,
+        }, { TextColor3 = primary and "Accent" or "OnPrimary" })
+
+        local function fire()
+            if disabled then return end
+            U.tween(pillBtn, 0.1, { Size = UDim2.fromOffset(66, 24) })
+            task.delay(0.11, function()
+                U.tween(pillBtn, 0.15, { Size = UDim2.fromOffset(72, 26) })
+            end)
+            U.safeCall(callback)
+        end
+        makeHit(ctx, row, baseKey, "SurfaceHover", fire)
+
+        local handle = {}
+        U.method(handle, "Fire", fire)
+        U.method(handle, "SetTitle", function(text) titleLabel.Text = tostring(text) end)
+        U.method(handle, "SetCallback", function(fn) callback = fn end)
+        U.method(handle, "SetDisabled", function(state)
+            disabled = state == true
+            titleLabel.TextTransparency = disabled and 0.55 or 0
+            pillLbl.TextTransparency = disabled and 0.55 or 0
+        end)
+        U.method(handle, "SetVisible", function(state) row.Visible = state ~= false end)
+        handle.Frame = row
+
+        U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, "button", title, handle))
+        return handle
+    end)
+
+    -- Toggle (Emerald Pill Switch)
+    Library.RegisterComponent("Toggle", function(ctx, cfg, callback)
+        local U = ctx.Util
+        local title = tostring(cfg.Title or "Toggle")
+        local current = cfg.Default == true
+
+        local row = makeRow(ctx, { title = title, desc = cfg.Desc, controlWidth = 62 })
+
+        local track = U.create("Frame", {
+            Parent = row,
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -12, 0.5, 0),
+            Size = UDim2.fromOffset(42, 24),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = current and "Primary" or "Sidebar" })
+        U.corner(track, 12)
+        local trackStroke = U.stroke(track, current and "Accent" or "Border", 1.1, 0.3)
+
+        local knob = U.create("Frame", {
+            Parent = track,
+            AnchorPoint = Vector2.new(0, 0.5),
+            Position = current and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+            Size = UDim2.fromOffset(18, 18),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = current and "OnPrimary" or "SubText" })
+        U.corner(knob, 9)
+
+        local function render()
+            U.setThemeKey(track, "BackgroundColor3", current and "Primary" or "Sidebar", 0.16)
+            U.setThemeKey(trackStroke, "Color", current and "Accent" or "Border", 0.16)
+            U.setThemeKey(knob, "BackgroundColor3", current and "OnPrimary" or "SubText", 0.16)
+            U.tween(knob, 0.18, {
+                Position = current and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+            }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+        end
+
+        local entry
+        local function setValue(value, fire)
+            current = value == true
+            render()
+            if entry then entry.value = current end
+            if fire then U.safeCall(callback, current) end
+            return current
+        end
+
+        makeHit(ctx, row, "Surface", "SurfaceHover", function() setValue(not current, true) end)
+
+        local handle = {}
+        U.method(handle, "SetValue", function(value) return setValue(value, true) end)
+        U.method(handle, "SetValueSilent", function(value) return setValue(value, false) end)
+        handle.SetStage = handle.SetValue
+        U.method(handle, "GetValue", function() return current end)
+        U.method(handle, "Toggle", function() return setValue(not current, true) end)
+        handle.Frame = row
+
+        entry = U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, "toggle", current, handle))
+        return handle
+    end)
+
+    -- Label
+    Library.RegisterComponent("Label", function(ctx, cfg)
+        local U = ctx.Util
+        local title = tostring(cfg.Title or "Label")
+        local currentText = title
+
+        local row = U.create("Frame", {
+            Parent = ctx.Container,
+            Size = UDim2.new(1, 0, 0, 38),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            BorderSizePixel = 0,
+            BackgroundTransparency = 0.25,
+            LayoutOrder = nextOrder(ctx),
+        }, { BackgroundColor3 = "Surface" })
+        U.corner(row, 8)
+        U.stroke(row, "Border", 1, 0.45)
+
+        local textObject = U.create("TextLabel", {
+            Parent = row,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Text = L(currentText),
+            Font = cfg.Bold and Enum.Font.GothamBold or Enum.Font.GothamMedium,
+            TextSize = tonumber(cfg.Size) or 12,
+            TextWrapped = true,
+            RichText = true,
+            TextXAlignment = Enum.TextXAlignment.Left,
+        }, { TextColor3 = "SubText" })
+        U.padding(textObject, 12, 12, 10, 10)
+        if typeof(cfg.Color) == "Color3" then textObject.TextColor3 = cfg.Color end
+
+        local entry
+        local function setText(value)
+            currentText = tostring(value or "")
+            textObject.Text = currentText
+            if entry then entry.text = currentText end
+        end
+
+        local handle = {}
+        U.method(handle, "SetText", setText)
+        handle.SetValue = handle.SetText
+        U.method(handle, "GetText", function() return currentText end)
+        U.method(handle, "SetColor", function(color)
+            if typeof(color) == "Color3" then textObject.TextColor3 = color end
+        end)
+        U.method(handle, "SetVisible", function(state) row.Visible = state ~= false end)
+        handle.Frame = row
+
+        entry = U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, "textlabel", currentText, handle))
+        entry.text, entry.color, entry.size, entry.bold = currentText, "#A8CAB2", "13px", false
+        return handle
+    end)
+
+    -- Box (Text Input)
+    Library.RegisterComponent("Box", function(ctx, cfg, callback)
+        local U = ctx.Util
+        local title = tostring(cfg.Title or "Input")
+        local current = tostring(cfg.Default or "")
+        local numberOnly = cfg.Number == true
+        local minimum, maximum = tonumber(cfg.Min), tonumber(cfg.Max)
+
+        local row = makeRow(ctx, { title = title, desc = cfg.Desc, controlWidth = 156 })
+
+        local input = U.create("TextBox", {
+            Parent = row,
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -10, 0.5, 0),
+            Size = UDim2.fromOffset(140, 30),
+            BorderSizePixel = 0,
+            ClearTextOnFocus = false,
+            Text = current,
+            PlaceholderText = tostring(cfg.Placeholder or "พิมพ์ที่นี่..."),
+            Font = Enum.Font.GothamMedium,
+            TextSize = 12,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }, { BackgroundColor3 = "Sidebar", TextColor3 = "Text", PlaceholderColor3 = "Muted" })
+        U.corner(input, 7)
+        U.padding(input, 9, 9, 0, 0)
+        local inputStroke = U.stroke(input, "Border", 1, 0.3)
+
+        ctx.Connect(input.Focused, function()
+            U.setThemeKey(inputStroke, "Color", "Accent", 0.12)
+        end)
+
+        local entry
+        local function setValue(value, fire)
+            current = tostring(value == nil and "" or value)
+            input.Text = current
+            if entry then entry.value = current end
+            if fire then U.safeCall(callback, current) end
+            return current
+        end
+
+        ctx.Connect(input.FocusLost, function()
+            U.setThemeKey(inputStroke, "Color", "Border", 0.15)
+            local text = input.Text
+            if numberOnly and text ~= "" then
+                local number = tonumber(text)
+                if number == nil then
+                    input.Text = current
+                    return
+                end
+                if minimum then number = math.max(number, minimum) end
+                if maximum then number = math.min(number, maximum) end
+                text = tostring(number)
+            end
+            setValue(text, true)
+        end)
+
+        local handle = {}
+        U.method(handle, "SetValue", function(value) return setValue(value, true) end)
+        U.method(handle, "SetValueSilent", function(value) return setValue(value, false) end)
+        U.method(handle, "GetValue", function() return current end)
+        U.method(handle, "SetPlaceholder", function(text) input.PlaceholderText = tostring(text) end)
+        handle.Frame, handle.Input = row, input
+
+        entry = U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, "box", current, handle))
+        return handle
+    end)
+
+    -- Bind (Hidden/Compact on Mobile-Only Build so UI stays clean)
+    Library.RegisterComponent("Bind", function(ctx, cfg, callback)
+        local U = ctx.Util
+        local title = tostring(cfg.Title or "Keybind")
+        local currentKey = typeof(cfg.Key) == "EnumItem" and cfg.Key or Enum.KeyCode.Unknown
+        local dummyFrame = U.create("Frame", { Parent = ctx.Container, Visible = false, Size = UDim2.new() })
+        local handle = {
+            Frame = dummyFrame,
+            GetKey = function() return currentKey end,
+            SetKey = function(k) currentKey = k end,
+            SetValue = function(k) currentKey = k end,
+            Disconnect = function() end,
+        }
+        U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, "bind", currentKey, handle))
+        return handle
+    end)
+
+    ----------------------------------------------------------------
+    -- Touch-Locked Mobile Slider & Dropdowns
+    ----------------------------------------------------------------
+    local function makeStack(ctx)
+        local U = ctx.Util
+        local row = U.create("Frame", {
+            Parent = ctx.Container,
+            Size = UDim2.new(1, 0, 0, 50),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            BorderSizePixel = 0,
+            BackgroundTransparency = 0.25,
+            LayoutOrder = nextOrder(ctx),
+        }, { BackgroundColor3 = "Surface" })
+        U.corner(row, 8)
+        U.stroke(row, "Border", 1, 0.4)
+        local content = U.create("Frame", {
+            Parent = row,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+        })
+        U.padding(content, 12, 12, 10, 10)
+        U.listLayout(content, 7)
+        return row, content
+    end
+
+    local function decimalsOf(step)
+        local decimals, s = 0, step
+        while math.abs(s - math.floor(s + 0.5)) > 1e-9 and decimals < 4 do
+            s = s * 10
+            decimals = decimals + 1
+        end
+        return decimals
+    end
+
+    local function buildSlider(ctx, holder, opts)
+        local U = ctx.Util
+        local minimum = tonumber(opts.min) or 0
+        local maximum = tonumber(opts.max) or 100
+        if maximum <= minimum then maximum = minimum + 1 end
+        local step = tonumber(opts.step) or 1
+        if step <= 0 then step = 1 end
+        local decimals = decimalsOf(step)
+
+        local function snap(value)
+            value = math.clamp(tonumber(value) or minimum, minimum, maximum)
+            value = minimum + math.floor((value - minimum) / step + 0.5) * step
+            value = math.clamp(value, minimum, maximum)
+            return tonumber(string.format("%." .. decimals .. "f", value))
+        end
+
+        local current = snap(opts.default)
+        local function alphaOf(value) return (value - minimum) / (maximum - minimum) end
+
+        local track = U.create("Frame", {
+            Parent = holder,
+            AnchorPoint = Vector2.new(0, 0.5),
+            Position = UDim2.new(0, 0, 0.5, 0),
+            Size = UDim2.new(1, 0, 0, 8),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = "Sidebar" })
+        U.corner(track, 4)
+
+        local fill = U.create("Frame", {
+            Parent = track,
+            Size = UDim2.new(alphaOf(current), 0, 1, 0),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = "Primary" })
+        U.corner(fill, 4)
+
+        local knob = U.create("Frame", {
+            Parent = track,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(alphaOf(current), 0, 0.5, 0),
+            Size = UDim2.fromOffset(16, 16),
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = "Accent" })
+        U.corner(knob, 8)
+
+        local hit = U.create("TextButton", {
+            Parent = holder,
+            BackgroundTransparency = 1,
+            Size = UDim2.fromScale(1, 1),
+            Text = "",
+            AutoButtonColor = false,
+            ZIndex = 3,
+        })
+
+        local function render(instant)
+            local alpha = alphaOf(current)
+            if instant then
+                fill.Size = UDim2.new(alpha, 0, 1, 0)
+                knob.Position = UDim2.new(alpha, 0, 0.5, 0)
+            else
+                U.tween(fill, 0.1, { Size = UDim2.new(alpha, 0, 1, 0) })
+                U.tween(knob, 0.1, { Position = UDim2.new(alpha, 0, 0.5, 0) })
+            end
+            if opts.display then opts.display(current) end
+        end
+
+        local function setValue(value, mode, instant)
+            local newValue = snap(value)
+            local changed = newValue ~= current
+            current = newValue
+            render(instant)
+            if mode == "force" or (mode == "drag" and changed) then
+                U.safeCall(opts.changed, current)
+            end
+            return current
+        end
+
+        local dragging = false
+        local pageFrame = ctx.Page and ctx.Page.Frame
+        local function fromInput(input)
+            local width = math.max(track.AbsoluteSize.X, 1)
+            local alpha = math.clamp((input.Position.X - track.AbsolutePosition.X) / width, 0, 1)
+            setValue(minimum + (maximum - minimum) * alpha, "drag", true)
+        end
+
+        local connections = {}
+        connections[#connections + 1] = hit.InputBegan:Connect(function(input)
+            if U.isPointer(input) then
+                dragging = true
+                if pageFrame then pageFrame.ScrollingEnabled = false end
+                U.tween(knob, 0.1, { Size = UDim2.fromOffset(20, 20) })
+                fromInput(input)
+            end
+        end)
+        connections[#connections + 1] = UIS.InputChanged:Connect(function(input)
+            if dragging and U.isMove(input) then fromInput(input) end
+        end)
+        connections[#connections + 1] = UIS.InputEnded:Connect(function(input)
+            if dragging and U.isPointer(input) then
+                dragging = false
+                if pageFrame then pageFrame.ScrollingEnabled = true end
+                U.tween(knob, 0.14, { Size = UDim2.fromOffset(16, 16) })
+            end
+        end)
+        connections[#connections + 1] = holder.AncestryChanged:Connect(function()
+            if not holder:IsDescendantOf(game) then
+                for _, c in ipairs(connections) do c:Disconnect() end
+                if pageFrame and dragging then pageFrame.ScrollingEnabled = true end
+            end
+        end)
+
+        render(true)
+        return {
+            SetValue = function(value, mode) return setValue(value, mode or nil, false) end,
+            GetValue = function() return current end,
+            Format = function(value)
+                return string.format("%." .. decimals .. "f", value)
+            end,
+        }
+    end
+
+    -- Slider
+    Library.RegisterComponent("Slider", function(ctx, cfg, callback)
+        local U = ctx.Util
+        local title = tostring(cfg.Title or "Slider")
+        local minimum = tonumber(cfg.Min) or 0
+        local maximum = tonumber(cfg.Max) or 100
+        local step = tonumber(cfg.Step) or (cfg.Precise == true and 0.01 or 1)
+        local suffix = tostring(cfg.Suffix or "")
+
+        local row, content = makeStack(ctx)
+        local top = U.create("Frame", {
+            Parent = content,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            LayoutOrder = 1,
+        })
+        U.create("TextLabel", {
+            Parent = top,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, -76, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Text = L(title),
+            Font = Enum.Font.GothamBold,
+            TextSize = 13,
+            TextWrapped = true,
+            TextXAlignment = Enum.TextXAlignment.Left,
+        }, { TextColor3 = "Text" })
+        local valueLabel = U.create("TextLabel", {
+            Parent = top,
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.new(1, 0, 0, 0),
+            Size = UDim2.fromOffset(72, 18),
+            BackgroundTransparency = 1,
+            Text = "",
+            Font = Enum.Font.GothamBlack,
+            TextSize = 13,
+            TextXAlignment = Enum.TextXAlignment.Right,
+        }, { TextColor3 = "Accent" })
+        if cfg.Desc and tostring(cfg.Desc) ~= "" then
+            U.create("TextLabel", {
+                Parent = content,
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 0),
+                AutomaticSize = Enum.AutomaticSize.Y,
+                Text = L(tostring(cfg.Desc)),
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
+                TextWrapped = true,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                LayoutOrder = 2,
+            }, { TextColor3 = "SubText" })
+        end
+        local holder = U.create("Frame", {
+            Parent = content,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 24),
+            LayoutOrder = 3,
+        })
+
+        local entry, current
+        local slider
+        slider = buildSlider(ctx, holder, {
+            min = minimum, max = maximum, default = cfg.Default or minimum, step = step,
+            display = function(value)
+                current = value
+                valueLabel.Text = slider and (slider.Format(value) .. suffix) or (tostring(value) .. suffix)
+                if entry then entry.value = value end
+            end,
+            changed = function(value) U.safeCall(callback, value) end,
+        })
+        current = slider.GetValue()
+        valueLabel.Text = slider.Format(current) .. suffix
+
+        local handle = {}
+        U.method(handle, "SetValue", function(value) return slider.SetValue(value, "force") end)
+        U.method(handle, "SetValueSilent", function(value) return slider.SetValue(value, nil) end)
+        U.method(handle, "GetValue", function() return slider.GetValue() end)
+        handle.Frame = row
+
+        entry = U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, "slider", current, handle))
+        entry.min, entry.max, entry.step = minimum, maximum, step
+        return handle
+    end)
+
+    local function arrayFromList(list)
+        local output = {}
+        if type(list) ~= "table" then return output end
+        if #list > 0 then
+            for _, value in ipairs(list) do output[#output + 1] = value end
+        else
+            for key in pairs(list) do output[#output + 1] = key end
+            table.sort(output, function(a, b) return tostring(a) < tostring(b) end)
+        end
+        return output
+    end
+
+    local function shallowCopy(source)
+        local output = {}
+        if type(source) == "table" then
+            for key, value in pairs(source) do output[key] = value end
+        end
+        return output
+    end
+
+    local function closeOpenDropdown()
+        if Library.__closeDropdown then
+            local fn = Library.__closeDropdown
+            Library.__closeDropdown = nil
+            fn()
+        end
+    end
+
+    local function buildSliderDropdown(ctx, cfg, callback)
+        local U = ctx.Util
+        local title = tostring(cfg.Title or "Dropdown")
+        local list = type(cfg.List) == "table" and cfg.List or {}
+        local values = {}
+        local function fillDefaults()
+            for key, item in pairs(list) do
+                if values[key] == nil then
+                    values[key] = tonumber(item.Default) or tonumber(item.Min) or 0
+                end
+            end
+        end
+        fillDefaults()
+
+        local row, content = makeStack(ctx)
+        local header = U.create("TextButton", {
+            Parent = content,
+            Size = UDim2.new(1, 0, 0, 24),
+            BackgroundTransparency = 1,
+            Text = "",
+            AutoButtonColor = false,
+            LayoutOrder = 1,
+        })
+        U.create("TextLabel", {
+            Parent = header,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, -24, 1, 0),
+            Text = L(title),
+            Font = Enum.Font.GothamBold,
+            TextSize = 13,
+            TextXAlignment = Enum.TextXAlignment.Left,
+        }, { TextColor3 = "Accent" })
+        local chevron = U.create("TextLabel", {
+            Parent = header,
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, 0, 0.5, 0),
+            Size = UDim2.fromOffset(18, 18),
+            BackgroundTransparency = 1,
+            Text = "▾",
+            Font = Enum.Font.GothamBold,
+            TextSize = 14,
+        }, { TextColor3 = "SubText" })
+
+        local body = U.create("Frame", {
+            Parent = content,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            LayoutOrder = 2,
+        })
+        U.listLayout(body, 10)
+
+        local collapsed = cfg.Collapsed == true
+        body.Visible = not collapsed
+        chevron.Rotation = collapsed and -90 or 0
+        ctx.Connect(header.MouseButton1Click, function()
+            collapsed = not collapsed
+            body.Visible = not collapsed
+            U.tween(chevron, 0.16, { Rotation = collapsed and -90 or 0 })
+        end)
+
+        local entry
+        local subs = {}
+
+        local function emit(key, newValue)
+            local item = shallowCopy(list[key])
+            item.KeyName = item.KeyName or key
+            item.Default = newValue
+            U.safeCall(callback, item)
+        end
+
+        local function build()
+            for _, child in ipairs(body:GetChildren()) do
+                if child:IsA("Frame") then child:Destroy() end
+            end
+            table.clear(subs)
+            local keys = {}
+            for key in pairs(list) do keys[#keys + 1] = key end
+            table.sort(keys, function(a, b)
+                local oa, ob = tonumber(list[a].Order), tonumber(list[b].Order)
+                if oa and ob and oa ~= ob then return oa < ob end
+                return tostring(a) < tostring(b)
+            end)
+            for index, key in ipairs(keys) do
+                local item = list[key]
+                local sub = U.create("Frame", {
+                    Parent = body,
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, 0, 0, 0),
+                    AutomaticSize = Enum.AutomaticSize.Y,
+                    LayoutOrder = index,
+                })
+                U.listLayout(sub, 4)
+                local top = U.create("Frame", {
+                    Parent = sub,
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, 0, 0, 18),
+                    LayoutOrder = 1,
+                })
+                U.create("TextLabel", {
+                    Parent = top,
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, -66, 1, 0),
+                    Text = L(tostring(item.Title or key)),
+                    Font = Enum.Font.GothamBold,
+                    TextSize = 12,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                    TextTruncate = Enum.TextTruncate.AtEnd,
+                }, { TextColor3 = "Text" })
+                local valueLabel = U.create("TextLabel", {
+                    Parent = top,
+                    AnchorPoint = Vector2.new(1, 0),
+                    Position = UDim2.new(1, 0, 0, 0),
+                    Size = UDim2.fromOffset(60, 18),
+                    BackgroundTransparency = 1,
+                    Text = "",
+                    Font = Enum.Font.GothamBlack,
+                    TextSize = 12,
+                    TextXAlignment = Enum.TextXAlignment.Right,
+                }, { TextColor3 = "Accent" })
+                local holder = U.create("Frame", {
+                    Parent = sub,
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, 0, 0, 22),
+                    LayoutOrder = 2,
+                })
+                local slider
+                slider = buildSlider(ctx, holder, {
+                    min = item.Min, max = item.Max,
+                    default = values[key] ~= nil and values[key] or item.Default,
+                    step = tonumber(item.Step) or (item.Precise == true and 0.01 or 1),
+                    display = function(value)
+                        values[key] = value
+                        valueLabel.Text = slider and slider.Format(value) or tostring(value)
+                        if entry then entry.value = shallowCopy(values) end
+                    end,
+                    changed = function(value) emit(key, value) end,
+                })
+                valueLabel.Text = slider.Format(slider.GetValue())
+                subs[key] = slider
+            end
+            if entry then entry.value = shallowCopy(values) end
+        end
+        build()
+
+        local handle = {}
+        U.method(handle, "SetValue", function(value)
+            if type(value) == "table" then
+                for key, number in pairs(value) do
+                    if subs[key] then subs[key].SetValue(number, "force") end
+                end
+            end
+        end)
+        U.method(handle, "SetSubValue", function(key, value)
+            if subs[key] then subs[key].SetValue(value, "force") end
+        end)
+        U.method(handle, "GetValue", function() return shallowCopy(values) end)
+        U.method(handle, "GetNewList", function(newList)
+            list = type(newList) == "table" and newList or {}
+            fillDefaults()
+            build()
+            if entry then entry.list = list end
+        end)
+        handle.Frame = row
+
+        entry = U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, "slider_dropdown", shallowCopy(values), handle))
+        entry.list = list
+        return handle
+    end
+
+    -- Mobile Dropdown (Single & Multi-Select + Search)
+    Library.RegisterComponent("Dropdown", function(ctx, cfg, callback)
+        local U = ctx.Util
+        if cfg.Slider == true then
+            return buildSliderDropdown(ctx, cfg, callback)
+        end
+
+        local title = tostring(cfg.Title or "Dropdown")
+        local isMulti = cfg.Selected == true
+        local searchable = cfg.Search == true
+        local list = type(cfg.List) == "table" and cfg.List or {}
+        local selectedValue
+        local values = {}
+
+        if isMulti then
+            local default = cfg.Default
+            if type(default) == "table" then
+                if #default > 0 then
+                    for _, name in ipairs(default) do values[name] = true end
+                else
+                    for key, state in pairs(default) do values[key] = state == true end
+                end
+            elseif #list == 0 then
+                for key, state in pairs(list) do values[key] = state == true end
+            end
+        else
+            selectedValue = cfg.Default
+        end
+
+        local row = makeRow(ctx, { title = title, desc = cfg.Desc, controlWidth = 166 })
+
+        local openButton = U.create("TextButton", {
+            Parent = row,
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -10, 0.5, 0),
+            Size = UDim2.fromOffset(150, 30),
+            BorderSizePixel = 0,
+            Text = "",
+            AutoButtonColor = false,
+        }, { BackgroundColor3 = "Sidebar" })
+        U.corner(openButton, 7)
+        local buttonStroke = U.stroke(openButton, "Border", 1, 0.3)
+
+        local buttonText = U.create("TextLabel", {
+            Parent = openButton,
+            BackgroundTransparency = 1,
+            Position = UDim2.new(0, 9, 0, 0),
+            Size = UDim2.new(1, -26, 1, 0),
+            Text = "",
+            Font = Enum.Font.GothamBold,
+            TextSize = 11,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }, { TextColor3 = "Accent" })
+        local arrow = U.create("TextLabel", {
+            Parent = openButton,
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -7, 0.5, 0),
+            Size = UDim2.fromOffset(14, 14),
+            BackgroundTransparency = 1,
+            Text = "▾",
+            Font = Enum.Font.GothamBold,
+            TextSize = 13,
+        }, { TextColor3 = "SubText" })
+
+        local entry
+        local function displayText()
+            if isMulti then
+                local names = {}
+                for _, item in ipairs(arrayFromList(list)) do
+                    if values[item] == true then names[#names + 1] = tostring(item) end
+                end
+                return #names == 0 and "ยังไม่เลือก" or table.concat(names, ", ")
+            end
+            return selectedValue ~= nil and tostring(selectedValue) or "แตะเพื่อเลือก..."
+        end
+        local function refreshDisplay()
+            buttonText.Text = displayText()
+        end
+        refreshDisplay()
+
+        local isOpen = false
+        local blocker, popup, listFrame, searchBox
+        local itemButtons = {}
+        local searchText = ""
+
+        local function close()
+            if not isOpen then return end
+            isOpen = false
+            U.tween(arrow, 0.14, { Rotation = 0 })
+            U.setThemeKey(buttonStroke, "Color", "Border", 0.14)
+            local oldPopup, oldBlocker = popup, blocker
+            popup, blocker, listFrame, searchBox = nil, nil, nil, nil
+            table.clear(itemButtons)
+            if oldBlocker then oldBlocker:Destroy() end
+            if oldPopup then oldPopup:Destroy() end
+            if Library.__closeDropdown == close then Library.__closeDropdown = nil end
+        end
+
+        local function paintItem(record, selected)
+            U.tween(record.Button, 0.1, { BackgroundTransparency = selected and 0.25 or 0.75 })
+            U.setThemeKey(record.Label, "TextColor3", selected and "Accent" or "Text", 0.1)
+            record.Check.Text = selected and "✓" or ""
+        end
+
+        local function renderItems()
+            for _, record in ipairs(itemButtons) do record.Button:Destroy() end
+            table.clear(itemButtons)
+            if not listFrame then return end
+            local query = searchText:lower()
+            local order = 0
+            for _, item in ipairs(arrayFromList(list)) do
+                local text = tostring(item)
+                if query == "" or text:lower():find(query, 1, true) then
+                    order = order + 1
+                    local selected = isMulti and values[item] == true or (not isMulti and selectedValue == item)
+                    local button = U.create("TextButton", {
+                        Parent = listFrame,
+                        Size = UDim2.new(1, -4, 0, 32),
+                        BorderSizePixel = 0,
+                        Text = "",
+                        AutoButtonColor = false,
+                        BackgroundTransparency = selected and 0.25 or 0.75,
+                        LayoutOrder = order,
+                    }, { BackgroundColor3 = "Surface" })
+                    U.corner(button, 7)
+                    local label = U.create("TextLabel", {
+                        Parent = button,
+                        BackgroundTransparency = 1,
+                        Position = UDim2.new(0, 10, 0, 0),
+                        Size = UDim2.new(1, -34, 1, 0),
+                        Text = text,
+                        Font = Enum.Font.GothamBold,
+                        TextSize = 12,
+                        TextXAlignment = Enum.TextXAlignment.Left,
+                        TextTruncate = Enum.TextTruncate.AtEnd,
+                    }, { TextColor3 = selected and "Accent" or "Text" })
+                    local check = U.create("TextLabel", {
+                        Parent = button,
+                        AnchorPoint = Vector2.new(1, 0.5),
+                        Position = UDim2.new(1, -8, 0.5, 0),
+                        Size = UDim2.fromOffset(16, 16),
+                        BackgroundTransparency = 1,
+                        Text = selected and "✓" or "",
+                        Font = Enum.Font.GothamBold,
+                        TextSize = 14,
+                    }, { TextColor3 = "Accent" })
+                    local record = { Button = button, Label = label, Check = check, Item = item }
+                    itemButtons[#itemButtons + 1] = record
+
+                    button.MouseButton1Click:Connect(function()
+                        if isMulti then
+                            values[item] = not (values[item] == true)
+                            if entry then entry.value = shallowCopy(values) end
+                            paintItem(record, values[item] == true)
+                            refreshDisplay()
+                            U.safeCall(callback, item, values[item])
+                        else
+                            selectedValue = item
+                            if entry then entry.value = item end
+                            refreshDisplay()
+                            close()
+                            U.safeCall(callback, item)
+                        end
+                    end)
+                end
+            end
+        end
+
+        local function open()
+            if isOpen then return end
+            closeOpenDropdown()
+            isOpen = true
+            Library.__closeDropdown = close
+
+            local window = ctx.Main.Window
+            blocker = U.create("TextButton", {
+                Parent = window,
+                Name = "DropdownBlocker",
+                BackgroundTransparency = 1,
+                Size = UDim2.fromScale(1, 1),
+                Text = "",
+                AutoButtonColor = false,
+                ZIndex = 50,
+            })
+            blocker.MouseButton1Click:Connect(close)
+
+            local buttonPos, buttonSize = openButton.AbsolutePosition, openButton.AbsoluteSize
+            local windowPos, windowSize = window.AbsolutePosition, window.AbsoluteSize
+            local itemCount = #arrayFromList(list)
+            local searchHeight = searchable and 38 or 0
+            local width = math.max(buttonSize.X, 195)
+            local wantedList = math.clamp(itemCount * 35 + 6, 44, 190)
+            local totalHeight = wantedList + searchHeight + 12
+
+            local x = buttonPos.X + buttonSize.X - width - windowPos.X
+            x = math.clamp(x, 8, math.max(8, windowSize.X - width - 8))
+            local y = buttonPos.Y + buttonSize.Y + 4 - windowPos.Y
+            if y + totalHeight > windowSize.Y - 8 then
+                local above = buttonPos.Y - 4 - totalHeight - windowPos.Y
+                if above >= 8 then
+                    y = above
+                else
+                    totalHeight = math.max(searchHeight + 52, windowSize.Y - 8 - y)
+                end
+            end
+
+            popup = U.create("Frame", {
+                Parent = window,
+                Name = "DropdownPopup",
+                Position = UDim2.fromOffset(x, y),
+                Size = UDim2.fromOffset(width, totalHeight),
+                BorderSizePixel = 0,
+                ClipsDescendants = true,
+                ZIndex = 51,
+            }, { BackgroundColor3 = "Sidebar" })
+            U.corner(popup, 10)
+            U.stroke(popup, "Accent", 1.3, 0.2)
+
+            searchText = ""
+            if searchable then
+                searchBox = U.create("TextBox", {
+                    Parent = popup,
+                    Position = UDim2.new(0, 8, 0, 8),
+                    Size = UDim2.new(1, -16, 0, 28),
+                    BorderSizePixel = 0,
+                    ClearTextOnFocus = false,
+                    Text = "",
+                    PlaceholderText = "ค้นหารายการ...",
+                    Font = Enum.Font.GothamMedium,
+                    TextSize = 12,
+                    TextXAlignment = Enum.TextXAlignment.Left,
+                }, { BackgroundColor3 = "Surface", TextColor3 = "Text", PlaceholderColor3 = "Muted" })
+                U.corner(searchBox, 7)
+                U.padding(searchBox, 9, 9, 0, 0)
+                searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+                    searchText = searchBox.Text
+                    renderItems()
+                end)
+            end
+
+            listFrame = U.create("ScrollingFrame", {
+                Parent = popup,
+                Position = UDim2.new(0, 6, 0, searchHeight + 6),
+                Size = UDim2.new(1, -12, 1, -(searchHeight + 12)),
+                BackgroundTransparency = 1,
+                BorderSizePixel = 0,
+                ScrollBarThickness = 3,
+                CanvasSize = UDim2.new(0, 0, 0, 0),
+                AutomaticCanvasSize = Enum.AutomaticSize.Y,
+                ElasticBehavior = Enum.ElasticBehavior.Never,
+            }, { ScrollBarImageColor3 = "Accent" })
+            U.listLayout(listFrame, 3)
+
+            renderItems()
+            U.tween(arrow, 0.14, { Rotation = 180 })
+            U.setThemeKey(buttonStroke, "Color", "Accent", 0.14)
+        end
+
+        ctx.Connect(openButton.MouseButton1Click, function()
+            if isOpen then close() else open() end
+        end)
+
+        local handle = {}
+        U.method(handle, "SetValue", function(value)
+            if isMulti then
+                if type(value) == "table" then
+                    local nextValues = {}
+                    if #value > 0 then
+                        for _, name in ipairs(value) do nextValues[name] = true end
+                    else
+                        nextValues = shallowCopy(value)
+                    end
+                    for _, item in ipairs(arrayFromList(list)) do
+                        if nextValues[item] == nil then nextValues[item] = false end
+                    end
+                    values = nextValues
+                    if entry then entry.value = shallowCopy(values) end
+                    refreshDisplay()
+                    if isOpen then renderItems() end
+                    for key, state in pairs(values) do U.safeCall(callback, key, state == true) end
+                end
+            else
+                selectedValue = value
+                if entry then entry.value = value end
+                refreshDisplay()
+                U.safeCall(callback, value)
+            end
+        end)
+        U.method(handle, "SetSubValue", function(key, state)
+            if isMulti then
+                values[key] = state == true
+                if entry then entry.value = shallowCopy(values) end
+                refreshDisplay()
+                if isOpen then renderItems() end
+                U.safeCall(callback, key, values[key])
+            end
+        end)
+        U.method(handle, "GetValue", function()
+            return isMulti and shallowCopy(values) or selectedValue
+        end)
+        U.method(handle, "GetNewList", function(newList)
+            list = type(newList) == "table" and newList or {}
+            if isMulti then
+                for _, item in ipairs(arrayFromList(list)) do
+                    if values[item] == nil then values[item] = false end
+                end
+            elseif selectedValue ~= nil and not table.find(arrayFromList(list), selectedValue) then
+                selectedValue = nil
+            end
+            if entry then
+                entry.list = list
+                entry.value = isMulti and shallowCopy(values) or selectedValue
+            end
+            refreshDisplay()
+            if isOpen then renderItems() end
+        end)
+        handle.Refresh = handle.GetNewList
+        U.method(handle, "Close", close)
+        U.method(handle, "Open", open)
+        handle.Frame = row
+
+        local optionType = isMulti and "priority_dropdown" or "dropdown"
+        entry = U.registerOption(title, U.optionMeta(ctx.PageName, ctx.SectionName, optionType,
+            isMulti and shallowCopy(values) or selectedValue, handle))
+        entry.list = list
+        return handle
+    end)
+
+    ----------------------------------------------------------------
+    -- Notifications & Config System (ProScriptHub)
+    ----------------------------------------------------------------
+    local NOTI_STYLES = {
+        info    = { key = "Accent",  glyph = "i" },
+        success = { key = "Success", glyph = "✓" },
+        warning = { key = "Warning", glyph = "!" },
+        error   = { key = "Danger",  glyph = "×" },
+    }
+    local MAX_NOTIFICATIONS = 5
+    local notiCounter = 0
+
+    function Library.CreateNoti(config)
+        local U = Library.Util
+        if type(config) == "string" then config = { Title = config } end
+        config = config or {}
+        local title = "เรื่องโปร Hub | ProScript"
+        local description = tostring(config.Desc or "")
+        local duration = math.clamp(tonumber(config.ShowTime) or 4, 1, 20)
+        local style = NOTI_STYLES[tostring(config.Type or "info"):lower()] or NOTI_STYLES.info
+        local layer = Library.__NotiLayer
+
+        if not layer or not layer.Parent then
+            return { Dismiss = function() end }
+        end
+
+        local holders = {}
+        for _, child in ipairs(layer:GetChildren()) do
+            if child:IsA("Frame") and child.Name == "NotiHolder" then holders[#holders + 1] = child end
+        end
+        table.sort(holders, function(a, b) return a.LayoutOrder < b.LayoutOrder end)
+        while #holders >= MAX_NOTIFICATIONS do
+            holders[1]:Destroy()
+            table.remove(holders, 1)
+        end
+
+        notiCounter = notiCounter + 1
+        local holder = U.create("Frame", {
+            Parent = layer,
+            Name = "NotiHolder",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            LayoutOrder = notiCounter,
+            ZIndex = 201,
+        })
+
+        local card = U.create("Frame", {
+            Parent = holder,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            BorderSizePixel = 0,
+            BackgroundTransparency = 0.06,
+            ZIndex = 202,
+        }, { BackgroundColor3 = "Surface" })
+        U.corner(card, 10)
+        U.stroke(card, style.key, 1.3, 0.15)
+
+        local body = U.create("Frame", {
+            Parent = card,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            ZIndex = 203,
+        })
+        U.padding(body, 12, 12, 9, 9)
+        U.listLayout(body, 2)
+
+        U.create("TextLabel", {
+            Parent = body,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Text = title,
+            Font = Enum.Font.GothamBlack,
+            TextSize = 12,
+            TextWrapped = true,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            LayoutOrder = 1,
+            ZIndex = 204,
+        }, { TextColor3 = "Accent" })
+
+        if description ~= "" then
+            U.create("TextLabel", {
+                Parent = body,
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 0),
+                AutomaticSize = Enum.AutomaticSize.Y,
+                Text = L(description),
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
+                TextWrapped = true,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                LayoutOrder = 2,
+                ZIndex = 204,
+            }, { TextColor3 = "Text" })
+        end
+
+        local dismissed = false
+        local function dismiss()
+            if dismissed then return end
+            dismissed = true
+            if holder and holder.Parent then holder:Destroy() end
+        end
+
+        task.delay(duration, dismiss)
+        return { Dismiss = dismiss }
+    end
+    Library.Notify = Library.CreateNoti
+
+    Library.CurrentTheme = "Emerald"
+    do
+        local baseSetTheme = Library.SetTheme
+        function Library.SetTheme(name)
+            local ok = baseSetTheme(name)
+            if ok then Library.CurrentTheme = name end
+            return ok
+        end
+    end
+
+    Library.ConfigRoot = "ProScriptHub"
+    Library.ConfigFolder = "ProScriptHub/configs"
+    Library.ConfigIgnore = {}
+
+    local function canUseFiles()
+        return typeof(writefile) == "function" and typeof(readfile) == "function"
+            and typeof(isfolder) == "function" and typeof(makefolder) == "function"
+    end
+    Library.CanUseFiles = canUseFiles
+
+    local function ensureFolders()
+        if not canUseFiles() then return false end
+        pcall(function()
+            if not isfolder(Library.ConfigRoot) then makefolder(Library.ConfigRoot) end
+            if not isfolder(Library.ConfigFolder) then makefolder(Library.ConfigFolder) end
+        end)
+        return true
+    end
+
+    local function cleanName(name)
+        name = tostring(name or ""):gsub("[^%w_%- ]", ""):gsub("^%s+", ""):gsub("%s+$", "")
+        return name
+    end
+
+    local function stringKeys(source)
+        local output = {}
+        for key, value in pairs(source or {}) do output[tostring(key)] = value end
+        return output
+    end
+
+    function Library.ExportConfig()
+        local data = {}
+        for title, entry in pairs(Options) do
+            if not Library.ConfigIgnore[title] then
+                local kind = entry.type
+                if kind == "toggle" or kind == "slider" or kind == "box" or kind == "dropdown" then
+                    if entry.value ~= nil then data[title] = { type = kind, value = entry.value } end
+                elseif kind == "priority_dropdown" or kind == "slider_dropdown" then
+                    data[title] = { type = kind, value = stringKeys(entry.value) }
+                end
+            end
+        end
+        return data
+    end
+
+    function Library.ExportConfigJSON()
+        return HttpService:JSONEncode(Library.ExportConfig())
+    end
+
+    function Library.ImportConfig(data)
+        if type(data) == "string" then
+            local ok, decoded = pcall(function() return HttpService:JSONDecode(data) end)
+            if not ok then return 0, "JSON ไม่ถูกต้อง" end
+            data = decoded
+        end
+        if type(data) ~= "table" then return 0, "ข้อมูลไม่ถูกต้อง" end
+        local applied = 0
+        for title, item in pairs(data) do
+            local entry = Options[title]
+            if entry and type(item) == "table" and entry.type == item.type and entry.FunctionCreate then
+                local handle = entry.FunctionCreate
+                local ok = pcall(function()
+                    handle.SetValue(item.value)
+                end)
+                if ok then applied = applied + 1 end
+            end
+        end
+        return applied
+    end
+
+    function Library.SaveConfig(name)
+        name = cleanName(name)
+        if name == "" then return false, "กรุณาตั้งชื่อคอนฟิก" end
+        if not ensureFolders() then return false, "ตัวรันนี้ไม่รองรับการบันทึกไฟล์" end
+        local ok, err = pcall(function()
+            writefile(Library.ConfigFolder .. "/" .. name .. ".json", Library.ExportConfigJSON())
+        end)
+        if not ok then return false, tostring(err) end
+        return true
+    end
+
+    function Library.LoadConfig(name)
+        name = cleanName(name)
+        if name == "" then return false, "กรุณาเลือกคอนฟิก" end
+        if not ensureFolders() then return false, "ตัวรันนี้ไม่รองรับการอ่านไฟล์" end
+        local path = Library.ConfigFolder .. "/" .. name .. ".json"
+        local ok, content = pcall(readfile, path)
+        if not ok or not content then return false, "ไม่พบไฟล์ " .. name end
+        local count, err = Library.ImportConfig(content)
+        if err then return false, err end
+        return true, count
+    end
+
+    function Library.DeleteConfig(name)
+        name = cleanName(name)
+        if name == "" or typeof(delfile) ~= "function" then return false, "ลบไม่ได้" end
+        return pcall(delfile, Library.ConfigFolder .. "/" .. name .. ".json")
+    end
+
+    function Library.ListConfigs()
+        local names = {}
+        if canUseFiles() and typeof(listfiles) == "function" then
+            ensureFolders()
+            local ok, files = pcall(listfiles, Library.ConfigFolder)
+            if ok and type(files) == "table" then
+                for _, path in ipairs(files) do
+                    local file = tostring(path):gsub("\\", "/"):match("([^/]+)%.json$")
+                    if file then names[#names + 1] = file end
+                end
+            end
+        end
+        table.sort(names)
+        return names
+    end
+
+    local AUTOLOAD_FILE = "ProScriptHub/autoload.txt"
+    function Library.SetAutoLoad(name)
+        if not ensureFolders() then return false end
+        name = cleanName(name)
+        return pcall(function()
+            if name == "" then
+                if typeof(delfile) == "function" and typeof(isfile) == "function" and isfile(AUTOLOAD_FILE) then
+                    delfile(AUTOLOAD_FILE)
+                end
+            else
+                writefile(AUTOLOAD_FILE, name)
+            end
+        end)
+    end
+
+    function Library.GetAutoLoad()
+        if canUseFiles() and typeof(isfile) == "function" then
+            local ok, exists = pcall(isfile, AUTOLOAD_FILE)
+            if ok and exists then
+                local read, name = pcall(readfile, AUTOLOAD_FILE)
+                if read then return cleanName(name) end
+            end
+        end
+        return nil
+    end
+
+    function Library.LoadAutoConfig()
+        local name = Library.GetAutoLoad()
+        if name and name ~= "" then
+            local ok, result = Library.LoadConfig(name)
+            if ok then
+                Library.CreateNoti({ Desc = "โหลดคอนฟิกอัตโนมัติ: " .. name, Type = "Success" })
+            end
+            return ok, result
+        end
+        return false
+    end
+
+    -- Settings & Mobile Customization Page
+    function Library.CreateSettingsPage(Main, pageConfig)
+        pageConfig = pageConfig or {}
+        local page = Main.CreatePage({
+            Page_Name = pageConfig.Page_Name or "Settings",
+            Page_Title = "ตั้งค่าเมนู & คอนฟิก",
+            Page_Desc = "ปรับแต่งหน้าตาเมนูมือถือ บันทึกคอนฟิก และช่องทางติดต่อ",
+        })
+
+        local ui = page.CreateSection("ปรับแต่งหน้าตาเมนูมือถือ")
+        ui.CreateDropdown({
+            Title = "เลือกโทนสีเมนู (Dark-Emerald)", List = Library.GetThemes(), Default = Library.CurrentTheme,
+        }, function(name) Library.SetTheme(name) end)
+
+        ui.CreateSlider({
+            Title = "ความโปร่งใสพื้นหลัง (%)", Min = 0, Max = 80, Default = 4, Step = 1,
+        }, function(val)
+            Main.SetUITransparency(val / 100)
+        end)
+
+        ui.CreateToggle({
+            Title = "เบลอฉากหลังขณะเปิดเมนู", Desc = "เปิดเอฟเฟกต์เบลอพื้นหลังเพื่อความสบายตา", Default = false,
+        }, function(state)
+            Main.SetUIBlur(state)
+        end)
+
+        ui.CreateButton({ Title = "รีเซ็ตตำแหน่งปุ่มลอยเปิด/ปิด", Style = "Primary" }, function()
+            Main.ResetFloatPosition()
+        end)
+
+        ui.CreateButton({ Title = "ช่องยูทูป: " .. PROSCRIPT_YOUTUBE }, function()
+            Library.CreateNoti({ Desc = "ติดตามช่องยูทูป: " .. PROSCRIPT_YOUTUBE, Type = "Info" })
+        end)
+
+        ui.CreateButton({ Title = "คัดลอกลิงก์ดิสคอร์ดกลุ่มพูดคุย", Style = "Primary" }, function()
+            if typeof(setclipboard) == "function" then
+                pcall(setclipboard, PROSCRIPT_DISCORD)
+                Library.CreateNoti({ Desc = "คัดลอกลิงก์ดิสคอร์ดเรียบร้อยแล้ว!", Type = "Success" })
+            end
+        end)
+
+        local cfg = page.CreateSection("ระบบบันทึก & โหลดคอนฟิก")
+        if canUseFiles() then
+            local nameBox = cfg.CreateBox({ Title = "ตั้งชื่อคอนฟิก", Placeholder = "เช่น FarmMain" }, function() end)
+            local selected
+            local listDrop = cfg.CreateDropdown({
+                Title = "รายการคอนฟิกที่บันทึกไว้", List = Library.ListConfigs(),
+            }, function(value) selected = value end)
+            Library.ConfigIgnore["ตั้งชื่อคอนฟิก"] = true
+            Library.ConfigIgnore["รายการคอนฟิกที่บันทึกไว้"] = true
+
+            local function refresh()
+                listDrop.GetNewList(Library.ListConfigs())
+            end
+            local function currentName()
+                local typed = cleanName(nameBox.GetValue())
+                return typed ~= "" and typed or cleanName(selected)
+            end
+
+            cfg.CreateButton({ Title = "บันทึกคอนฟิก (Save Config)", Style = "Primary" }, function()
+                local name = currentName()
+                local ok, err = Library.SaveConfig(name)
+                Library.CreateNoti({
+                    Desc = ok and ("บันทึกคอนฟิก: " .. name) or tostring(err),
+                    Type = ok and "Success" or "Error",
+                })
+                if ok then refresh() end
+            end)
+            cfg.CreateButton({ Title = "โหลดคอนฟิก (Load Config)" }, function()
+                local name = cleanName(selected)
+                if name == "" then name = currentName() end
+                local ok, result = Library.LoadConfig(name)
+                Library.CreateNoti({
+                    Desc = ok and ("โหลดคอนฟิก: " .. name) or tostring(result),
+                    Type = ok and "Success" or "Error",
+                })
+            end)
+            cfg.CreateButton({ Title = "ลบคอนฟิกที่เลือก (Delete)" }, function()
+                local name = cleanName(selected)
+                local ok = Library.DeleteConfig(name)
+                Library.CreateNoti({
+                    Desc = ok and ("ลบคอนฟิกแล้ว: " .. name) or "ลบไม่สำเร็จ",
+                    Type = ok and "Warning" or "Error",
+                })
+                if ok then
+                    selected = nil
+                    refresh()
+                end
+            end)
+            cfg.CreateButton({ Title = "รีเฟรชรายการคอนฟิก" }, function() refresh() end)
+            cfg.CreateButton({ Title = "ตั้งเป็นโหลดอัตโนมัติ (Auto Load)" }, function()
+                local name = cleanName(selected)
+                local ok = Library.SetAutoLoad(name)
+                Library.CreateNoti({
+                    Desc = name ~= "" and ("ตั้งโหลดอัตโนมัติ: " .. name) or "ยกเลิกโหลดอัตโนมัติแล้ว",
+                    Type = ok and "Success" or "Error",
+                })
+            end)
+        else
+            cfg.CreateButton({ Title = "คัดลอกข้อมูลตั้งค่า (Export JSON)", Style = "Primary" }, function()
+                local json = Library.ExportConfigJSON()
+                if typeof(setclipboard) == "function" then
+                    pcall(setclipboard, json)
+                    Library.CreateNoti({ Desc = "คัดลอกข้อมูลคอนฟิกเข้าคลิปบอร์ดแล้ว", Type = "Success" })
+                end
+            end)
+            local importBox = cfg.CreateBox({ Title = "วางโค้ดคอนฟิก (Import JSON)", Placeholder = "วาง JSON ที่นี่" }, function() end)
+            Library.ConfigIgnore["วางโค้ดคอนฟิก (Import JSON)"] = true
+            cfg.CreateButton({ Title = "นำเข้าคอนฟิก (Import)" }, function()
+                local count, err = Library.ImportConfig(importBox.GetValue())
+                Library.CreateNoti({
+                    Desc = err or ("นำเข้าสำเร็จ " .. tostring(count) .. " รายการ"),
+                    Type = err and "Error" or "Success",
+                })
+            end)
+        end
+        return page
+    end
+
+    ----------------------------------------------------------------
+    -- Header Search & Bottom-Right Mobile Resize Grip
+    ----------------------------------------------------------------
+    Library.MainHooks[#Library.MainHooks + 1] = function(Main, env)
+        local U = Library.Util
+        local create, tween = U.create, U.tween
+
+        local grip = create("TextButton", {
+            Parent = env.Body,
+            Name = "ResizeGrip",
+            AnchorPoint = Vector2.new(1, 1),
+            Position = UDim2.new(1, -4, 1, -4),
+            Size = UDim2.fromOffset(24, 24),
+            BackgroundTransparency = 1,
+            Text = "",
+            AutoButtonColor = false,
+            ZIndex = 20,
+        })
+        local g1 = create("Frame", {
+            Parent = grip,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.6, 0.6),
+            Size = UDim2.fromOffset(11, 2),
+            Rotation = -45,
+            BorderSizePixel = 0,
+            ZIndex = 21,
+        }, { BackgroundColor3 = "Accent" })
+        U.corner(g1, 2)
+
+        do
+            local resizing, startInput, startSize, startPosition = false, nil, nil, nil
+            env.Connect(grip.InputBegan, function(input)
+                if U.isPointer(input) then
+                    resizing = true
+                    startInput = input.Position
+                    startSize = env.GetBaseSize()
+                    startPosition = env.Root.Position
+                end
+            end)
+            env.Connect(UIS.InputChanged, function(input)
+                if resizing and U.isMove(input) then
+                    local delta = input.Position - startInput
+                    local camera = workspace.CurrentCamera
+                    local viewport = camera and camera.ViewportSize or Vector2.new(844, 390)
+                    local newSize = Vector2.new(
+                        math.clamp(startSize.X + delta.X, 420, math.max(420, viewport.X - 24)),
+                        math.clamp(startSize.Y + delta.Y, 280, math.max(280, viewport.Y - 24))
+                    )
+                    local applied = newSize - startSize
+                    env.Root.Position = UDim2.new(
+                        startPosition.X.Scale, startPosition.X.Offset + applied.X / 2,
+                        startPosition.Y.Scale, startPosition.Y.Offset + applied.Y / 2
+                    )
+                    env.SetBaseSize(newSize)
+                end
+            end)
+            env.Connect(UIS.InputEnded, function(input)
+                if resizing and U.isPointer(input) then resizing = false end
+            end)
+        end
+
+        function Main.SetSize(a, b, c)
+            if type(a) == "table" then a, b = b, c end
+            local width, height = a, b
+            if typeof(width) == "Vector2" then
+                env.SetBaseSize(width)
+            elseif tonumber(width) and tonumber(height) then
+                env.SetBaseSize(Vector2.new(tonumber(width), tonumber(height)))
+            end
+        end
+
+        -- Search Button in TopBar
+        local searchButton = create("TextButton", {
+            Parent = env.Header,
+            Name = "SearchButton",
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -88, 0.5, 0),
+            Size = UDim2.fromOffset(32, 32),
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+            Text = "",
+            BackgroundTransparency = 0.1,
+        }, { BackgroundColor3 = "Surface" })
+        U.corner(searchButton, 8)
+        U.stroke(searchButton, "Border", 1.2, 0.25)
+
+        local lens = create("Frame", {
+            Parent = searchButton,
+            Position = UDim2.fromOffset(9, 8),
+            Size = UDim2.fromOffset(10, 10),
+            BackgroundTransparency = 1,
+        })
+        U.corner(lens, 5)
+        U.stroke(lens, "Text", 2, 0)
+        local lensHandle = create("Frame", {
+            Parent = searchButton,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromOffset(20, 20),
+            Size = UDim2.fromOffset(7, 2),
+            Rotation = 45,
+            BorderSizePixel = 0,
+        }, { BackgroundColor3 = "Text" })
+        U.corner(lensHandle, 1)
+
+        local box = create("TextBox", {
+            Parent = env.Header,
+            Name = "SearchBox",
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, -126, 0.5, 0),
+            Size = UDim2.fromOffset(0, 32),
+            Visible = false,
+            BorderSizePixel = 0,
+            ClearTextOnFocus = false,
+            ClipsDescendants = true,
+            Text = "",
+            PlaceholderText = "ค้นหาฟังก์ชัน...",
+            Font = Enum.Font.GothamMedium,
+            TextSize = 12,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            ZIndex = 10,
+        }, { BackgroundColor3 = "Surface", TextColor3 = "Text", PlaceholderColor3 = "Muted" })
+        U.corner(box, 8)
+        U.padding(box, 10, 8, 0, 0)
+        U.stroke(box, "Accent", 1.2, 0.2)
+
+        local snapshot = nil
+        local function remember(object)
+            if snapshot[object] == nil then snapshot[object] = object.Visible end
+            return snapshot[object]
+        end
+        local function restore()
+            if not snapshot then return end
+            for object, visible in pairs(snapshot) do
+                if object and object.Parent then object.Visible = visible end
+            end
+            snapshot = nil
+        end
+
+        local function applySearch(text)
+            local query = (text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+            if query == "" then
+                restore()
+                return
+            end
+            snapshot = snapshot or {}
+            local firstPage, currentHasMatch = nil, false
+            for _, page in ipairs(Main.Pages) do
+                local pageHasMatch = false
+                for _, section in ipairs(page.Sections) do
+                    local sectionHit = section.Name:lower():find(query, 1, true) ~= nil
+                        or L(section.Name):lower():find(query, 1, true) ~= nil
+                    local any = false
+                    for _, item in ipairs(section.Items) do
+                        local original = remember(item.Frame)
+                        local hit = sectionHit
+                            or item.Title:lower():find(query, 1, true) ~= nil
+                            or item.Desc:lower():find(query, 1, true) ~= nil
+                            or (item.TitleTh or ""):lower():find(query, 1, true) ~= nil
+                            or (item.DescTh or ""):lower():find(query, 1, true) ~= nil
+                        local show = hit and original
+                        item.Frame.Visible = show and true or false
+                        if show then any = true end
+                    end
+                    remember(section.Frame)
+                    local visible = any or (sectionHit and #section.Items == 0)
+                    section.Frame.Visible = visible
+                    if visible then
+                        pageHasMatch = true
+                        if section.SetCollapsed then section.SetCollapsed(false) end
+                    end
+                end
+                remember(page.Tab)
+                page.Tab.Visible = pageHasMatch
+                if pageHasMatch and not firstPage then firstPage = page end
+                if pageHasMatch and page.Frame.Visible then currentHasMatch = true end
+            end
+            if not currentHasMatch and firstPage then env.SelectPage(firstPage) end
+        end
+
+        local searchOpen = false
+        local function setSearchOpen(state)
+            if state == searchOpen then return end
+            searchOpen = state
+            if state then
+                local width = math.clamp(env.Header.AbsoluteSize.X - 195, 110, 220)
+                box.Visible = true
+                tween(box, 0.18, { Size = UDim2.fromOffset(width, 32) }, Enum.EasingStyle.Quint)
+                task.delay(0.05, function() if searchOpen then box:CaptureFocus() end end)
+            else
+                box.Text = ""
+                applySearch("")
+                tween(box, 0.15, { Size = UDim2.fromOffset(0, 32) }, Enum.EasingStyle.Quint)
+                task.delay(0.16, function() if not searchOpen then box.Visible = false end end)
+            end
+        end
+
+        env.Connect(box:GetPropertyChangedSignal("Text"), function() applySearch(box.Text) end)
+        env.Connect(box.FocusLost, function()
+            if box.Text == "" then setSearchOpen(false) end
+        end)
+        env.Connect(searchButton.MouseButton1Click, function() setSearchOpen(not searchOpen) end)
+    end
+
+    function Library.Destroy()
+        closeOpenDropdown()
+        if Library.Main and Library.Main.Destroy then Library.Main.Destroy() end
+        Library.Main = nil
+        Library.__NotiLayer = nil
+    end
+    Library.Unload = Library.Destroy
+
     return Library
 end
 
-local A = BuildArMONLibrary()
-Main = guardUI(A.CreateMain({ Title = "เรื่องโปร Hub | ProScript", Desc = "ช่องนี้เรื่องโปร | ดิสคอร์ด: https://discord.gg/gZpkSgmR8" }), "Main")
+local A = BuildProScriptLibrary()
+Main = guardUI(A.CreateMain({ Title = "เรื่องโปร Hub | ProScript", Desc = "ช่องนี้เรื่องโปร | https://discord.gg/gZpkSgmR8" }), "Main")
 PageShop = Main.CreatePage({ Page_Name = "Shop", Page_Title = "Shop" })
 getgenv().Options = A.Options
 SectionShopMisc = PageShop.CreateSection("Misc Shop")
@@ -2562,8 +3469,7 @@ end
 getgenv().tablefruitausea3 = {}
 whitelistedfruit = {}
 TableDevilFruit = {}
-local _okFruits, _rawFruits = pcall(function() return game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false) end)
-local a, s, X = next, (_okFruits and type(_rawFruits) == "table" and _rawFruits or {})
+local a, s, X = next, game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false)
 for g, g in a, s, X do
 	if g.Price >= 1000000 then
 		table.insert(whitelistedfruit, string.split(g.Name, "-")[1] .. " Fruit")
@@ -2573,7 +3479,7 @@ for g, g in a, s, X do
 end
 getgenv().tablefruitausea3["Dragon (East)-Dragon (East)"] = 15000000
 getgenv().tablefruitausea3["Dragon (West)-Dragon (West)"] = 15000000
-ItemId = SafeRequire(function() return game.ReplicatedStorage.Economy.ItemId end)
+ItemId = require(game.ReplicatedStorage.Economy.ItemId)
 function CheckFruitReal(g)
 	local G, f, K = next, game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits", false)
 	for R, R in G, f, K do
@@ -2725,7 +3631,7 @@ local G = {
 	BuyElectricClaw = "Previous Hero",
 	BuySanguineArt = "Shafi",
 }
-NPCManager = SafeRequire(function() return game:GetService("ReplicatedStorage").NPCManager end)
+NPCManager = require(game:GetService("ReplicatedStorage").NPCManager)
 function DetectNpc(f)
 	local K = t.Character and (t.Character:FindFirstChild("HumanoidRootPart"))
 	if not K then
@@ -2959,7 +3865,7 @@ SectionShopAbilities.CreateButton({ Title = "Soru [ $100,000 Beli ]" }, function
 	game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("BuyHaki", "Soru")
 end)
 PageStatusAndServer = Main.CreatePage({ Page_Name = "Status And Server", Page_Title = "Status And Server" })
--- ===================== BananaCat Status UI (v4) =====================
+-- ===================== ProScript Status HUD =====================
 do
 	local Players = game:GetService("Players")
 	local lp = Players.LocalPlayer
@@ -3008,10 +3914,12 @@ do
 	-- ---------- Owner của chuỗi ưu tiên ----------
 	-- Gọi ngay sau dòng `StackFarm = false` của từng nhánh: BananaOwner("Tên toggle")
 	local owner
-	function env.BananaOwner(name)
+	function env.ProScriptOwner(name)
 		owner = name
 	end
-	BananaOwner = env.BananaOwner
+	ProScriptOwner = env.ProScriptOwner
+	env.BananaOwner = env.ProScriptOwner
+	BananaOwner = env.ProScriptOwner
 
 	local override, overrideUntil = nil, 0
 	function env.SetBananaStatus(text, ttl)
@@ -3356,7 +4264,7 @@ do
 		return l
 	end
 
-	makeLabel("เรื่องโปร Hub | สถานะ", BLUE, 20, 1)
+	makeLabel("เรื่องโปร Hub | ProScript Status", BLUE, 20, 1)
 	local statusLabel = makeLabel("Status : ...", Color3.fromRGB(255, 255, 255), 18, 2)
 
 	local lastStatus
@@ -3374,26 +4282,14 @@ do
 		while gui.Parent do
 			pcall(hookHop)
 			pcall(hookMovement)
-			if gui.Enabled then
-				pcall(refresh)
-			end
 			task.wait(0.3)
 		end
 	end)
 
-	getgenv().__ProScriptStatusGui = gui
+	-- ---------- Toggle ở đầu tab Status And Server ----------
 end
--- ===================== end ProScript Status UI =====================
+-- ===================== end BananaCat Status UI =====================
 SectionStatus = PageStatusAndServer.CreateSection("Status")
-SectionStatus.CreateToggle({ Title = "Show ProScript Status UI", Desc = "แสดงแถบสถานะการฟาร์มลอยด้านบนหน้าจอ", Default = Settings["Show ProScript Status UI"] or false }, function(st)
-	SaveSettings("Show ProScript Status UI", st)
-	if getgenv().__ProScriptStatusGui then
-		getgenv().__ProScriptStatusGui.Enabled = st
-	end
-end)
-if getgenv().__ProScriptStatusGui and Settings["Show ProScript Status UI"] then
-	getgenv().__ProScriptStatusGui.Enabled = true
-end
 TimerLabel = SectionStatus.CreateLabel({ Title = "Timer" })
 TimerServerLabel = SectionStatus.CreateLabel({ Title = "Timer Server" })
 NextTimerServerLabel = SectionStatus.CreateLabel({ Title = "Next Time Spawn Fist of Darkness or God's Chalice" })
@@ -3935,28 +4831,28 @@ SectionServer.CreateButton({ Title = "Open Gui Server Browser (Low Player and Pi
 				if c then
 					F()
 				end
-			else
-				if u == 403 then
-					return nil, "FORBIDDEN"
-				end
-				if u == 401 then
-					return nil, "UNAUTHORIZED"
-				end
-				if u >= 500 then
-					return nil, "SERVER_ERROR"
-				end
-				if u ~= 200 and u ~= 0 then
-					return nil, "HTTP_" .. tostring(u)
-				end
-				if not W.Body or W.Body == "" then
-					return nil, "EMPTY_BODY"
-				end
-				local m, _ = pcall(G.JSONDecode, G, W.Body)
-				if not m or not _ then
-					return nil, "INVALID_JSON"
-				end
-				return _, nil
+				continue
 			end
+			if u == 403 then
+				return nil, "FORBIDDEN"
+			end
+			if u == 401 then
+				return nil, "UNAUTHORIZED"
+			end
+			if u >= 500 then
+				return nil, "SERVER_ERROR"
+			end
+			if u ~= 200 and u ~= 0 then
+				return nil, "HTTP_" .. tostring(u)
+			end
+			if not W.Body or W.Body == "" then
+				return nil, "EMPTY_BODY"
+			end
+			local m, _ = pcall(G.JSONDecode, G, W.Body)
+			if not m or not _ then
+				return nil, "INVALID_JSON"
+			end
+			return _, nil
 		end
 		return nil, "RATE_LIMIT"
 	end
@@ -4283,7 +5179,7 @@ end)
 StatusPlaceId = SectionServer.CreateLabel({ Title = "PlaceId: " .. game.PlaceId })
 local G = ""
 SectionServer.CreateBox(
-	{ Title = "Input JobId Normal And JobId BananaCat", Placeholder = "Type here", Number = false, Default = nil },
+	{ Title = "ใส่ JobId เซิร์ฟเวอร์", Placeholder = "Type here", Number = false, Default = nil },
 	function(f)
 		G = f
 	end
@@ -4304,7 +5200,7 @@ end
 local f = loadstring(
 	'local function EQ(a, r)\10 local b, c = nil, nil\10 local success = pcall(function()\10 b, c = a, r\10 end)\10\10 if not success or b == nil or c == nil then\10 return false\10 end\10\10 if type(b) ~= type(c) then\10 return false\10 end\10\10 local d = { c, b, c, b }\10 if d[1] ~= d[1] then\10 return false\10 end\10 if d[1] ~= d[2] then\10 return false\10 end\10 if d[2] ~= d[1] then\10 return false\10 end\10\10 local e, f, g = 1 and 2, 2 and nil, true == not not true\10\10 if type(b) == "number" and type(c) == "number" then\10 if e and g and not f then\10 return b == c\10 end\10 elseif type(b) == "string" and type(c) == "string" then\10 if e and g then\10 return b == c\10 end\10 else\10 return b == c\10 end\10\10 return false\10end\10\10local function _vrf()\10 local x = os.time and os.time() or 12345\10 if tostring(print):find("function") == nil then\10 while true do\10 end\10 end\10 if tostring(type):find("function") == nil then\10 while true do\10 end\10 end\10 if (x * x + x) % 2 ~= 0 then\10 while true do\10 end\10 end\10 if not EQ(x, x) then\10 while true do\10 end\10 end\10end\10\10local function _gct()\10 _vrf()\10 local s, p1, p2, p3 = 17, {}, {}, {}\10 local _m = { [17] = 23, [23] = 41, [41] = 999 }\10\10 while true do\10 if s == 17 then\10 for i = 0, 255 do\10 local c = ("%c"):format(i)\10 p1[i] = c\10 p2[c] = i\10 end\10 s = _m[17]\10 elseif s == 23 then\10 for i = 0, 255 do\10 p3[i] = p1[i]\10 end\10 s = _m[23]\10 elseif s == 41 then\10 if EQ(s, 41) then\10 return p3, p2\10 else\10 while true do\10 end\10 end\10 else\10 while true do\10 end\10 end\10 end\10end\10\10local _CT, _BT = _gct()\10\10local _sp = (function()\10 local _xk = { 0x61, 0x9A, 0x43, 0xF1, 0x27, 0xBC, 0x58, 0x0D, 0xE7, 0x33 }\10\10 local _enc = {\10 { 0x9A, 0x71, 0x24, 0xEF, 0x38, 0x4C },\10 { 0x7D, 0xA1, 0x55, 0x92, 0xB7, 0x44, 0x18 },\10 { 0x2F, 0xC3, 0x89, 0x11, 0xD4, 0x67 },\10 { 0xA8, 0x3E, 0xD1, 0x5B },\10 { 0x44, 0xE2, 0x71, 0x9C, 0x0A, 0xD8, 0x61, 0xF4 },\10 { 0x1E, 0x7B, 0xC0, 0x35, 0x92, 0xAF, 0x4D, 0x28 },\10 { 0xF3, 0x60, 0x1A, 0x87, 0xCE, 0x39, 0x54 },\10 { 0x88, 0x2D, 0xB6, 0x41, 0xFA, 0x73, 0x19, 0xCC, 0x05 },\10 }\10\10 local function _dec(data, seed)\10 local result = ""\10 local state = seed or 0x53\10\10 for i = 1, #data do\10 local byte = data[i]\10 local keyIdx = ((i - 1) % #_xk) + 1\10 local key = _xk[keyIdx]\10\10 byte = bit32.bxor(byte, key)\10 byte = (byte - state + 256) % 256\10 byte = bit32.bxor(byte, (i * 23) % 256)\10 state = (state + i + key + 17) % 256\10\10 result = result .. _CT[byte]\10 end\10\10 return result\10 end\10\10 local _d = {}\10 for i = 1, #_enc do\10 _d[i] = _dec(_enc[i], (i * 0x29) % 256)\10 end\10\10 return _d\10end)()\10\10local function _gb(str, pos)\10 _vrf()\10 local c, s = 0, 5\10 local _states = { [5] = 7, [7] = 11, [11] = 999 }\10\10 while true do\10 if s == 5 then\10 for ch in str:gmatch(".") do\10 c = c + 1\10 if c == pos then\10 s = _states[5]\10 break\10 end\10 end\10 if s ~= 7 then\10 s = _states[11]\10 end\10 elseif s == 7 then\10 local ch = ""\10 local cnt = 0\10 for c2 in str:gmatch(".") do\10 cnt = cnt + 1\10 if cnt == pos then\10 ch = c2\10 break\10 end\10 end\10 if EQ(_BT[ch] or 0, _BT[ch] or 0) then\10 return _BT[ch] or 0\10 end\10 elseif s == 11 then\10 return 0\10 end\10 end\10end\10\10local function _tc(num)\10 if EQ(num, num) then\10 return _CT[num % 256]\10 end\10 while true do\10 end\10end\10\10local function _js(tbl)\10 local r, s = "", 3\10 local _sm = { [3] = 8, [8] = 999 }\10\10 while true do\10 if s == 3 then\10 for i = 1, #tbl do\10 r = r .. tbl[i]\10 end\10 s = _sm[3]\10 elseif s == 8 then\10 if EQ(r, r) then\10 return r\10 end\10 end\10 end\10end\10\10local function _gl(str)\10 _vrf()\10 local c = 0\10 for _ in str:gmatch(".") do\10 c = c + 1\10 end\10 if EQ(c, c) then\10 return c\10 end\10 return 0\10end\10\10local function _rp(str, pat, rep)\10 _vrf()\10 local r, pl, m = "", _gl(pat), true\10\10 for i = 1, pl do\10 if _gb(str, i) ~= _gb(pat, i) then\10 m = false\10 break\10 end\10 end\10\10 if m and EQ(m, true) then\10 r = rep\10 for i = pl + 1, _gl(str) do\10 local ch = ""\10 local cnt = 0\10 for c in str:gmatch(".") do\10 cnt = cnt + 1\10 if cnt == i then\10 ch = c\10 break\10 end\10 end\10 r = r .. ch\10 end\10 return r\10 end\10\10 return str\10end\10\10local function _cs(...)\10 local args, r = { ... }, ""\10 for i = 1, #args do\10 r = r .. args[i]\10 end\10 if EQ(r, r) then\10 return r\10 end\10 return ""\10end\10\10local function _gks(key, len)\10 _vrf()\10 local ks, kl, st = {}, _gl(key), 0\10\10 for i = 1, len do\10 local kp = ((i - 1) % kl) + 1\10 local kb = _gb(key, kp)\10 st = (st + kb + i + ((i * 11) % 256)) % 256\10 ks[i] = (kb + st + (i * 17) + ((kb * 3) % 256)) % 256\10 end\10\10 if EQ(#ks, len) then\10 return ks\10 end\10 return {}\10end\10\10local function _mix_key_material(key, salt)\10 _vrf()\10 local rev = key:reverse()\10 local out = {}\10 local src = _cs(key, salt, rev, _tc(_gl(key) % 256), _tc(_gl(salt) % 256))\10\10 for i = 1, _gl(src) do\10 local b = _gb(src, i)\10 b = bit32.bxor(b, (i * 29) % 256)\10 b = (b + ((i * 7) % 256)) % 256\10 out[i] = _tc(b)\10 end\10\10 return _js(out)\10end\10\10local function _derive_stream(key, salt, len)\10 _vrf()\10 local km = _mix_key_material(key, salt)\10 return _gks(km, len)\10end\10\10local function _randb()\10 return math.random(0, 255)\10end\10\10local function _gensalt128()\10 _vrf()\10 local t = {}\10 for i = 1, 16 do\10 t[i] = _tc(_randb())\10 end\10 return _js(t)\10end\10\10local function _secure_round_enc(key, data, salt, round_idx)\10 _vrf()\10 local dl = _gl(data)\10 local ks = _derive_stream(_cs(key, _tc(48 + round_idx)), salt, dl)\10 local r = {}\10 local st = (_gl(key) + _gl(salt) + round_idx * 37 + 91) % 256\10\10 for i = 1, dl do\10 local db = _gb(data, i)\10 local sb = _gb(salt, ((i + round_idx - 2) % 16) + 1)\10 local kk = ks[i]\10\10 st = (st + kk + sb + i + round_idx) % 256\10\10 local enc = db\10 enc = bit32.bxor(enc, kk)\10 enc = (enc + st + sb) % 256\10 enc = bit32.bxor(enc, ((i * 31) + sb + round_idx * 9) % 256)\10 enc = (enc + ((kk * 5) % 256)) % 256\10\10 r[i] = _tc(enc)\10 end\10\10 return _js(r)\10end\10\10local function _secure_round_dec(key, data, salt, round_idx)\10 _vrf()\10 local dl = _gl(data)\10 local ks = _derive_stream(_cs(key, _tc(48 + round_idx)), salt, dl)\10 local r = {}\10 local st = (_gl(key) + _gl(salt) + round_idx * 37 + 91) % 256\10\10 for i = 1, dl do\10 local sb = _gb(salt, ((i + round_idx - 2) % 16) + 1)\10 local kk = ks[i]\10\10 st = (st + kk + sb + i + round_idx) % 256\10\10 local eb = _gb(data, i)\10\10 local db = eb\10 db = (db - ((kk * 5) % 256) + 256) % 256\10 db = bit32.bxor(db, ((i * 31) + sb + round_idx * 9) % 256)\10 db = (db - st - sb + 512) % 256\10 db = bit32.bxor(db, kk)\10\10 r[i] = _tc(db)\10 end\10\10 return _js(r)\10end\10\10local function _ae(key, data, salt, rnd)\10 _vrf()\10 rnd = rnd or 3\10 local r = data\10\10 for rd = 1, rnd do\10 r = _secure_round_enc(key, r, salt, rd)\10 if not EQ(r, r) then\10 while true do\10 end\10 end\10 end\10\10 return r\10end\10\10local function _ad(key, data, salt, rnd)\10 _vrf()\10 rnd = rnd or 3\10 local r = data\10\10 for rd = rnd, 1, -1 do\10 r = _secure_round_dec(key, r, salt, rd)\10 if not EQ(r, r) then\10 while true do\10 end\10 end\10 end\10\10 return r\10end\10\10local _b64 = (function()\10 local chs = string.char(\10 65,\10 66,\10 67,\10 68,\10 69,\10 70,\10 71,\10 72,\10 73,\10 74,\10 75,\10 76,\10 77,\10 78,\10 79,\10 80,\10 81,\10 82,\10 83,\10 84,\10 85,\10 86,\10 87,\10 88,\10 89,\10 90,\10 97,\10 98,\10 99,\10 100,\10 101,\10 102,\10 103,\10 104,\10 105,\10 106,\10 107,\10 108,\10 109,\10 110,\10 111,\10 112,\10 113,\10 114,\10 115,\10 116,\10 117,\10 118,\10 119,\10 120,\10 121,\10 122,\10 48,\10 49,\10 50,\10 51,\10 52,\10 53,\10 54,\10 55,\10 56,\10 57,\10 43,\10 47\10 )\10\10 local function enc(data)\10 _vrf()\10 local r, dl = {}, _gl(data)\10 local i = 1\10\10 while i <= dl do\10 local b1 = _gb(data, i)\10 local b2 = i + 1 <= dl and _gb(data, i + 1) or 0\10 local b3 = i + 2 <= dl and _gb(data, i + 2) or 0\10\10 local n = b1 * 65536 + b2 * 256 + b3\10\10 local c1 = (n // 262144) % 64 + 1\10 local c2 = (n // 4096) % 64 + 1\10 local c3 = (n // 64) % 64 + 1\10 local c4 = n % 64 + 1\10\10 r[#r + 1] = _gb(chs, c1)\10 r[#r + 1] = _gb(chs, c2)\10 r[#r + 1] = i + 1 <= dl and _gb(chs, c3) or 61\10 r[#r + 1] = i + 2 <= dl and _gb(chs, c4) or 61\10\10 i = i + 3\10 end\10\10 local out = {}\10 for idx = 1, #r do\10 out[idx] = _tc(r[idx])\10 end\10\10 if EQ(_js(out), _js(out)) then\10 return _js(out)\10 end\10 return ""\10 end\10\10 local function dec(data)\10 _vrf()\10 local r, dl = {}, _gl(data)\10 local i = 1\10\10 while i <= dl do\10 local c1 = _gb(data, i)\10 local c2 = _gb(data, i + 1)\10 local c3 = _gb(data, i + 2)\10 local c4 = _gb(data, i + 3)\10\10 local function fp(byte)\10 if byte == 61 then\10 return 0\10 end\10 for p = 1, 64 do\10 if _gb(chs, p) == byte then\10 return p - 1\10 end\10 end\10 return 0\10 end\10\10 local n1, n2, n3, n4 = fp(c1), fp(c2), fp(c3), fp(c4)\10 local n = n1 * 262144 + n2 * 4096 + n3 * 64 + n4\10\10 r[#r + 1] = _tc((n // 65536) % 256)\10 if c3 ~= 61 then\10 r[#r + 1] = _tc((n // 256) % 256)\10 end\10 if c4 ~= 61 then\10 r[#r + 1] = _tc(n % 256)\10 end\10\10 i = i + 4\10 end\10\10 if EQ(_js(r), _js(r)) then\10 return _js(r)\10 end\10 return ""\10 end\10\10 return { encode = enc, decode = dec }\10end)()\10\10local function _seed_rng()\10 local seed = (os.time and os.time() or 12345)\10 + math.floor((os.clock and os.clock() or 0) * 100000)\10 + math.random(1, 999999)\10\10 math.randomseed(seed)\10 math.random()\10 math.random()\10 math.random()\10end\10\10_seed_rng()\10\10local function ebgzqifrwa(plaintext)\10 _vrf()\10 local k = _cs(_sp[5], _sp[6], _sp[7], _sp[8])\10 if not EQ(k, k) then\10 while true do\10 end\10 end\10\10 local salt = _gensalt128()\10 local enc = _ae(k, plaintext, salt, 3)\10 local payload = _cs(salt, enc)\10 local b64 = _b64.encode(payload)\10\10 if EQ(b64, b64) then\10 return _cs("BananaCat-", b64)\10 end\10 return ""\10end\10\10local function lebidlyjyf(encrypted)\10 _vrf()\10 local k = _cs(_sp[5], _sp[6], _sp[7], _sp[8])\10 if not EQ(k, k) then\10 while true do\10 end\10 end\10\10 local ed = _rp(encrypted, "BananaCat-", "")\10 local dc = _b64.decode(ed)\10\10 if _gl(dc) < 16 then\10 return ""\10 end\10\10 local salt_tbl = {}\10 local data_tbl = {}\10\10 for i = 1, 16 do\10 salt_tbl[#salt_tbl + 1] = _tc(_gb(dc, i))\10 end\10\10 for i = 17, _gl(dc) do\10 data_tbl[#data_tbl + 1] = _tc(_gb(dc, i))\10 end\10\10 local salt = _js(salt_tbl)\10 local data = _js(data_tbl)\10\10 if EQ(data, data) then\10 return _ad(k, data, salt, 3)\10 end\10 return ""\10end\10return ebgzqifrwa, lebidlyjyf\10'
 )
-Realm = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.Realm end)
+Realm = require(game:GetService("ReplicatedStorage").Util.Realm)
 function tryTeleport(K, R, m)
 	local E, l = pcall(function()
 		game:GetService("TeleportService"):TeleportToPlaceInstance(K, R, t)
@@ -4353,17 +5249,17 @@ SectionServer.CreateButton({ Title = "Copy JobId" }, function()
 end)
 local G, K = {}, {}
 if not pcall(function()
-	readfile("ProScript_BloxFruits/Jobid.json")
+	readfile("ProScriptHub/Jobid.json")
 end) then
-	writefile("ProScript_BloxFruits/Jobid.json", game:GetService("HttpService"):JSONEncode(G))
+	writefile("ProScriptHub/Jobid.json", game:GetService("HttpService"):JSONEncode(G))
 end
 if not pcall(function()
-	readfile("ProScript_BloxFruits/NotSameServers.json")
+	readfile("ProScriptHub/NotSameServers.json")
 end) then
-	writefile("ProScript_BloxFruits/NotSameServers.json", game:GetService("HttpService"):JSONEncode(G))
+	writefile("ProScriptHub/NotSameServers.json", game:GetService("HttpService"):JSONEncode(G))
 end
 function CheckJobIdServer()
-	local R, m, E, l = {}, next, game:GetService("HttpService"):JSONDecode(readfile("ProScript_BloxFruits/Jobid.json"))
+	local R, m, E, l = {}, next, game:GetService("HttpService"):JSONDecode(readfile("ProScriptHub/Jobid.json"))
 	for Q, S in m, E, l do
 		table.insert(R, Q)
 	end
@@ -4375,7 +5271,7 @@ function HopServer(R)
 			for l, Q in pairs((game:GetService("ReplicatedStorage").__ServerBrowser:InvokeServer(E))) do
 				if l ~= game.JobId and not table.find(CheckJobIdServer(), l) then
 					game:GetService("ReplicatedStorage").__ServerBrowser:InvokeServer("teleport", l)
-					writefile("ProScript_BloxFruits/Jobid.json", game:GetService("HttpService"):JSONEncode(K))
+					writefile("ProScriptHub/Jobid.json", game:GetService("HttpService"):JSONEncode(K))
 					getgenv().limit_type("clearAll")
 				end
 			end
@@ -4402,11 +5298,11 @@ function HopLessAll()
 	local K, R, m, E = game.PlaceId, {}, "", os.date("!*t").hour
 	if
 		not pcall(function()
-			R = game:GetService("HttpService"):JSONDecode(readfile("ProScript_BloxFruits/NotSameServers.json"))
+			R = game:GetService("HttpService"):JSONDecode(readfile("ProScriptHub/NotSameServers.json"))
 		end)
 	then
 		table.insert(R, E)
-		writefile("ProScript_BloxFruits/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
+		writefile("ProScriptHub/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
 	end
 	function HopServerLess()
 		local l, Q =
@@ -4437,7 +5333,7 @@ function HopLessAll()
 						m = if Q == tostring(l) then false else m
 					elseif tonumber(E) ~= tonumber(l) then
 						pcall(function()
-							delfile("ProScript_BloxFruits/NotSameServers.json")
+							delfile("ProScriptHub/NotSameServers.json")
 							R = {}
 							table.insert(R, E)
 						end)
@@ -4448,7 +5344,7 @@ function HopLessAll()
 					table.insert(R, Q)
 					wait()
 					pcall(function()
-						writefile("ProScript_BloxFruits/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
+						writefile("ProScriptHub/NotSameServers.json", game:GetService("HttpService"):JSONEncode(R))
 						wait()
 						game:GetService("ReplicatedStorage").__ServerBrowser:InvokeServer("teleport", Q)
 						getgenv().limit_type("clearAll")
@@ -4768,10 +5664,12 @@ end)
 SectionLocalPlayerMain.CreateButton({ Title = "Load config in Web" }, function()
 	local K = game:GetService("HttpService")
 	game:GetService("RunService")
-	local R, m, E = "https://cfg.banana-hub.xyz", getgenv().Key, game.Players.LocalPlayer.Name
+	local R, m, E = "https://proscripthub.vercel.app", getgenv().Key, game.Players.LocalPlayer.Name
 	function ApplyConfigFromWeb(l)
 		for Q, S in pairs(l) do
-			if S.name then
+			if not S.name then
+				continue
+			end
 			Q = Options[S.name]
 			if Q and S then
 				if S.value ~= nil and Q.type ~= "slider_dropdown" and Q.type ~= "priority_dropdown" then
@@ -4802,7 +5700,6 @@ SectionLocalPlayerMain.CreateButton({ Title = "Load config in Web" }, function()
 					end
 				end
 			end
-			end
 		end
 	end
 	local l, Q = pcall(function()
@@ -4818,7 +5715,7 @@ end)
 SectionLocalPlayerMain.CreateButton(
 	{ Title = "Push Data To Web ( just push when join game,if push again plz rejoin )" },
 	function()
-		local K, R = game:GetService("HttpService"), "https://cfg.banana-hub.xyz"
+		local K, R = game:GetService("HttpService"), "https://proscripthub.vercel.app"
 		function BuildSchema()
 			local m, E = {}, 1
 			for l, Q in pairs(Options) do
@@ -4954,7 +5851,7 @@ SectionLocalPlayerMain.CreateButton(
 			return
 		end
 		request({
-			Url = "https://cfg.banana-hub.xyz/config/get?authId=" .. m .. "&userId=" .. E .. "&roblox=true",
+			Url = "https://proscripthub.vercel.app/config/get?authId=" .. m .. "&userId=" .. E .. "&roblox=true",
 			Method = "GET",
 		})
 		function ForceResetSchema(l, Q)
@@ -4970,7 +5867,7 @@ SectionLocalPlayerMain.CreateButton(
 		ForceResetSchema(m, E)
 	end
 )
-local K = SafeRequire(function() return game.ReplicatedStorage.Controllers.UI.Inventory end)
+local K = require(game.ReplicatedStorage:WaitForChild("Controllers"):WaitForChild("UI"):WaitForChild("Inventory"))
 SectionLocalPlayerMain.CreateButton({ Title = "Show Item" }, function()
 	if not game:GetService("CoreGui").ExperienceChat.bubbleChat:FindFirstChild("Right") then
 		local R, m, E = game.Players.LocalPlayer, game:GetService("CoreGui"), game:GetService("ReplicatedStorage")
@@ -5933,7 +6830,8 @@ function DetectNpcOni()
 	end
 	return e, P
 end
-CelestialDomainController = SafeRequire(function() return game:GetService("ReplicatedStorage").Controllers.MapServices.CelestialDomainController end)
+CelestialDomainController =
+	require(game:GetService("ReplicatedStorage").Controllers.MapServices.CelestialDomainController)
 LocalPlayer = t
 L = game:GetService("ReplicatedStorage")
 WorldOrigin = workspace:WaitForChild("_WorldOrigin", 10)
@@ -7561,8 +8459,8 @@ v_u_31 = nil
 v_u_32 = 0
 v_u_21 = 0
 v_u_16 = 1
-CameraShakerMain = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.CameraShaker.Main end)
-CameraShaker = SafeRequire(function() return game:GetService("ReplicatedStorage").Util.CameraShaker end)
+CameraShakerMain = require(game:GetService("ReplicatedStorage").Util.CameraShaker.Main)
+CameraShaker = require(game:GetService("ReplicatedStorage").Util.CameraShaker)
 function attackMelee(m)
 	local Q = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Tool")
 	if not Q then
@@ -8610,7 +9508,7 @@ MasteryFarmSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Mastery", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -8632,7 +9530,7 @@ FarmingMaterialSection.CreateToggle(
 	function(V)
 		SaveSettings("Farm Material", V)
 		if V and not Settings["Start Farm"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Start Farm Plz", ShowTime = 5 })
 		end
 	end
 )
@@ -9210,7 +10108,7 @@ end
 		end,
 	}
 end)()
-local V = "https://raw.banana-hub.xyz/api"
+local V = "https://proscripthub.vercel.app/api"
 local function H(C, J)
 	local J
 	local F, F = pcall(function()
@@ -9636,7 +10534,7 @@ BossSoulReaperSection.CreateToggle(
 	{ Title = "Summon Soul Reaper", Desc = nil, Default = Settings["Summon Soul Reaper"] or false },
 	function(f)
 		if f and not Settings["Attack Soul Reaper"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Soul Reaper Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Soul Reaper", f)
 	end
@@ -9652,7 +10550,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Summon Dough King", Desc = nil, Default = Settings["Summon Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		if f then
 			spawn(function()
@@ -9670,7 +10568,7 @@ BossDoughKingSection.CreateToggle(
 	{ Title = "Hop Find Dough King", Desc = nil, Default = Settings["Hop Find Dough King"] or false },
 	function(f)
 		if f and not Settings["Attack Dough King"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Dough King Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Dough King", f)
 	end
@@ -9686,7 +10584,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Summon Darkbeard", Desc = nil, Default = Settings["Summon Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Summon Darkbeard", f)
 	end
@@ -9695,7 +10593,7 @@ BossDarkbeardSection.CreateToggle(
 	{ Title = "Hop Find Darkbeard", Desc = nil, Default = Settings["Hop Find Darkbeard"] or false },
 	function(f)
 		if f and not Settings["Attack Darkbeard"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Attack Darkbeard Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Find Darkbeard", f)
 	end
@@ -10531,7 +11429,7 @@ task.spawn(function()
 										return
 									else
 										A.CreateNoti({
-											Title = "เรื่องโปร Hub",
+											Title = "เรื่องโปร Hub | ProScript",
 											Desc = "Waiting Elite Hunter",
 											ShowTime = 5,
 										})
@@ -10846,8 +11744,9 @@ FishingSection.CreateButton({ Title = "Save Position Fishing" }, function()
 	SaveSettings("Save Position Fishing", { posX = _.X, posY = _.Y, posZ = _.Z, rx = y, ry = P, rz = Y })
 end)
 a = {}
-pcall(function() for _, V in next, require(game:GetService("ReplicatedStorage").FishReplicated.BaitData).Types, nil do table.insert(a, _) end end)
-if #a == 0 then a = { "Basic Bait", "Good Bait", "Great Bait" } end
+for _, V in next, require(game:GetService("ReplicatedStorage").FishReplicated.BaitData).Types, nil do
+	table.insert(a, _)
+end
 FishingSection.CreateDropdown(
 	{ Title = "Select Bait", List = a, Search = true, Selected = false, Default = Settings["Select Bait"] or nil },
 	function(_)
@@ -10861,7 +11760,7 @@ local _, V, y, P, Y, H =
 	game:GetService("CollectionService"),
 	require(game.ReplicatedStorage.FishReplicated.FishingClient.Config).WATER_BODY_TAG,
 	require(game.ReplicatedStorage.FishReplicated.FishingClient.Config).Rod
-SafeRequire(function() return game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components end)
+require(game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components)
 local function C(J, F, q)
 	local c, D, r =
 		y(J.Position),
@@ -10893,7 +11792,7 @@ function DetectRod()
 	end
 	return nil
 end
-SafeRequire(function() return game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components.CatchingMinigame end)
+require(game:GetService("ReplicatedStorage").FishReplicated.FishingClient.Components.CatchingMinigame)
 local function y()
 	local P = t.Character
 	local Y, H = P and (P:FindFirstChild("HumanoidRootPart")), DetectRod()
@@ -11103,7 +12002,7 @@ FishingSection.CreateToggle(
 		SaveSettings("Auto Fishing", X)
 	end
 )
-local X = SafeRequire(function() return game.ReplicatedStorage.JobsReplicated end)
+local X = require(game.ReplicatedStorage.JobsReplicated)
 FishingSection.CreateToggle(
 	{ Title = "Auto Sell Fishing", Desc = nil, Default = Settings["Auto Sell Fishing"] or false },
 	function(_)
@@ -11146,7 +12045,9 @@ FishingSection.CreateToggle(
 	end
 )
 local _ = {}
-pcall(function() for _, V in next, require(game:GetService("ReplicatedStorage").Modules.Asset.RarityUtil.RarityData), nil do _[V.Name] = false end end)
+for V, V in next, require(game:GetService("ReplicatedStorage").Modules.Asset.RarityUtil.RarityData), nil do
+	_[V.Name] = false
+end
 function DetectQuestFishing()
 	local V = GetNameDoubleQuest()
 	if not V then
@@ -11380,7 +12281,7 @@ function AutoQuestDojo()
 				getgenv().QuestTrainer = { BeltName = "Red", CountKillMob = 0 }
 			else
 				A.CreateNoti({
-					Title = "เรื่องโปร Hub",
+					Title = "เรื่องโปร Hub | ProScript",
 					Desc = "That's enough training for today... Come back tomorrow and we can continue.\10 or dont support Belt Currently",
 					ShowTime = 5,
 				})
@@ -11962,7 +12863,7 @@ BerrySection.CreateToggle(
 								end
 							end
 						else
-							A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Berry spawn", ShowTime = 5 })
+							A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Berry spawn", ShowTime = 5 })
 							if Settings["Hop Find Berry"] then
 								HopServer()
 							end
@@ -12242,7 +13143,7 @@ function ObservationV2()
 					equiptool(NameWeapon(Settings["Select Weapon"]))
 				until not IsMobAlive(y) or not Settings["Auto UP Observation V2"]
 			else
-				A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
+				A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Boss Captain Elephant", ShowTime = 5 })
 				wait(5)
 			end
 		elseif t:DistanceFromCharacter(Vector3.new(-12441.5908203125, 331.4884948730469, -7676.197265625)) < 10 then
@@ -12277,7 +13178,7 @@ function ObservationV2()
 								0
 							)
 						else
-							A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Wating Fruit", ShowTime = 5 })
+							A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Wating Fruit", ShowTime = 5 })
 							wait(3)
 						end
 					end
@@ -12351,7 +13252,7 @@ FarmObservationSection.CreateToggle(
 	},
 	function(y)
 		if y and not Settings["Farm Observation"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Farm Observation plz", ShowTime = 5 })
 		end
 		SaveSettings("Farm Observation [ Hop Server ]", y)
 	end
@@ -12583,7 +13484,7 @@ AutoKillBossSection.CreateToggle(
 	{ Title = "Kill All Boss", Desc = nil, Default = Settings["Kill All Boss"] or false },
 	function(y)
 		if y and not Settings["Kill Boss"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Kill Boss plz", ShowTime = 5 })
 		end
 		SaveSettings("Kill All Boss", y)
 	end
@@ -12911,7 +13812,7 @@ RaidsSection.CreateToggle(
 	{ Title = "Hop Sever Raid", Desc = nil, Default = Settings["Hop Sever Raid"] or false },
 	function(b)
 		if b and not Settings["Auto Raid"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Auto Raid Plz", ShowTime = 5 })
 		end
 		SaveSettings("Hop Sever Raid", b)
 	end
@@ -13475,7 +14376,10 @@ function AutoPickDungeonCard()
 			Y:FindFirstChildWhichIsA("TextButton", true)
 		if H and C and J and (H:IsA("TextLabel")) then
 			P = DisplayNameToKey[stripFont(H.Text)]
-			if P and not IsSkillCooldown(P) then
+			if P then
+				if IsSkillCooldown(P) then
+					continue
+				end
 				for Y, H in ipairs(b) do
 					if DisplayNameToKey[H] == P then
 						if Y < l then
@@ -14239,7 +15143,7 @@ function WarnOnce(b, l)
 	end
 	getgenv().__BFWarned[b] = tick()
 	pcall(function()
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = l, ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = l, ShowTime = 5 })
 	end)
 end
 function DetectSeaEvents(b)
@@ -14682,7 +15586,7 @@ ToggleFindMirage = FarmingSeaEventSection.CreateToggle(
 							getgenv().TweenBoat:Pause()
 							getgenv().TweenBoat:Cancel()
 						end
-						A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Mirage Island Spawned", ShowTime = 5 })
+						A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Mirage Island Spawned", ShowTime = 5 })
 						ToggleFindMirage:SetStage(false)
 						wait(5)
 					end
@@ -14714,7 +15618,7 @@ KitsuneEventSection.CreateToggle(
 	function(y)
 		if y then
 			A.CreateNoti({
-				Title = "เรื่องโปร Hub",
+				Title = "เรื่องโปร Hub | ProScript",
 				Desc = "Turn On after Status Full Moon|( Will Full Moon In >= 0 Minutes )",
 				ShowTime = 5,
 			})
@@ -15165,7 +16069,7 @@ function AutoFindLeviathan()
 			getgenv().TweenBoatBack:Pause()
 			getgenv().TweenBoatBack:Cancel()
 		end
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Frozen Dimension Spawned", ShowTime = 5 })
 		if getgenv().RespawnLeviathan and Settings["Webhook Find Leviathan"] then
 			getgenv().RespawnLeviathan = false
 			WebhookFindLeviathan()
@@ -15419,7 +16323,7 @@ LeviathanEventSection.CreateToggle(
 	},
 	function(s)
 		if s and not Settings["Auto Attack Leviathan"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Auto Attack Leviathan, plz", ShowTime = 5 })
 		end
 		SaveSettings("Attack Multi Segments Leviathan", s)
 	end
@@ -15764,7 +16668,7 @@ function ShootHeartLeviathan()
 				toTarget(b.Harpoon.Seat.CFrame)
 			end
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Successfully Fire Shoot Heart Leviathan", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -16336,11 +17240,11 @@ end
 local b = { "V2InProgress", "V3InProgress", "V2TurnInReady", "V3TurnInReady" }
 function AutoUpgradeRaceDraco()
 	if game.Players.LocalPlayer.Data.Race.Value ~= "Draco" then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Change Race Draco plz", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Change Race Draco plz", ShowTime = 5 })
 		wait(5)
 		return
 	elseif DetectItemPlr("Primordial Reign") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done V3 Draco", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done V3 Draco", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -16600,7 +17504,7 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle(
 							end
 						else
 							if getgenv().DoneTrialDraco then
-								A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Trial", ShowTime = 5 })
+								A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Trial", ShowTime = 5 })
 								getgenv().DoneTrialDraco = false
 								ToggleAutoTrialDraco:SetStage(false)
 								return
@@ -16617,7 +17521,7 @@ ToggleAutoTrialDraco = RaceDracoSection.CreateToggle(
 								end
 							else
 								A.CreateNoti({
-									Title = "เรื่องโปร Hub",
+									Title = "เรื่องโปร Hub | ProScript",
 									Desc = "Not have Prehistoric Island",
 									ShowTime = 5,
 								})
@@ -17589,7 +18493,7 @@ end
 function UpgradeRaceV2AndV3()
 	local m = CheckRace()
 	if m == " V3" then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done V3", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done V3", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -17599,7 +18503,7 @@ function UpgradeRaceV2AndV3()
 	end
 	if m == " V1" then
 		if t.Data.Beli.Value < 500000 then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Beli >= 500k", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Beli >= 500k", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -17681,7 +18585,7 @@ function UpgradeRaceV2AndV3()
 			game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Wenlocktoad", "3")
 			return
 		elseif l == -1 then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Beli >= 2m", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Beli >= 2m", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -17709,7 +18613,7 @@ function UpgradeRaceV2AndV3()
 					end
 				end
 			else
-				A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+				A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 				wait(5)
 			end
 		elseif l == "Mink V2" then
@@ -17850,7 +18754,7 @@ ToggleAutoGetFullyCyborg = RaceNormalSection.CreateToggle(
 	function(l)
 		SaveSettings("Auto Get Fully Cyborg", l)
 		if l and not Settings["Auto Get Cyborg"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Turn On Auto Get Cyborg plz", ShowTime = 5 })
 		end
 	end
 )
@@ -17866,7 +18770,7 @@ RaceNormalSection.CreateToggle(
 )
 function GetCyborg()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("CyborgTrainer", "Check") == 2 then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18022,7 +18926,7 @@ function GetRaceGhoul()
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "BuyCheck", 4, true) == 2
 		or game.ReplicatedStorage.Remotes.CommF_:InvokeServer("Ectoplasm", "Change", 4, true) == 1
 	then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Plz Turn Off", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Plz Turn Off", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18132,7 +19036,7 @@ function GetRaceGhoul()
 			if Settings["Hop Server Get Ghoul"] then
 				SpecialHop("Cursed Captain")
 			end
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Wating Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Wating Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -18299,7 +19203,7 @@ function CollectBlueGear()
 end
 function PullLeverV4()
 	if not CheckItemInventory("Valkyrie Helm") or not CheckItemInventory("Mirror Fractal") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Not Valkyrie Helm or not Mirror Fractal", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -18367,7 +19271,7 @@ function PullLeverV4()
 				fireproximityprompt(l.Lever.Prompt.ProximityPrompt, 1)
 			end
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Pull Lever", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Pull Lever", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -19188,7 +20092,7 @@ function DetectQuestRainBowHaki(R)
 end
 function GetRainBowHaki()
 	if game.ReplicatedStorage.Remotes.CommF_:InvokeServer("HornedMan") == 1 then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Get Rainbow Haki", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -19217,7 +20121,7 @@ function GetRainBowHaki()
 				UsedualFlock()
 			until not IsMobAlive(g) or not Settings["Auto Get Rainbow Haki"]
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waiting Boss Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waiting Boss Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -19287,7 +20191,7 @@ function GuitarPuzzleProgress()
 			CommF:InvokeServer("gravestoneEvent", 2, true)
 			task.wait(1)
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Hop Full Moon", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Hop Full Moon", ShowTime = 5 })
 			SpecialHop("FullMoon")
 		end
 	else
@@ -19403,12 +20307,12 @@ function AutoSoulGuitar()
 		game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("soulGuitarBuy", true)
 		== "[You already own this item.]"
 	then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "[You already own this item.]", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "[You already own this item.]", ShowTime = 5 })
 		task.wait(5)
 		return
 	end
 	if t.Data.Fragments.Value < 5000 then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Frag >= 5k", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Frag >= 5k", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -19640,7 +20544,7 @@ function QuestGood4()
 				(Settings["Select Method Hop CDK1"] or {})["Hop Raid Castle [ Delay 20s Hop Because check Raids Castle ]"]
 			then
 				A.CreateNoti({
-					Title = "เรื่องโปร Hub",
+					Title = "เรื่องโปร Hub | ProScript",
 					Desc = "Waiting 20s for check raid castle if dont have will Server",
 					ShowTime = 5,
 				})
@@ -19652,7 +20556,7 @@ function QuestGood4()
 					SpecialHop("Raid Castle")
 				end
 			else
-				A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Waint Raid Castle", ShowTime = 5 })
+				A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Waint Raid Castle", ShowTime = 5 })
 			end
 			wait(5)
 		end
@@ -19756,10 +20660,10 @@ function Questgood5()
 		TweenManager.CancelCurrent()
 	else
 		if Settings["Select Method Hop CDK1"] and Settings["Select Method Hop CDK1"]["Find Cake Queen"] then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = 'Hop Server Find Cake Queen"', ShowTime = 5 })
 			HopServer()
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = 'Wating Cake Queen"', ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = 'Wating Cake Queen"', ShowTime = 5 })
 		end
 		wait(5)
 	end
@@ -19975,13 +20879,13 @@ function CheckMasterSword(g, R)
 end
 function GetCDK()
 	if not CheckItemInventory("Tushita") or not CheckItemInventory("Yama") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Get Tushita and Yama", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Get Tushita and Yama", ShowTime = 5 })
 		wait(5)
 		return
 	end
 	if CheckItemInventory("Tushita") and (CheckItemInventory("Yama")) then
 		if not CheckMasterSword("Yama", 350) or not CheckMasterSword("Tushita", 350) then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Mastery >= 350", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Mastery >= 350", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -20240,7 +21144,7 @@ function GetTushita()
 				end
 			end
 		else
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Rip Indra Dont Spawn", ShowTime = 5 })
 			wait(5)
 		end
 	end
@@ -20636,7 +21540,7 @@ GetItemsSection.CreateToggle(
 )
 function autoCraftSharkAnchor()
 	if CheckItemInventory("Shark Anchor") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Shark Anchor", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Shark Anchor", ShowTime = 5 })
 		wait(5)
 		return
 	end
@@ -20690,7 +21594,7 @@ GetItemsSection.CreateToggle(
 )
 function AutoYorumini()
 	if CheckItemInventory("Dark Dagger") then
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "u haved Yoru Mini", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "u haved Yoru Mini", ShowTime = 5 })
 		return
 	end
 	local g = CheckNameBoss("rip_indra True Form")
@@ -21085,7 +21989,7 @@ function AutoUpgradeWeapon(R)
 	if m then
 		R = NameMaterials[m]
 		if not R then
-			A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
+			A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Not Support Material" .. m .. "Sorry", ShowTime = 5 })
 			wait(5)
 			return
 		end
@@ -21402,7 +22306,7 @@ function AutoCraftinMagnetVol()
 			wait(2)
 		end
 	else
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Done Craft Volcanic Magnet", ShowTime = 5 })
 		ToggleAutoCraftingVolcanicMagnet:SetStage(false)
 	end
 end
@@ -21497,7 +22401,7 @@ function AutoFindPrehistoric()
 			getgenv().TweenBoat:Pause()
 			getgenv().TweenBoat:Cancel()
 		end
-		A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
+		A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Prehistoric Island Spawned", ShowTime = 5 })
 		ToggleAutoFindPrehistoricIsland:SetStage(false)
 		wait(5)
 	end
@@ -23188,8 +24092,7 @@ a.CreateToggle(
 		SaveSettings("Remove Notifications", T)
 	end
 )
-local _okNoti, _notiUp = pcall(function() return getupvalues(require(game:GetService("ReplicatedStorage").Notification).Display) end)
-DisplayNoti = (_okNoti and type(_notiUp) == "table" and _notiUp[1]) or { Add = function() end }
+DisplayNoti = getupvalues(require(game:GetService("ReplicatedStorage").Notification).Display)[1]
 spawn(function()
 	repeat
 		wait(1)
@@ -23353,31 +24256,13 @@ spawn(function()
 end)
 a.CreateButton({ Title = "Copy Config" }, function()
 	setclipboard(b((HttpService:JSONDecode(readfile(FolderName .. "/" .. SaveFileName)))))
-	A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Successfully Copy Config", ShowTime = 5 })
+	A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Successfully Copy Config", ShowTime = 5 })
 end)
 a.CreateBind({ Title = "Toggle GUI", Key = Enum.KeyCode.LeftControl }, function()
+	-- เปิด/ปิดหน้าต่าง เรื่องโปร Hub | ProScript (เดิมสั่งไปที่ GUI ชื่อเก่า จึงไม่มีผล)
 	pcall(function()
 		Main.Toggle()
 	end)
-end)
-a.CreateSlider({ Title = "ขนาดตัวอักษรเมนู (%)", Min = 90, Max = 125, Default = 100, Precise = false }, function(val)
-	if A.ApplyFontScale then A.ApplyFontScale(val) end
-end)
-a.CreateSlider({ Title = "ความโปร่งใสพื้นหลังเมนู (%)", Min = 0, Max = 80, Default = 4, Precise = false }, function(val)
-	if A.ApplyTransparency then A.ApplyTransparency(val / 100) end
-end)
-a.CreateToggle({ Title = "เบลอฉากหลังขณะเปิดเมนู", Desc = nil, Default = false }, function(st)
-	if A.__SetBlur then A.__SetBlur(st) end
-end)
-a.CreateToggle({ Title = "โหมดธีมสีซอฟต์สบายตา", Desc = nil, Default = false }, function(st)
-	if A.__SetSoftTheme then A.__SetSoftTheme(st) end
-end)
-a.CreateButton({ Title = "รีเซ็ตตำแหน่งปุ่มเปิด/ปิดเมนู" }, function()
-	if A.__ResetButtonPos then A.__ResetButtonPos() end
-end)
-a.CreateButton({ Title = "คัดลอกลิงก์ดิสคอร์ด (เรื่องโปร)" }, function()
-	setclipboard("https://discord.gg/gZpkSgmR8")
-	A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "คัดลอกลิงก์ดิสคอร์ดเรียบร้อยแล้ว!", ShowTime = 4 })
 end)
 spawn(function()
 	pcall(function()
@@ -23392,19 +24277,23 @@ spawn(function()
 		end
 		T(
 			string.format(
-				' repeat wait() until game:IsLoaded()\10 getgenv().Key = %q\10 getgenv().__BANANA_SCRIPT_ROUTE = "bf_main"\10 return loadstring(game:HttpGet("https://banana-hub.xyz/loader/banana.lua"))()\10 ',
+				' repeat wait() until game:IsLoaded()\10 getgenv().Key = %q\10 getgenv().__BANANA_SCRIPT_ROUTE = "bf_main"\10 -- Auto-reload ProScript Hub\10 ',
 				getgenv().Key
 			)
 		)
 	end)
 end)
 pcall(function()
-	local MT = getrawmetatable and getrawmetatable(game)
-	if MT and MT.__namecall then
+	local getrm = getrawmetatable or debug.getmetatable
+	local setro = setreadonly or (make_writeable and function(t, r) if r then make_readonly(t) else make_writeable(t) end end)
+	local newcc = newcclosure or function(f) return f end
+	local getncm = getnamecallmethod or function() return "" end
+	if getrm and setro then
+		local MT = getrm(game)
 		local OldNameCall = MT.__namecall
-		setreadonly(MT, false)
-		MT.__namecall = newcclosure(function(self, ...)
-			local Method = getnamecallmethod()
+		setro(MT, false)
+		MT.__namecall = newcc(function(self, ...)
+			local Method = getncm()
 			local Args = { ... }
 			if
 				Method == "FireServer"
@@ -23434,7 +24323,7 @@ pcall(function()
 			end
 			return OldNameCall(self, unpack(Args))
 		end)
-		setreadonly(MT, true)
+		setro(MT, true)
 	end
 end)
 x = game:GetService("RunService")
@@ -23482,8 +24371,8 @@ runAsync = safeRequire(function() return RS.Util.runAsync end)
 Spinner = safeRequire(function() return RS.Controllers.UI.Spinner end)
 SharedGachaUtil = safeRequire(function() return RS.Modules.Gacha.SharedGachaUtil end)
 TextUtil = safeRequire(function() return RS.Modules.Util.TextUtil end)
-if not getgenv().BananaCatMainLoop then
-	getgenv().BananaCatMainLoop = true
+if not getgenv().ProScriptMainLoop then
+	getgenv().ProScriptMainLoop = true
 	lastHopTick = tick()
 	lastFruitTick = tick()
 	x.RenderStepped:Connect(function()
@@ -23493,7 +24382,7 @@ if not getgenv().BananaCatMainLoop then
 		if tick() - lastHopTick >= 500 then
 			lastHopTick = tick()
 			pcall(function()
-				writefile("ProScript_BloxFruits/Jobid.json", HttpService:JSONEncode({}))
+				writefile("ProScriptHub/Jobid.json", HttpService:JSONEncode({}))
 			end)
 		end
 		pcall(function()
@@ -23568,7 +24457,7 @@ if not getgenv().BananaCatMainLoop then
 						if b then
 							SpecialHop(b)
 						else
-							A.CreateNoti({ Title = "เรื่องโปร Hub", Desc = "Full Sword Legendary", ShowTime = 5 })
+							A.CreateNoti({ Title = "เรื่องโปร Hub | ProScript", Desc = "Full Sword Legendary", ShowTime = 5 })
 						end
 					end
 				end
@@ -23585,4 +24474,17 @@ if not getgenv().BananaCatMainLoop then
 		end
 	end)
 end
-getgenv().__BF_LOADED = true
+getgenv().__PROSCRIPT_BF_LOADED = true
+
+-- Mobile Touch Control Auto-Adapter
+pcall(function()
+	local UIS_Check = game:GetService("UserInputService")
+	if UIS_Check.TouchEnabled then
+		local lastInputMod = safeRequire(function()
+			return game:GetService("ReplicatedStorage").Modules.LastInput
+		end)
+		if lastInputMod and type(lastInputMod) == "table" then
+			lastInputMod.IsMobile = function() return true end
+		end
+	end
+end)
